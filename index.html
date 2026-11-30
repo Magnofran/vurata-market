@@ -1369,10 +1369,12 @@ html[lang="id"] .dmapbar::after, html[lang="id"] .sendpick::after { content: 'at
 .pkacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } .pkacts button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-dark); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .olswapbox { padding: 10px 14px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 .oltell { display: grid; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--danger) 5%, var(--surface)); } .oltell > b { font-size: 14px; } .oltell > span { font-size: 13px; color: var(--muted); line-height: 1.45; }
-.oltell .gonext { animation: gonext 1.8s ease-out infinite; }
-@keyframes gonext { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 85%, transparent); } 70%, 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--gold) 0%, transparent); } }
+.oltell .gonext { animation: gonext 1.6s ease-out infinite; }
+@keyframes gonext { 0% { box-shadow: 0 0 0 2px var(--gold), 0 0 0 2px color-mix(in srgb, var(--gold) 80%, transparent); } 75%, 100% { box-shadow: 0 0 0 2px var(--gold), 0 0 0 11px transparent; } }
+.oltell .gonext::before { content: ''; flex: none; display: inline-block; width: 11px; height: 11px; margin-right: 10px; vertical-align: middle; border-radius: 50% !important; background: var(--gold); animation: rowdot 1.4s ease-out infinite; }
+.oltell.opt { background: none; gap: 4px; } .oltell.opt .linkbtn { justify-self: start; }
 .cfull:has(.gonext) .orow.pulse { animation: none; background: none; } .cfull:has(.gonext) .orow.pulse > span:first-child::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .oltell .gonext { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 60%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .oltell .gonext { animation: none; box-shadow: 0 0 0 3px var(--gold); } .oltell .gonext::before { animation: none; } }
 .oltell.told, .oltell.all { background: color-mix(in srgb, var(--fv) 8%, var(--surface)); } .oltell.told > b { color: var(--fv); } .oltell.told .linkbtn { justify-self: start; }
 .oltell .omain, .oltell .osub { width: 100%; justify-content: center; text-align: center; } .oltell .omain { --sc: var(--ink); } .oltell .osub.ghost { --sc: var(--muted); }
 @media (hover: hover) { .oltools button:hover { background: var(--fv); color: var(--on-sup); } }
@@ -4178,17 +4180,19 @@ function orderListHtml(c) {
   /* what to do next, right under the list */
   let foot = ''; const sig = gone.map(r => r.key + (swapped.has(r.key) ? '>' : '')).sort().join(','); const told = !!sig && c.oosk === sig; const ph = digitsOf(c.phone);
   const wa = t => 'https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(t);
+  const ask = !rule && na.length > 0;
   if (gone.length && st !== 'delivered' && !(c.cf && st === 'ordered')) {
     const noMatch = rule === 'swap' && na.some(r => !(c.lines[r.key] || {}).ns);
     const head = [na.length ? na.length + ' item' + (na.length > 1 ? 's' : '') + ' unavailable' : '', pairs.length ? pairs.length + ' swapped' : ''].filter(Boolean).join(' · ');
-    const label = !rule && na.length ? 'Ask ' + f + ' what to do' : noMatch ? 'Tell ' + f + ': no close match' : 'Send ' + f + ' the update';
-    foot += '<div class="oltell' + (told ? ' told' : '') + '"><b>' + (told ? '✓ Update opened in WhatsApp' : head) + '</b>' + (!told && noMatch ? '<span>' + esc(f) + ' asked for a swap. Pick one above, or send that there is no close match.</span>' : '') +
-      (ph ? '<a class="' + (told ? 'linkbtn' : 'omain gonext') + '" target="_blank" rel="noopener" data-oossent="' + id + '" data-sig="' + esc(sig) + '" href="' + wa(custMsgTxt(c, 'oos')) + '">' + (told ? 'Open it again' : esc(label)) + '</a>' : '<span class="neg">Add a WhatsApp number to message ' + esc(f) + '.</span>') + '</div>';
+    const hint = ask ? '' : noMatch ? 'Pick a swap above if you can. If not, the final bill tells ' + f + '.' : 'No need to send this now. The final bill tells ' + f + '.';
+    const link = (cls, label) => ph ? '<a class="' + cls + '" target="_blank" rel="noopener" data-oossent="' + id + '" data-sig="' + esc(sig) + '" href="' + wa(custMsgTxt(c, 'oos')) + '">' + label + '</a>' : '<span class="neg">Add a WhatsApp number to message ' + esc(f) + '.</span>';
+    foot += '<div class="oltell' + (told ? ' told' : ask ? '' : ' opt') + '"><b>' + (told ? '✓ Update opened in WhatsApp' : head) + '</b>' + (!told && hint ? '<span>' + esc(hint) + '</span>' : '') +
+      (told ? link('linkbtn', 'Open it again') : ask ? link('omain gonext', 'Ask ' + esc(f) + ' what to do') : link('linkbtn', 'Send an update now instead')) + '</div>';
   }
   /* the last block is always the next tap; goBtn tells the timer card not to repeat it */
   let goBtn = false;
   if (total && done === total && st !== 'delivered') {
-    const quiet = gone.length && !told && !(c.cf && st === 'ordered');
+    const quiet = ask && !told;
     const bill = (cls, label) => '<a class="' + cls + '" target="_blank" rel="noopener" data-confsent="' + id + '" href="' + wa(custMsgTxt(c, 'bill')) + '">' + label + '</a>';
     if (st === 'new' && acked(c)) { goBtn = true; foot += '<div class="oltell all"><b>All ' + total + ' picked. Next:</b><button type="button" class="' + (quiet ? 'osub ghost' : 'omain gonext') + '" data-act="tkgather" data-id="' + id + '"' + ro + '>Ordered from suppliers</button></div>'; }
     else if (st === 'ordered' && ph) foot += '<div class="oltell all">' + (c.cf
@@ -4828,7 +4832,7 @@ const CMSG = [
   { step: '② Ordered · delivery day', items: [['eta', '🛵', 'On our way', ''], ['late', '⏰', 'Running a little late', '']] },
   { step: '③ Delivered', items: [['done', '🙏', 'Thank you', 'Delivered, thanks for ordering']] },
   { step: 'Anytime', items: [['pay', '💳', 'Payment reminder', 'Total and how to pay']] }];
-const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? (removedLines(c).length ? 'oos' : '') : 'ack';
+const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? (!swapRule(c) && removedLines(c).length > swapPairs(c).length ? 'oos' : '') : 'ack';
 function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return tkReady && TK_OK(c.tk) && /^(ack|eta|late)$/.test(kind) ? base + '\n\n' + tkLinkLine(c) : base; }
 function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; const n = orderNo(c); const comp = compute(custState(c), 'sell'); const tot = fmtRp(comp.grand); const id = c.lang === 'id';
   const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
@@ -4906,6 +4910,7 @@ function cmdBar(c, open) { const comp = compute(custState(c), 'sell'); const p =
   return '<div class="csec crow"><button type="button" class="csum" data-act="cview" data-id="' + esc(c.id) + '" aria-expanded="' + open + '"><span class="csl">Bill · ' + comp.count + ' item' + (comp.count === 1 ? '' : 's') + '</span><span class="csv">' + (p.rev ? 'Profit <b class="' + (p.profit > 0 ? 'pos' : 'neg') + '">' + fmtRp(p.profit) + '</b> · +' + (p.cost > 0 ? Math.round(p.profit / p.cost * 100) : 0) + '%' : 'Edit items') + '</span><i class="chev" aria-hidden="true"></i></button></div>'; }
 function updCust(id, p) { if (!cmode) { ui.keep = ui.keep || {}; ui.keep[id] = 1; }
   const c = cust.find(x => x.id === id); if (!c) return; if (!canWrite) { toast('This copy is view-only.'); return; }
+  if (p.status === 'ordered' && (c.status || 'new') === 'new' && c.cf) p = Object.assign({ cf: 0, ak: c.ak || c.cf }, p);
   if (p.status !== undefined && p.trk === undefined && c.trk && p.status !== c.status && p.status !== 'delivered') p = Object.assign({}, p, { trk: tkT(c, { p: 0, o: 0, eta: 0, late: 0 }) });
   deepMerge(c, clone(p));
   if (db) { custChain = custChain.then(() => db.doc('customers/' + id).update(p)).catch(() => toast('Could not save that change.')); } else { LS.set('mumu-cust', JSON.stringify(cust)); }
