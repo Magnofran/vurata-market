@@ -1426,6 +1426,28 @@ html[lang="id"] .dmapbar::after, html[lang="id"] .sendpick::after { content: 'at
 .kfoot { display: grid; gap: 8px; margin-top: 4px; } .kcard .omain, .drvmsg .omain { --sc: var(--ink); } .supcard .omain, .pksup .omain { --sc: inherit; }
 .pkfoot { display: grid; gap: 8px; }
 .kcard .omain:disabled { opacity: .5; cursor: default; }
+/* Order pop-up */
+.osheet { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; padding: 0 3px calc(3px + env(safe-area-inset-bottom, 0px)); background: rgba(15, 23, 42, .55); --barh: 0px; } .osheet[hidden] { display: none; }
+.osh-box { display: flex; flex-direction: column; width: 100%; max-width: 560px; height: calc(100% - 28px - env(safe-area-inset-top, 0px)); background: var(--surface); border-radius: 16px; box-shadow: 0 14px 40px -10px rgba(15, 23, 42, .5); overflow: hidden; animation: oshin .22s ease-out; }
+@keyframes oshin { from { transform: translateY(24px); opacity: .4; } }
+.osh-bar { position: relative; flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.osh-bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.osh-bar::before { content: 'Order details'; position: absolute; left: 16px; font-size: 13px; color: var(--muted); } .osheet.scrolled .osh-bar::before { content: ''; }
+.osh-bar b { opacity: 0; transition: opacity .15s ease; } .osheet.scrolled .osh-bar b { opacity: 1; }
+.osh-x { appearance: none; flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.osh-body { display: block !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.osh-body.hist .ccard { margin: 0; border: 0; border-radius: 0; box-shadow: none; animation: none; }
+.osh-body .ccard.cfull { padding: 0 !important; gap: 0 !important; overflow: clip; container-type: inline-size; }
+.osh-body .ccard:not(.cfull) { padding: 14px 16px; }
+.osh-body .cmore.less { display: none; }
+/* On a computer it is a window in the middle of the screen, with the page still visible all around */
+@media (min-width: 700px) { .osheet { align-items: flex-start; padding: 10vh 24px 24px; } .osh-box { height: auto; max-width: 520px; max-height: min(720px, 80vh); } }
+@media (prefers-reduced-motion: reduce) { .osh-box { animation: none; } }
+/* Today folds to one line on phones; on a computer it stays open in the side column */
+.sidein { min-width: 0; }
+@media (max-width: 999px) { .todaycard:not(.open) { gap: 0; padding-bottom: 0 !important; } .todaycard:not(.open) > .kband { border-bottom: 0; } .todaycard:not(.open) > :not(.kband) { display: none !important; } .todaycard:not(.open) > .kband { margin-bottom: 0; } .todaycard.open > .kband .kb1 h3::after { transform: rotate(-135deg); } }
+@media (min-width: 1000px) { .todaycard > .kband.tog { cursor: default; } .todaycard > .kband.tog .kb1 h3::after { content: none; } }
+.pastefirst { margin-bottom: 10px; }
 .kband.tog { cursor: pointer; } .kband.tog .kb1 h3::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s ease; } .kband.tog[aria-expanded="false"] .kb1 h3::after { transform: rotate(-45deg); }
 .supcard.kcard .kb1 h3 { display: flex; align-items: flex-start; gap: 10px; min-height: 2.6em; } .supcard.kcard .kb1 h3 i { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; }
 /* Ledger settings as quiet rows: title left, current value right, one line each */
@@ -3276,13 +3298,12 @@ function custSide() { if (!cust.length) return ''; const n = x => cust.filter(c 
   const jumps = [['#custList', 'Orders'], ['#combCard', 'Combined order'], ['#driverCard', 'Delivery run'], ['#importCard', 'Import an order'], ['#salesCard', 'Sales'], ['#inviteCard', 'Invite customers']];
   const lastBk = +(LS.get('mumu-lastbackup') || 0); const bkDue = Date.now() - lastBk > 30 * 864e5;
   const bkNudge = bkDue ? '<button type="button" class="bknudge" data-act="backup"><span><b>Download this month\'s backup</b><small>' + (lastBk ? 'Last one ' + Math.floor((Date.now() - lastBk) / 864e5) + ' days ago' : 'No backup yet on this device') + '. A file on your computer, on top of the nightly copies.</small></span><em>Download</em></button>' : '';
-  return '<div class="card sidecard kcard" style="--sc:var(--gold)">' + kband('Today', new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), cust.filter(c => c.status === 'new').length + ' to confirm · ' + today.length + (today.length === 1 ? ' stop' : ' stops') + ' today') + bkNudge + moneyLine() + routineHtml() +
+  return '<div class="card sidecard kcard todaycard' + (ui.todayOpen ? ' open' : '') + '" style="--sc:var(--gold)">' + kband('Today', new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), cust.filter(c => c.status === 'new').length + ' to confirm · ' + fmtRp(toCollect) + ' to collect · ' + today.length + (today.length === 1 ? ' stop' : ' stops') + ' today', null, '', 'data-act="todaytog" aria-expanded="' + !!ui.todayOpen + '"') + bkNudge + moneyLine() + routineHtml() +
     '<div class="pgrid">' + [['new', 'New'], ['ordered', 'Ordered'], ['delivered', 'Delivered']].map(x => '<button type="button" class="pstat' + (ui.cfil === x[0] ? ' on' : '') + '" data-act="cfil" data-k="' + x[0] + '"><b class="num">' + n(x[0]) + '</b><span>' + x[1] + '</span></button>').join('') + '</div>' +
     pRow('To collect', fmtRp(toCollect), 'data-act="cfil" data-k="all"', toCollect > 0 ? 'neg' : '') +
     pRow('Deliveries today', today.length + (today.length === 1 ? ' stop' : ' stops'), 'data-act="goto" data-t="#driverCard"') +
     (byDrv.length ? '<div class="pdrv">' + byDrv.map(x => '<span>🛵 ' + esc(x[0].n) + ' <b>' + x[1] + '</b></span>').join('') + (noDrv ? '<span class="neg">' + noDrv + ' without a driver</span>' : '') + '</div>' : '') +
-    '<div class="pjump">' + jumps.map(x => '<button type="button" class="linkbtn" data-act="goto" data-t="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
-    '<div class="kfoot">' + kmain('Paste order from clipboard', 'data-act="pasteorder"' + (canWrite ? '' : ' disabled')) + '</div></div>'; }
+    '<div class="pjump">' + jumps.map(x => '<button type="button" class="linkbtn" data-act="goto" data-t="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>'; }
 function ledgerSide() { const nfix = CATALOG.filter(i => fixWhy(i).length).length, nhid = CATALOG.filter(i => i.hidden).length, nso = CATALOG.filter(i => i.so).length, ndup = dupPairs().length;
   const pct = ledger.cfg && ledger.cfg.pct != null ? ledger.cfg.pct : null; const mx = QTY_MAX({ u: 'kg' });
   return '<div class="card sidecard kcard" style="--sc:' + (nfix ? 'var(--warn)' : 'var(--fv)') + '">' + kband('Catalogue health', CATALOG.filter(i => !i.hidden).length + ' live', nfix ? 'Fix the rows below before customers see gaps' : 'Every live product has a price and photo') + pubHtml() +
@@ -3537,7 +3558,7 @@ function seenOrders() { if (!unseenOrders) return; unseenOrders = 0; document.ti
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ui.view === 'cust') seenOrders(); });
 /* A refresh keeps the tab you were on (this browser tab only); a new visit starts at Pick items */
 const startView = () => { let v = ''; try { v = sessionStorage.getItem('vm-view') || ''; } catch (e) {} return (cmode ? ['pick', 'order', 'share'] : ['pick', 'order', 'share', 'cust', 'ledger']).includes(v) ? v : 'pick'; };
-function showView(v) { if (v === 'cust') setTimeout(seenOrders, 0); try { sessionStorage.setItem('vm-view', v); } catch (e) {}
+function showView(v) { if (v !== 'cust' && ui.sheet) closeOrder(true); if (v === 'cust') setTimeout(seenOrders, 0); try { sessionStorage.setItem('vm-view', v); } catch (e) {}
   ui.view = v; ['pick', 'order', 'share', 'cust', 'ledger'].forEach(n => { document.getElementById('v-' + n).hidden = n !== v; document.getElementById('t-' + n).setAttribute('aria-selected', String(n === v)); });
   const barOn = v === 'pick' || (v === 'order' && cmode); document.getElementById('bottombar').hidden = !barOn; document.body.classList.toggle('has-bar', barOn);
   const goBtn = document.getElementById('bbGo'); if (v === 'order' && cmode) { goBtn.removeAttribute('data-view'); goBtn.dataset.act = 'tosend'; goBtn.textContent = 'Send order'; } else { goBtn.dataset.view = 'order'; delete goBtn.dataset.act; goBtn.textContent = 'Review order'; }
@@ -4119,9 +4140,9 @@ async function repeatOrder(id) { if (!canWrite) { toast('This copy is view-only.
   const at = Date.now(); const nid = 'c_' + at + Math.random().toString(36).slice(2, 5);
   const rec = { lines, status: 'new', paid: false, inc: true, at, need: minNeed(), title: L.title || 'Order', rep: L.id, no: Math.max(cust.length, ...cust.map(x => x.no || 0)) + 1 };
   ['name', 'phone', 'addr', 'pay', 'lang', 'zone', 'slot', 'pin', 'hn', 'fee'].forEach(k => { if (L[k] !== undefined && L[k] !== '') rec[k] = L[k]; });
-  ui.cview = 'orders'; ui.person = ''; ui.cfil = 'all'; ui.cq = ''; ui.cexp = ui.cexp || {}; ui.cexp[nid] = true; ui.keep = ui.keep || {}; ui.keep[nid] = 1; ui.flash = nid;
+  ui.cview = 'orders'; ui.person = ''; ui.cfil = 'all'; ui.cq = ''; ui.keep = ui.keep || {}; ui.keep[nid] = 1;
   try { if (db) await db.doc('customers/' + nid).set(rec); else { cust.unshift(Object.assign({ id: nid }, rec)); LS.set('mumu-cust', JSON.stringify(cust)); } } catch (e) { toast('Could not make the order. Try again.'); return; }
-  renderCustomers(); setTimeout(() => { const el = document.querySelector('#custList [data-cid="' + nid + '"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); setTimeout(() => { if (ui.flash === nid) ui.flash = ''; }, 2500);
+  openOrder(nid);
   toast('New order for ' + (rec.name || 'the customer').split(' ')[0] + ', ' + fmtDate(rec.need) + '. Check it, then send the bill.' + (gone ? ' ' + gone + ' item' + (gone > 1 ? 's' : '') + ' no longer available ' + (gone > 1 ? 'were' : 'was') + ' left out.' : '')); }
 function repeatInfo(c) {
   if (!c.phone) return ''; const ph = digitsOf(c.phone); const prev = cust.filter(x => x.id !== c.id && digitsOf(x.phone) === ph && (x.at || 0) < (c.at || 0)).sort((x, y) => y.at - x.at); if (!prev.length) return '';
@@ -4356,7 +4377,7 @@ function renderCustomers() {
   const iseg = [['wa', '1', 'WhatsApp'], ['pdf', '2', 'PDF'], ['qr', '3', 'QR']].map(x => '<button type="button" data-act="impopt" data-k="' + x[0] + '" aria-pressed="' + (io === x[0]) + '"><span class="no">' + x[1] + '</span>' + x[2] + '</button>').join('');
   const fileBtn = (label, accept) => '<label class="btn filebtn' + (canWrite ? '' : ' off') + '">' + label + '<input id="importFile" type="file" accept="' + accept + '" multiple class="sr"' + (canWrite ? '' : ' disabled') + '></label>';
   const ipanel = io === 'wa'
-    ? '<h4 class="opt-h">Option 1: they sent a WhatsApp message</h4><p class="hint">Paste the whole message and it is imported right away. The order code at the end is read automatically.</p><textarea class="pre sm" id="importTxt" placeholder="Paste here">' + esc(prevTxt) + '</textarea><div class="actions full"><button class="btn" data-act="import"' + (canWrite ? '' : ' disabled') + '>Import message</button></div>'
+    ? '<h4 class="opt-h">Option 1: they sent a WhatsApp message</h4><div class="actions full pastefirst"><button type="button" class="btn" data-act="pasteorder"' + (canWrite ? '' : ' disabled') + '>Paste order from clipboard</button></div><p class="hint">Or paste the whole message and it is imported right away. The order code at the end is read automatically.</p><textarea class="pre sm" id="importTxt" placeholder="Paste here">' + esc(prevTxt) + '</textarea><div class="actions full"><button class="btn ghost" data-act="import"' + (canWrite ? '' : ' disabled') + '>Import message</button></div>'
     : io === 'pdf'
       ? '<h4 class="opt-h">Option 2: they sent a PDF receipt</h4><p class="hint">Save the PDF from WhatsApp, then upload it here. You can pick several files at once.</p>' + fileBtn('Upload PDF', 'application/pdf')
       : '<h4 class="opt-h">Option 3: they sent a QR picture</h4><p class="hint">Upload the screenshot or photo that shows their QR code. The whole code must be visible and sharp. You can pick several.</p>' + fileBtn('Upload picture', 'image/*');
@@ -4366,9 +4387,9 @@ function renderCustomers() {
     '<span class="imp-tx"><b>Import a customer\'s order</b>' + (impOpen ? '' : '<small>Paste a WhatsApp message, or upload a PDF or a QR picture.</small>') + '</span>' +
     (impOpen ? '<span class="imp-chev" aria-hidden="true"></span>' : '<span class="imp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>') + '</button>';
   const imp = '<div class="card impcard' + (impOpen ? ' open' : '') + '" id="importCard">' + impBand + (impOpen ? '<p class="choose">Pick the way your customer sent it. All three add the same order.</p><div class="lseg three sendseg" role="group" aria-label="How they sent it">' + iseg + '</div><div class="sendpanel">' + ipanel + '</div>' : '') + '</div>';
-  const rows = custView().map(c => {
+  const rowHtml = (c, full) => {
     const comp = compute(custState(c), 'sell'); const open = !!ui.custOpen[c.id]; const date = new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    if (!(ui.cexp && ui.cexp[c.id]) && !open && !(ui.cedit && ui.cedit[c.id])) return compactCard(c, comp, date);
+    if (!full) return compactCard(c, comp, date);
     let det = '';
     if (open) {
       const gone = removedLines(c); const shown = new Set();
@@ -4386,8 +4407,9 @@ function renderCustomers() {
     if (c.status !== 'cancelled' && !(ui.cedit && ui.cedit[c.id])) return fullCard(c, comp, date, open, det);
     return ccardHead(c, comp, date) +
       repeatInfo(c) + (c.status === 'cancelled' ? cancelledBanner(c) : statusPanel(c)) + cmdBar(c, open) + det + cancelBox(c) + '<button type="button" class="cmore less" data-act="cexp" data-id="' + esc(c.id) + '" aria-expanded="true">Show less</button></div>';
-  }).join('');
-  const list = ui.cview === 'people' && cust.length ? peopleCard() : '<div class="card kcard" id="custList">' + kband('Customers', cust.length || '', cust.length ? cust.filter(c => c.status === 'new').length + ' to confirm · ' + fmtRp(cust.reduce((t, c) => t + dueOf(c), 0)) + ' to collect' : 'Orders you import or receive show here', null, cust.length ? viewSeg() : '') + (cust.length ? '<div class="lseg cfseg" role="group" aria-label="Filter customers">' + [['all', 'All'], ['new', 'New'], ['ordered', 'Ordered'], ['delivered', 'Delivered']].concat(cust.some(c => c.status === 'cancelled') ? [['cancelled', 'Cancelled']] : []).map(x => '<button type="button" data-act="cfil" data-k="' + x[0] + '" aria-pressed="' + (ui.cfil === x[0]) + '">' + x[1] + ' <small>' + (x[0] === 'all' ? cust.length : cust.filter(c => c.status === x[0]).length) + '</small></button>').join('') + '</div><div class="search" style="margin-top:12px"><input id="cq" type="search" placeholder="Name, phone or VM-1003" value="' + esc(ui.cq || '') + '" autocomplete="off" aria-label="Find a customer"></div><label class="check" style="margin:10px 0 12px"><input type="checkbox" id="unpaidOnly"' + (ui.cunpaid ? ' checked' : '') + '> Unpaid only</label>' + (ui.cfil === 'all' && !String(ui.cq || '').trim() && cust.some(c => c.status === 'delivered') ? '<button type="button" class="linkbtn delrow" data-act="deltog" aria-expanded="' + !!ui.showDel + '">' + (ui.showDel ? 'Hide delivered orders' : 'Show ' + cust.filter(c => c.status === 'delivered').length + ' delivered order' + (cust.filter(c => c.status === 'delivered').length === 1 ? '' : 's')) + '</button>' : '') : '') + (cust.some(c => c.demo) ? '<div class="hdel" style="margin-bottom:10px"><button type="button" class="linkbtn" data-act="rmdemo">' + (ui.demoAsk ? 'Tap again to remove all demo orders' : 'Remove demo orders') + '</button></div>' : '') + (rows ? '<div class="hist custgrid">' + rows + '</div>' : (cust.length ? '<p class="hint">No orders match your search or filter.</p>' : '') + '<p class="hint"' + (cust.length ? ' hidden' : '') + '>Imported orders show up here, each with its own bill you can edit and send back.</p>') + binHtml() + '</div>';
+  };
+  const rows = custView().map(c => rowHtml(c, false)).join('');
+  const list = ui.cview === 'people' && cust.length ? peopleCard() : '<div class="card kcard" id="custList">' + kband('Customers', cust.length || '', cust.length ? (NARROW.matches ? '' : cust.filter(c => c.status === 'new').length + ' to confirm · ' + fmtRp(cust.reduce((t, c) => t + dueOf(c), 0)) + ' to collect') : 'Orders you import or receive show here', null, cust.length ? viewSeg() : '') + (cust.length ? '<div class="lseg cfseg" role="group" aria-label="Filter customers">' + [['all', 'All'], ['new', 'New'], ['ordered', 'Ordered'], ['delivered', 'Delivered']].concat(cust.some(c => c.status === 'cancelled') ? [['cancelled', 'Cancelled']] : []).map(x => '<button type="button" data-act="cfil" data-k="' + x[0] + '" aria-pressed="' + (ui.cfil === x[0]) + '">' + x[1] + ' <small>' + (x[0] === 'all' ? cust.length : cust.filter(c => c.status === x[0]).length) + '</small></button>').join('') + '</div><div class="search" style="margin-top:12px"><input id="cq" type="search" placeholder="Name, phone or VM-1003" value="' + esc(ui.cq || '') + '" autocomplete="off" aria-label="Find a customer"></div><label class="check" style="margin:10px 0 12px"><input type="checkbox" id="unpaidOnly"' + (ui.cunpaid ? ' checked' : '') + '> Unpaid only</label>' + (ui.cfil === 'all' && !String(ui.cq || '').trim() && cust.some(c => c.status === 'delivered') ? '<button type="button" class="linkbtn delrow" data-act="deltog" aria-expanded="' + !!ui.showDel + '">' + (ui.showDel ? 'Hide delivered orders' : 'Show ' + cust.filter(c => c.status === 'delivered').length + ' delivered order' + (cust.filter(c => c.status === 'delivered').length === 1 ? '' : 's')) + '</button>' : '') : '') + (cust.some(c => c.demo) ? '<div class="hdel" style="margin-bottom:10px"><button type="button" class="linkbtn" data-act="rmdemo">' + (ui.demoAsk ? 'Tap again to remove all demo orders' : 'Remove demo orders') + '</button></div>' : '') + (rows ? '<div class="hist custgrid">' + rows + '</div>' : (cust.length ? '<p class="hint">No orders match your search or filter.</p>' : '') + '<p class="hint"' + (cust.length ? ' hidden' : '') + '>Imported orders show up here, each with its own bill you can edit and send back.</p>') + binHtml() + '</div>';
   let comb = '';
   if (cust.length) {
     const cb = combinedData(); const cc = compute(cb.state, 'cost');
@@ -4413,20 +4435,65 @@ function renderCustomers() {
     (cust.length ? lbOpen('salesCard', 'Sales', delv.length + ' delivered · ' + fmtRp(delRev)) + (sOpen ? '<section class="lsec">' + sOpen.slice(('<div class="card" id="salesCard">' + cardHead('salesCard', 'Sales', true)).length, -6) + '</section>' : '') + lbClose('salesCard') : '') +
     lbOpen('inviteCard', 'Invite customers', myWA ? 'Link, QR and message' : '<span class="neg">Add your WhatsApp first</span>') + (invOpen ? '<section class="lsec">' + invite.slice(0, pIx).replace('<div class="card" id="inviteCard"><h3>Invite customers</h3>', '').slice(0, -6) + '</section>' : '') + lbClose('inviteCard') +
     lbOpen('payCard', 'Payment details', bankTxt ? 'Added' : 'Not added yet') + (cardOpen('payCard') ? '<section class="lsec">' + invite.slice(pIx).replace('<div class="card"><h3>Payment details</h3>', '').slice(0, -6) + '</section>' : '') + lbClose('payCard') + '</div>';
-  host.innerHTML = nextBarHtml() + sideWrap(overviewHtml() + '' + imp + list + comb + driverHtml() + inviteFinal, custSide()); pinOpenRows(host);
+  /* Daily order of work: import, the next action, Today, the orders, then buying and delivery. On a computer, Today stays in the side column. */
+  const ready = !!(cust.length && myWA && ledger.dl), narrow = NARROW.matches, side = custSide();
+  const flow = imp + (ready ? nextBarHtml() : overviewHtml()) + (narrow && side ? '<div class="sidein">' + side + '</div>' : '') + list + (ready ? overviewHtml() : '') + comb + driverHtml() + inviteFinal;
+  host.innerHTML = narrow ? '<div class="stack">' + flow + '</div>' : sideWrap(flow, side); pinOpenRows(host);
+  const sc = ui.sheet && cust.find(x => x.id === ui.sheet); syncSheet(sc ? rowHtml(sc, true) : '', sc);
   const ta = document.getElementById('importTxt'); if (ta && prevTxt) ta.value = prevTxt;
   goSpot();
 }
+/* ===== One order at a time in a pop-up. The list stays frozen behind it, so closing lands staff exactly where they were. ===== */
+const NARROW = window.matchMedia('(max-width: 999px)');
+try { NARROW.addEventListener('change', () => { if (ui.view === 'cust') renderCustomers(); }); } catch (e) {}
+let oshPushed = false, oshAnchor = null;
+const listCard = id => document.querySelector('#custList [data-cid="' + id + '"]');
+function sheetEl() { let el = document.getElementById('ordSheet'); if (el) return el;
+  el = document.createElement('div'); el.id = 'ordSheet'; el.className = 'osheet'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'oshTitle');
+  el.innerHTML = '<div class="osh-box"><div class="osh-bar"><b id="oshTitle"></b><button type="button" class="osh-x" data-act="oshx" aria-label="Close order">&times;</button></div><div class="osh-body hist custgrid" tabindex="-1"></div></div>';
+  el.addEventListener('click', e => { if (e.target === el) closeOrder(); });
+  const ob = el.querySelector('.osh-body'); ob.addEventListener('scroll', () => el.classList.toggle('scrolled', ob.scrollTop > 70), { passive: true });
+  document.body.appendChild(el); return el; }
+function syncSheet(html, c) {
+  if (!html) { const el = document.getElementById('ordSheet'); if (el && !el.hidden) { el.hidden = true; syncLock(); } if (ui.sheet && cust.length) { ui.sheet = ''; oshForget(); } return; }
+  const el = sheetEl(), body = el.querySelector('.osh-body'), was = !el.hidden, same = el.dataset.cid === c.id, top = was && same ? body.scrollTop : (ui.sheetTop || 0);
+  /* after a reload on the way back from WhatsApp: put the list back first, then freeze it */
+  if (!was && ui.spot && Date.now() < ui.spot.until) { const at = listCard(ui.spot.cid); if (at) window.scrollTo(0, window.scrollY + at.getBoundingClientRect().top - ui.spot.off); ui.spot = null; }
+  el.dataset.cid = c.id; el.querySelector('#oshTitle').textContent = orderNo(c) + ' · ' + (c.name || 'Customer');
+  body.innerHTML = html; pinOpenRows(body); el.hidden = false; body.scrollTop = top; ui.sheetTop = 0;
+  el.classList.toggle('scrolled', body.scrollTop > 70); if (!was) { syncLock(); body.focus({ preventScroll: true }); }
+}
+function openOrder(id) {
+  if (!cust.some(c => c.id === id)) return;
+  const at = listCard(id); oshAnchor = at ? { id, top: at.getBoundingClientRect().top } : null;
+  ui.sheet = id; ui.sheetTop = 0; ui.keep = ui.keep || {}; ui.keep[id] = 1;
+  if (!oshPushed) { try { history.scrollRestoration = 'manual'; history.pushState({ osh: 1 }, ''); oshPushed = true; } catch (e) {} }
+  renderCustomers();
+}
+function oshForget() { if (oshPushed) { oshPushed = false; try { history.replaceState(null, ''); } catch (e) {} } }
+/* The close button, a tap outside, Esc and the phone's back button all end here. */
+function closeOrder(leaving) { if (!ui.sheet) return; if (!leaving && oshPushed) { history.back(); return; } shutOrder(leaving); }
+function shutOrder(leaving) {
+  const id = ui.sheet; if (!id) return; ui.sheet = ''; oshForget(); ui.custOpen[id] = false; if (ui.cedit) ui.cedit[id] = false;
+  const el = document.getElementById('ordSheet'); if (el) { el.hidden = true; syncLock(); }
+  if (leaving) return;
+  ui.flash = id; renderCustomers(); setTimeout(() => { if (ui.flash === id) ui.flash = ''; }, 2500);
+  const at = listCard(id); if (at && oshAnchor && oshAnchor.id === id) window.scrollBy(0, at.getBoundingClientRect().top - oshAnchor.top);
+}
+addEventListener('popstate', () => { if (oshPushed) { oshPushed = false; shutOrder(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !ui.sheet) return; if (['zoomBox', 'sentWrap'].some(i => { const x = document.getElementById(i); return x && !x.hidden; })) return; closeOrder(); });
+
 /* Coming back from WhatsApp can reload the page (the phone drops it while you are away).
    Open cards, open rows, filters and the scroll spot are kept for this tab, so you land where you left. */
-const SPOT_KEYS = ['custOpen', 'cexp', 'osec', 'cfil', 'cview', 'person', 'showDel', 'keep', 'msgSeen'];
+const SPOT_KEYS = ['custOpen', 'sheet', 'osec', 'cfil', 'cview', 'person', 'showDel', 'keep', 'msgSeen'];
 function saveSpot() { if (cmode) return;
   const o = { at: Date.now() }; SPOT_KEYS.forEach(k => { if (ui[k] !== undefined) o[k] = ui[k]; });
   if (ui.view === 'cust') { const bh = document.getElementById('bar').getBoundingClientRect().height; const el = [...document.querySelectorAll('#custList [data-cid], #custList .orow, #custList .obody')].find(x => x.getBoundingClientRect().bottom > bh + 4);
     const card = el && el.closest('[data-cid]'); if (card) { o.cid = card.dataset.cid; o.off = card.getBoundingClientRect().top; } }
+  const ob = document.querySelector('#ordSheet:not([hidden]) .osh-body'); if (ob) o.sst = ob.scrollTop;
   try { sessionStorage.setItem('vm-spot', JSON.stringify(o)); } catch (e) {} }
 function loadSpot() { if (cmode) return; let o = null; try { o = JSON.parse(sessionStorage.getItem('vm-spot') || 'null'); } catch (e) {}
-  if (!o || Date.now() - o.at > 6 * 36e5) return; SPOT_KEYS.forEach(k => { if (o[k] !== undefined) ui[k] = o[k]; }); if (o.cid) ui.spot = { cid: o.cid, off: o.off, until: Date.now() + 4000 }; }
+  if (!o || Date.now() - o.at > 6 * 36e5) return; SPOT_KEYS.forEach(k => { if (o[k] !== undefined) ui[k] = o[k]; }); if (o.cid) ui.spot = { cid: o.cid, off: o.off, until: Date.now() + 4000 }; if (o.sheet) ui.sheetTop = o.sst || 0; }
 function goSpot() { const sp = ui.spot; if (!sp || Date.now() > sp.until || ui.view !== 'cust') return; const el = document.querySelector('#custList [data-cid="' + sp.cid + '"]'); if (!el) return;
   requestAnimationFrame(() => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - sp.off)); }
 ['touchstart', 'wheel', 'keydown'].forEach(t => addEventListener(t, () => { ui.spot = null; }, { passive: true }));
@@ -4457,7 +4524,7 @@ async function importCodes(text) {
   const t = document.getElementById('importTxt'); if (t && (ok || dup)) t.value = '';
   if (ok) { ui.cfil = 'all'; ui.flash = newId; }
   renderCustomers(); updateCBadge();
-  if (ok) { const el = document.querySelector('.ccard[data-cid="' + newId + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { el.classList.remove('flash'); ui.flash = ''; }, 2600); } }
+  if (ok) { const el = document.querySelector('.ccard[data-cid="' + newId + '"]'); if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => { el.classList.remove('flash'); ui.flash = ''; }, 2600); } }
   const impMsg = (ok ? 'Imported ' + ok + ' order' + (ok > 1 ? 's' : '') : 'Nothing imported') + (dup ? ', ' + dup + ' already there' : '') + (bad ? ', ' + bad + ' not readable' : '') + '.';
   if (ok === 1 && newRec && digitsOf(newRec.phone)) { const first = (newRec.name || 'there').split(' ')[0]; const tot = compute(custState(newRec), 'sell').grand; const ack = 'Hi ' + first + ', thank you! We received your order ' + orderNo(newRec) + ' (' + fmtRp(tot) + '). We will confirm availability and message you shortly.'; toast(impMsg, { label: 'Reply to ' + first, fn: () => window.open('https://api.whatsapp.com/send?phone=' + digitsOf(newRec.phone) + '&text=' + encodeURIComponent(ack), '_blank', 'noopener') }); }
   else toast(impMsg);
@@ -5122,7 +5189,7 @@ document.addEventListener('click', e => {
   else if (act === 'hidehow') { LS.set('mumu-how', '1'); renderFilters(); }
   else if (act === 'pasteorder') { pasteOrder(); }
   else if (act === 'imptog') { ui.impOpen = !(ui.impOpen === undefined ? !cust.length : ui.impOpen); renderCustomers(); }
-  else if (act === 'goto') { if ((b.dataset.t === '#salesCard' || b.dataset.t === '#inviteCard') && !cardOpen(b.dataset.t.slice(1))) { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen[b.dataset.t.slice(1)] = true; renderCustomers(); } if (b.dataset.t === '#importCard' && (ui.impOpen === undefined ? !cust.length : ui.impOpen) === false) { ui.impOpen = true; renderCustomers(); } const el = document.querySelector(b.dataset.t); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => el.focus({ preventScroll: true }), 400); } }
+  else if (act === 'goto') { if (ui.sheet) closeOrder(true); if ((b.dataset.t === '#salesCard' || b.dataset.t === '#inviteCard') && !cardOpen(b.dataset.t.slice(1))) { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen[b.dataset.t.slice(1)] = true; renderCustomers(); } if (b.dataset.t === '#importCard' && (ui.impOpen === undefined ? !cust.length : ui.impOpen) === false) { ui.impOpen = true; renderCustomers(); } const el = document.querySelector(b.dataset.t); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => el.focus({ preventScroll: true }), 400); } }
   else if (act === 'setdl') { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen.dlCard = true; showView('ledger'); const el = document.getElementById('dlCard'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   else if (act === 'otype') { const v = b.dataset.v; if (v === '__other') { ui.titleOther = true; patch({ meta: { title: '' } }); renderOrder(compute(S)); const f = document.getElementById('m-title'); if (f) f.focus(); } else { ui.titleOther = false; patch({ meta: { title: v } }); renderOrder(compute(S)); } }
   else if (act === 'dettog') { ui.detOpen = ui.detOpen !== true; renderOrder(compute(S)); }
@@ -5260,7 +5327,7 @@ document.addEventListener('click', e => {
   else if (act === 'cxr') { const a = ui.cxAsk && ui.cxAsk[b.dataset.id]; if (a) { const ni = document.getElementById('cxnote-' + b.dataset.id); a.n = ni ? ni.value : a.n; a.r = b.dataset.r; renderCustomers(); } }
   else if (act === 'cxno') { if (ui.cxAsk) delete ui.cxAsk[b.dataset.id]; renderCustomers(); }
   else if (act === 'cxdo') { const id = b.dataset.id; const a = ui.cxAsk && ui.cxAsk[id]; if (!a || !a.r) return; const ni = document.getElementById('cxnote-' + id); const c = cust.find(x => x.id === id); if (!c) return; const prev = c.status;
-    updCust(id, { status: 'cancelled', cx: { r: a.r, n: (ni ? ni.value : a.n || '').trim().slice(0, 200), at: Date.now(), from: prev } }); delete ui.cxAsk[id]; if (ui.cexp) ui.cexp[id] = false;
+    updCust(id, { status: 'cancelled', cx: { r: a.r, n: (ni ? ni.value : a.n || '').trim().slice(0, 200), at: Date.now(), from: prev } }); delete ui.cxAsk[id]; if (ui.sheet === id) setTimeout(closeOrder, 0);
     toast('Order ' + orderNo(c) + ' cancelled.', { label: 'Undo', fn: () => updCust(id, { status: prev }) }); }
   else if (act === 'cxreopen') { const c = cust.find(x => x.id === b.dataset.id); if (c) { updCust(c.id, { status: 'new' }); toast('Order ' + orderNo(c) + ' reopened as New.'); } }
   else if (act === 'pktog') { ui.pkOpen = !(ui.pkOpen === undefined ? true : ui.pkOpen); renderCustomers(); }
@@ -5281,11 +5348,12 @@ document.addEventListener('click', e => {
   else if (act === 'pview') { ui.cview = b.dataset.v; ui.person = ''; renderCustomers(); }
   else if (act === 'person') { ui.person = ui.person === b.dataset.k ? '' : b.dataset.k; renderCustomers(); }
   else if (act === 'prepeat') { b.disabled = true; repeatOrder(b.dataset.id); }
-  else if (act === 'pgo') { const id = b.dataset.id, c = cust.find(x => x.id === id); ui.cview = 'orders'; ui.cfil = 'all'; ui.cq = ''; if (c && c.status === 'delivered') ui.showDel = true; ui.cexp = ui.cexp || {}; ui.cexp[id] = true; ui.keep = ui.keep || {}; ui.keep[id] = 1; ui.flash = id; renderCustomers(); const el = document.querySelector('#custList [data-cid="' + id + '"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => { if (ui.flash === id) ui.flash = ''; }, 2500); }
-  else if (act === 'nxopen') { const id = b.dataset.id; ui.cexp = ui.cexp || {}; ui.cexp[id] = true; ui.keep = ui.keep || {}; ui.keep[id] = 1; ui.flash = id; renderCustomers(); const el = document.querySelector('#custList [data-cid="' + id + '"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => { if (ui.flash === id) ui.flash = ''; }, 2500); }
+  else if (act === 'pgo' || act === 'nxopen') openOrder(b.dataset.id);
   else if (act === 'bday') { ui.bday = b.dataset.d; renderCustomers(); }
-  else if (act === 'cexp') { ui.cexp = ui.cexp || {}; const id = b.dataset.id; ui.cexp[id] = !ui.cexp[id]; if (!ui.cexp[id]) { ui.custOpen[id] = false; if (ui.cedit) ui.cedit[id] = false; } renderCustomers(); const el = document.querySelector('[data-cid="' + id + '"]'); if (el && ui.cexp[id]) el.scrollIntoView({ block: 'nearest' }); }
-  else if (act === 'cfil' && b.closest('.sidep')) { ui.keep = {}; ui.cfil = b.dataset.k; ui.cunpaid = false; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (act === 'cexp') { if (ui.sheet === b.dataset.id) closeOrder(); else openOrder(b.dataset.id); }
+  else if (act === 'oshx') closeOrder();
+  else if (act === 'todaytog') { if (NARROW.matches) { ui.todayOpen = !ui.todayOpen; renderCustomers(); } }
+  else if (act === 'cfil' && b.closest('.sidep, .sidein')) { ui.keep = {}; ui.cfil = b.dataset.k; ui.cunpaid = false; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'cunpaid') { ui.keep = {}; ui.cunpaid = true; ui.cfil = 'all'; ui.showDel = true; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'cmsgtog') { ui.cmsgOpen = ui.cmsgOpen || {}; ui.cmsgOpen[b.dataset.id] = !ui.cmsgOpen[b.dataset.id]; renderCustomers(); }
   else if (act === 'cview') { ui.custOpen[b.dataset.id] = !ui.custOpen[b.dataset.id]; renderCustomers(); }
@@ -5660,7 +5728,7 @@ const kickFit = () => { if (!qtyFit) qtyFit = requestAnimationFrame(fitQty); };
 new MutationObserver(kickFit).observe(document.body, { subtree: true, childList: true });
 let lockY = 0;
 function syncLock() {
-  const open = ['zoomBox', 'sentWrap'].some(id => { const e = document.getElementById(id); return e && !e.hidden; }); const b = document.body;
+  const open = ['zoomBox', 'sentWrap', 'ordSheet'].some(id => { const e = document.getElementById(id); return e && !e.hidden; }); const b = document.body;
   if (open && !b.classList.contains('locked')) { lockY = window.scrollY; b.style.top = -lockY + 'px'; b.classList.add('locked'); }
   else if (!open && b.classList.contains('locked')) { b.classList.remove('locked'); b.style.top = ''; window.scrollTo(0, lockY); }
 }
