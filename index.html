@@ -240,9 +240,17 @@ body.has-bar { padding-bottom: 92px; }
 .impband:not(.open)::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75) 45%, rgba(255, 255, 255, .2) 62%, transparent); }
 .impband:not(.open) .imp-ic { background: #10180A; color: #B8F23A; }
 .impband:not(.open) .imp-tx small { opacity: 1; color: #24330F; }
-.imp-chev { flex: none; width: 9px; height: 9px; margin: 6px 16px 0; border: solid var(--muted); border-width: 2px 0 0 2px; transform: rotate(45deg); }
-.impband.open { min-height: 0; padding: 0 0 12px; border-radius: 0; background: none; color: var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.imp-chev { width: 9px; height: 9px; margin-top: 5px; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
+/* Open, it is the same green button unfolded: green header on top, green frame around everything that belongs to it */
+.card.impcard.open { padding: 0; overflow: hidden; border: 2px solid #B8F23A; box-shadow: 0 10px 28px -14px rgba(92, 140, 0, .6); }
+.impband.open { margin: 0; border-radius: 0 !important; background: #B8F23A; color: #10180A; }
+/* the green sits behind the whole top, so no white can show at the corners; the white part starts on one straight line */
+.card.impcard.open { background: #B8F23A; } .imp-body { background: var(--surface); border-radius: 0 !important; }
 .impband.open::after { content: none; }
+.impband.open .imp-ic { background: #10180A; color: #B8F23A; }
+.imp-body { padding: 16px 14px 18px; }
+.imp-body > .choose { margin-top: 0; }
+.impband.open:focus-visible { outline: 3px solid #10180A; outline-offset: -5px; }
 @media (prefers-reduced-motion: reduce) { .impband::after { animation: none; content: none; } .impband:active { transform: none; } }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 a.btn { text-decoration: none; }
@@ -4385,8 +4393,8 @@ function renderCustomers() {
   /* The whole header band is the button. Closed, it is solid with a glass sheen passing over it so staff find the first step at a glance. */
   const impBand = '<button type="button" class="impband' + (impOpen ? ' open' : '') + '" data-act="imptog" aria-expanded="' + impOpen + '">' +
     '<span class="imp-tx"><b>Import a customer\'s order</b>' + (impOpen ? '' : '<small>Paste a WhatsApp message, or upload a PDF or a QR picture.</small>') + '</span>' +
-    (impOpen ? '<span class="imp-chev" aria-hidden="true"></span>' : '<span class="imp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>') + '</button>';
-  const imp = '<div class="card impcard' + (impOpen ? ' open' : '') + '" id="importCard">' + impBand + (impOpen ? '<p class="choose">Pick the way your customer sent it. All three add the same order.</p><div class="lseg three sendseg" role="group" aria-label="How they sent it">' + iseg + '</div><div class="sendpanel">' + ipanel + '</div>' : '') + '</div>';
+    (impOpen ? '<span class="imp-ic" aria-hidden="true"><span class="imp-chev"></span></span>' : '<span class="imp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>') + '</button>';
+  const imp = '<div class="card impcard' + (impOpen ? ' open' : '') + '" id="importCard">' + impBand + (impOpen ? '<div class="imp-body"><p class="choose">Pick the way your customer sent it. All three add the same order.</p><div class="lseg three sendseg" role="group" aria-label="How they sent it">' + iseg + '</div><div class="sendpanel">' + ipanel + '</div></div>' : '') + '</div>';
   const rowHtml = (c, full) => {
     const comp = compute(custState(c), 'sell'); const open = !!ui.custOpen[c.id]; const date = new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
     if (!full) return compactCard(c, comp, date);
