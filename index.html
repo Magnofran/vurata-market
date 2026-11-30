@@ -1340,6 +1340,38 @@ html[lang="id"] .dmapbar::after, html[lang="id"] .sendpick::after { content: 'at
 .pkadd { margin-top: 4px; }
 .pkna { min-height: 42px; border: 1px solid var(--danger); background: var(--surface); color: var(--danger); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; } @media (hover: hover) { .pkna:hover { background: var(--danger); color: var(--on-sup); } }
 @media (hover: hover) { .pkt:hover, .pkh:hover { background: var(--surface-2); } .pkrow.gone .pkt:hover { background: none; } }
+/* product photo in both checklists */
+.pkt .pkph, .pkrow .pkph { flex: none; width: 60px; height: 60px; min-height: 0; font-size: 28px; cursor: inherit; border: 1px solid var(--line) !important; filter: none !important; }
+.pkrow.done .pkph { opacity: .38; } .pkrow.gone .pkph { opacity: .45; filter: grayscale(1) !important; }
+.pkn .pken { font-size: 12.5px; color: var(--muted); } .pkn .pkwho { font-size: 12.5px; color: var(--muted); } .pkwho { display: grid; } .pkwho i { font-style: normal; } .pkwho i.ok { color: var(--fv); font-weight: 600; }
+.pkn em { font-style: normal; font-size: 12.5px; overflow-wrap: anywhere; } .pknote { color: var(--gr); font-weight: 600; } .pkswapped { color: var(--fv); font-weight: 600; }
+.pkn b { line-height: 1.3; overflow-wrap: anywhere; }
+@media (max-width: 440px) { .pkt, .pkrow.gone .pkt { gap: 9px; padding: 8px 10px; } .pkt .pkph, .pkrow .pkph { width: 52px; height: 52px; } .pkbox { width: 26px; height: 26px; } .pkq { font-size: 15px; } .pkmore { width: 40px; }
+  /* phone: quantity sits under the name, so names keep the full width */
+  .pkrow:not(.gone) .pkt { display: grid; grid-template-columns: 26px 52px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; row-gap: 3px; }
+  .pkrow:not(.gone) .pkt > .pkbox, .pkrow:not(.gone) .pkt > .pkph { grid-row: 1 / -1; }
+  .pkrow:not(.gone) .pkt > .pkn { grid-column: 3; grid-row: 2; }
+  .pkrow:not(.gone) .pkt > .pkq { grid-column: 3; grid-row: 3; justify-self: start; } }
+.addhit .pkph { flex: none; width: 52px; height: 52px; min-height: 0; font-size: 26px; border: 1px solid var(--line) !important; filter: none !important; } .addhit .addtx { flex: 1; min-width: 0; }
+/* the customer's checklist inside their order */
+.olist { border-bottom: 1px solid var(--line); background: var(--surface); }
+.olh { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 11px 16px; border: 0; background: color-mix(in srgb, var(--fv) 8%, var(--surface)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.olt { flex: 1; min-width: 0; display: grid; gap: 2px; } .olt b { font-size: 17px; line-height: 1.25; } .olt span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.olc { flex: none; display: grid; justify-items: end; font-size: 18px; font-weight: 800; line-height: 1.15; } .olc small { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.olh .chev { flex: none; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); } .olist.open .olh .chev { transform: rotate(-135deg); }
+.olbar { height: 4px; background: var(--surface-2); } .olbar i { display: block; height: 100%; background: var(--fv); transition: width .25s ease; }
+.oltools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px 6px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.oltools button { min-height: 38px; padding: 0 14px; border: 1px solid var(--fv); background: var(--surface); color: var(--fv); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.olsup { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 12.5px; } .olsup b { font-size: 13px; } .olsup > span:last-child { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pkrow.gone.ol { align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+@media (max-width: 440px) { .pkrow.gone.ol { gap: 9px; padding: 9px 10px; } }
+.pkgone { color: var(--danger); font-weight: 600; }
+.pkacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } .pkacts button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-dark); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.olswapbox { padding: 10px 14px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.oltell { display: grid; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--danger) 5%, var(--surface)); } .oltell > b { font-size: 14px; } .oltell > span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.oltell.told, .oltell.all { background: color-mix(in srgb, var(--fv) 8%, var(--surface)); } .oltell.told > b { color: var(--fv); } .oltell.told .linkbtn { justify-self: start; }
+.oltell .omain, .oltell .osub { width: 100%; justify-content: center; text-align: center; } .oltell .omain { --sc: var(--ink); } .oltell .osub.ghost { --sc: var(--muted); }
+@media (hover: hover) { .oltools button:hover { background: var(--fv); color: var(--on-sup); } }
 /* delivery cost */
 .dcpicks { display: flex; flex-wrap: wrap; gap: 8px; } .dcpicks button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line-dark); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
 .dcpicks button[aria-pressed="true"] { border-color: var(--gr); background: color-mix(in srgb, var(--gr) 12%, var(--surface)); color: var(--gr); box-shadow: inset 0 0 0 1px var(--gr); }
@@ -4016,7 +4048,8 @@ function fullCard(c, comp, date, open, det) {
     row('cust', 'Customer details', esc(addrOnly(c.addr).split('\n')[0] || (c.zone ? zoneLabel(c.zone).split(' / ')[0] : 'Add details'))) +
     (sec === 'cust' ? '<div class="obody cdx">' + custDetails(c, date) + repeatInfo(c) + '</div>' : '') +
     '</div>';
-  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + icons + steps + tkStaffHtml(c) + nowHtml + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
+  const ol = orderListHtml(c); const olTop = !!(ol && ol.first); const keepNow = !olTop || (st === 'new' && depAsk(c, comp.grand));
+  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + icons + steps + (olTop ? ol.html : '') + tkStaffHtml(c) + (keepNow ? nowHtml : '') + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
 }
 function payRow(c) {
   const due = dueOf(c); const ro = canWrite ? '' : ' disabled';
@@ -4112,23 +4145,68 @@ function pickupData(day) {
   const list = SUP_ORDER.filter(id => sups[id]).concat(Object.keys(sups).filter(id => !SUP_ORDER.includes(id))).map(id => { const S1 = sups[id]; const rows = Object.values(S1.rows).sort((a, b) => (a.picked - b.picked) || (ORDER_IX[a.key.split('|')[0]] - ORDER_IX[b.key.split('|')[0]])); return { sid: id, rows, gone: S1.gone, done: rows.filter(r => r.picked).length, cost: rows.reduce((t, r) => t + r.cost, 0) }; });
   return { orders, list, total: list.reduce((t, x) => t + x.rows.length, 0), done: list.reduce((t, x) => t + x.done, 0) };
 }
+/* One row design for both checklists: tick box, product photo, supplier name over English name, quantity */
+/* catalog names like "( Australia )" must not leave a bracket alone on a line */
+const tidyName = t => String(t).replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+const pickName = (it, key) => { const m = tidyName(it ? supName(it) : key), e = it && it.e ? tidyName(it.e) : ''; return '<b>' + esc(m) + '</b>' + (e && e !== m ? '<span class="pken">' + esc(e) + '</span>' : ''); };
+const pickPhoto = it => '<span class="thumb pkph' + (it && it.img ? ' img gen' : '') + '" aria-hidden="true">' + (it ? thumbIn(it) : '') + '</span>';
+/* The customer's own checklist, inside their order pop-up: tick, mark unavailable, swap, then tell them, without leaving the order */
+function orderListHtml(c) {
+  const st = c.status || 'new'; if (st === 'cancelled') return null;
+  const comp = compute(custState(c), 'sell'); const gone = removedLines(c); const lines = comp.groups.reduce((a, g) => a.concat(g.lines.filter(l => l.st !== 'x').map(l => Object.assign({ sid: g.sid }, l))), []);
+  if (!lines.length && !gone.length) return null;
+  const id = esc(c.id), ro = canWrite ? '' : ' disabled', f = firstName(c), has = k => !!(c.pk && c.pk[k]); const total = lines.length, done = lines.filter(l => has(l.key)).length;
+  const first = !c.cf && (st === 'ordered' || (st === 'new' && acked(c)));
+  const open = (ui.olOpen || {})[c.id] !== undefined ? ui.olOpen[c.id] : first;
+  const rule = swapRule(c); const pairs = swapPairs(c); const swapped = new Set(pairs.map(x => x.from)); const na = gone.filter(r => !swapped.has(r.key));
+  const unit = o => UNIT_EN[o.u] || o.u;
+  const row = l => { const k = c.id + '~' + l.key; const menu = ui.olMenu === k; const on = has(l.key); const L2 = c.lines[l.key] || {};
+    const extra = (l.note ? '<em class="pknote">&ldquo;' + esc(l.note) + '&rdquo;</em>' : '') + (L2.ns ? '<em class="pknote">Exact item only, no swap</em>' : '') + (L2.sw && BY_ID[L2.sw.split('|')[0]] ? '<em class="pkswapped">Swap for ' + esc(supName(BY_ID[L2.sw.split('|')[0]])) + '</em>' : '');
+    return '<div class="pkrow' + (on ? ' done' : '') + '"><button type="button" class="pkt" data-act="oltick" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-pressed="' + on + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(l.it) + '<span class="pkn">' + pickName(l.it, l.key) + extra + '</span><span class="pkq num">' + fmtQty(l.q) + ' ' + esc(unit(l.o)) + '</span></button>' +
+      '<button type="button" class="pkmore" data-act="olmore" data-k="' + esc(k) + '" aria-label="More for ' + esc(supName(l.it)) + '" aria-expanded="' + menu + '"' + ro + '>⋯</button></div>' +
+      (menu ? '<div class="pkmenu"><button type="button" class="pkna" data-act="olna" data-id="' + id + '" data-key="' + esc(l.key) + '">Not available</button></div>' : ''); };
+  const goneRow = r => { const sw = pairs.find(x => x.from === r.key); const to = sw && BY_ID[sw.k.split('|')[0]]; const canSwap = !sw && rule !== 'refund' && !(c.lines[r.key] || {}).ns && canWrite;
+    return '<div class="pkrow gone ol"><span class="pkbox na" aria-hidden="true">✕</span>' + pickPhoto(r.it) + '<span class="pkn">' + pickName(r.it, r.key) + '<em class="pkgone">' + (to ? 'Swapped for ' + esc(supName(to)) : 'Not available · not charged') + ' · was ' + fmtQty(r.oq) + ' ' + esc(unit(r.o)) + '</em><span class="pkacts">' + (canSwap ? '<button type="button" data-act="olswap" data-id="' + id + '" data-key="' + esc(r.key) + '">⇄ Swap for…</button>' : '') + '<button type="button" data-act="cqback" data-id="' + id + '" data-key="' + esc(r.key) + '"' + ro + '>↺ Bring back</button></span></span></div>' +
+      (ui.olSwap === c.id && ui.addFor === c.id && ui.swapFor === r.key && !ui.custOpen[c.id] ? '<div class="olswapbox">' + addItemHtml(c) + '</div>' : ''); };
+  const sids = SUP_ORDER.filter(x => lines.some(l => l.sid === x) || gone.some(r => r.sid === x)); lines.concat(gone).forEach(x => { if (!sids.includes(x.sid)) sids.push(x.sid); });
+  const groups = sids.map(sid => { const S1 = SUPS[sid] || { name: sid }; const ls = lines.filter(l => l.sid === sid).sort((a, b) => has(a.key) - has(b.key)); const n = ls.filter(l => has(l.key)).length;
+    return '<div class="olsup" style="--sc:' + (S1.rgb ? 'rgb(' + S1.rgb.join(',') + ')' : 'var(--gold)') + '"><span class="pkdot"></span><b>' + esc(S1.name) + '</b><span>' + (ls.length ? n + ' of ' + ls.length : 'nothing to pick') + '</span></div>' + gone.filter(r => r.sid === sid).map(goneRow).join('') + ls.map(row).join(''); }).join('');
+  /* what to do next, right under the list */
+  let foot = ''; const sig = gone.map(r => r.key + (swapped.has(r.key) ? '>' : '')).sort().join(','); const told = !!sig && c.oosk === sig; const ph = digitsOf(c.phone);
+  const wa = t => 'https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(t);
+  if (gone.length && st !== 'delivered' && !c.cf) {
+    const noMatch = rule === 'swap' && na.some(r => !(c.lines[r.key] || {}).ns);
+    const head = [na.length ? na.length + ' item' + (na.length > 1 ? 's' : '') + ' unavailable' : '', pairs.length ? pairs.length + ' swapped' : ''].filter(Boolean).join(' · ');
+    const label = !rule && na.length ? 'Ask ' + f + ' what to do' : noMatch ? 'Tell ' + f + ': no close match' : 'Send ' + f + ' the update';
+    foot += '<div class="oltell' + (told ? ' told' : '') + '"><b>' + (told ? '✓ Update opened in WhatsApp' : head) + '</b>' + (!told && noMatch ? '<span>' + esc(f) + ' asked for a swap. Pick one above, or send that there is no close match.</span>' : '') +
+      (ph ? '<a class="' + (told ? 'linkbtn' : 'omain') + '" target="_blank" rel="noopener" data-oossent="' + id + '" data-sig="' + esc(sig) + '" href="' + wa(custMsgTxt(c, 'oos')) + '">' + (told ? 'Open it again' : esc(label)) + '</a>' : '<span class="neg">Add a WhatsApp number to message ' + esc(f) + '.</span>') + '</div>';
+  }
+  if (total && done === total && !c.cf) {
+    const quiet = gone.length && !told;
+    if (st === 'ordered' && ph) foot += '<div class="oltell all"><b>All ' + total + ' picked</b><a class="' + (quiet ? 'osub ghost' : 'omain') + '" target="_blank" rel="noopener" data-confsent="' + id + '" href="' + wa(custMsgTxt(c, 'bill')) + '">Send final bill</a></div>';
+  }
+  const sub = [rule === 'refund' ? 'If unavailable: leave it out' : rule === 'swap' ? 'If unavailable: swap for the closest match' : '', st === 'new' && dlNow().cutoff ? 'changes until ' + cutLabel(dlNow().cutoff) : ''].filter(Boolean).join(' · ');
+  const html = '<div class="olist' + (open ? ' open' : '') + (total && done === total ? ' all' : '') + '"><button type="button" class="olh" data-act="oltog" data-id="' + id + '" aria-expanded="' + open + '"><span class="olt"><b>' + esc(f) + '&rsquo;s items</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</span><span class="olc num">' + done + ' of ' + total + '<small>picked</small></span><i class="chev" aria-hidden="true"></i></button><div class="olbar"><i style="width:' + (total ? Math.round(done / total * 100) : 100) + '%"></i></div>' +
+    (open ? (total - done > 1 && st !== 'delivered' ? '<div class="oltools"><span>Got the rest?</span><button type="button" data-act="olall" data-id="' + id + '"' + ro + '>Tick all ' + (total - done) + '</button></div>' : '') + groups + foot : foot) + '</div>';
+  return { html, first };
+}
 function pickupHtml() {
   const day = boardDay(); if (!day) return ''; const P = pickupData(day); if (!P.total && !P.list.some(x => x.gone.length)) return '';
   const tm = isoOf(new Date(baliNow().getTime() + 864e5)), today = isoOf(baliNow()); const lab = day === today ? 'Today' : day === tm ? 'Tomorrow' : new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const open = ui.pkOpen === undefined ? true : ui.pkOpen; const pct = P.total ? Math.round(P.done / P.total * 100) : 100; const ro = canWrite ? '' : ' disabled';
   const unit = o => UNIT_EN[o.u] || o.u;
   const supOpts = cur => SUP_ORDER.map(id => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(SUPS[id].name) + '</option>').join('') + '<option value="__new">+ New supplier…</option>';
-  const row = (x, r) => { const k = x.sid + '|' + r.key; const who = r.who.map(w => esc(firstName(w.c)) + ' ' + fmtQty(w.q)).join(' · '); const menu = ui.pkMenu === k;
-    return '<div class="pkrow' + (r.picked ? ' done' : '') + '"><button type="button" class="pkt" data-act="pktick" data-k="' + esc(k) + '" aria-pressed="' + r.picked + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span><span class="pkn"><b>' + esc(supName(r.it)) + (r.it.e && r.it.e !== supName(r.it) ? ' <small>· ' + esc(r.it.e) + '</small>' : '') + '</b><span>' + who + '</span></span><span class="pkq num">' + fmtQty(r.q) + ' ' + esc(unit(r.o)) + '</span></button><button type="button" class="pkmore" data-act="pkmore" data-k="' + esc(k) + '" aria-label="More for ' + esc(supName(r.it)) + '" aria-expanded="' + menu + '"' + ro + '>⋯</button></div>' +
+  const row = (x, r) => { const k = x.sid + '|' + r.key; const who = r.who.map(w => '<i' + (w.c.pk && w.c.pk[r.key] ? ' class="ok"' : '') + '>For ' + esc(firstName(w.c)) + ' ' + fmtQty(w.q) + (w.c.pk && w.c.pk[r.key] ? ' ✓' : '') + '</i>').join(''); const menu = ui.pkMenu === k;
+    return '<div class="pkrow' + (r.picked ? ' done' : '') + '"><button type="button" class="pkt" data-act="pktick" data-k="' + esc(k) + '" aria-pressed="' + r.picked + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(r.it) + '<span class="pkn">' + pickName(r.it, r.key) + '<span class="pkwho">' + who + '</span></span><span class="pkq num">' + fmtQty(r.q) + ' ' + esc(unit(r.o)) + '</span></button><button type="button" class="pkmore" data-act="pkmore" data-k="' + esc(k) + '" aria-label="More for ' + esc(supName(r.it)) + '" aria-expanded="' + menu + '"' + ro + '>⋯</button></div>' +
       (menu ? '<div class="pkmenu"><button type="button" class="pkna" data-act="pkna" data-k="' + esc(k) + '">Not available</button><label class="pkmv"><span>Buy from</span><select data-pkmove="' + esc(r.key) + '">' + supOpts(x.sid) + '</select></label>' +
         (ui.pkNew === r.key ? '<div class="pknew"><input id="pkns-name" placeholder="Supplier name, e.g. Pak Made fruit"><input id="pkns-wa" inputmode="tel" placeholder="WhatsApp (optional)"><button type="button" class="btn sm" data-act="pknewsave" data-key="' + esc(r.key) + '">Add and move</button></div>' : '') + '</div>' : ''); };
-  const goneRow = (x, g) => '<div class="pkrow gone"><span class="pkt"><span class="pkbox na" aria-hidden="true">✕</span><span class="pkn"><b>' + esc(g.it ? supName(g.it) : g.key) + '</b><span>Not available · removed from ' + g.who.map(w => esc(firstName(w.c))).join(', ') + '</span></span></span><button type="button" class="linkbtn" data-act="pkback" data-key="' + esc(g.key) + '" data-day="' + day + '"' + ro + '>Undo</button></div>';
+  const goneRow = (x, g) => '<div class="pkrow gone"><span class="pkt"><span class="pkbox na" aria-hidden="true">✕</span>' + pickPhoto(g.it) + '<span class="pkn"><b>' + esc(g.it ? supName(g.it) : g.key) + '</b><span>Not available · removed from ' + g.who.map(w => esc(firstName(w.c))).join(', ') + '</span></span></span><button type="button" class="linkbtn" data-act="pkback" data-key="' + esc(g.key) + '" data-day="' + day + '"' + ro + '>Undo</button></div>';
   const supCard = x => { const S1 = SUPS[x.sid] || { name: x.sid }; const all = x.rows.length && x.done === x.rows.length; const so = ui.pkSup && ui.pkSup[x.sid] !== undefined ? ui.pkSup[x.sid] : !all;
     const msg = 'Halo ' + (S1.short || S1.name) + ', pesanan Vurata Market untuk ' + fmtDate(day, 'id') + ':\n' + x.rows.map(r => '- ' + supName(r.it) + ': ' + fmtQty(r.q) + ' ' + unitId(unit(r.o))).join('\n') + '\n\nTerima kasih!';
     return '<div class="pksup' + (all ? ' all' : '') + '" style="--sc:' + (S1.rgb ? 'rgb(' + S1.rgb.join(',') + ')' : 'var(--gold)') + '"><button type="button" class="pkh" data-act="pksup" data-id="' + x.sid + '" aria-expanded="' + so + '"><span class="pkdot"></span><span class="pkhn"><b>' + esc(S1.name) + '</b><span>' + (!x.rows.length ? 'Nothing to pick' : (all ? 'All ' + x.rows.length + ' picked' : x.done + ' of ' + x.rows.length + ' picked') + ' · ' + fmtRp(x.cost)) + '</span></span>' + (all ? '<span class="pkok">' + ICO.check + '</span>' : '<span class="pkchev" aria-hidden="true">▾</span>') + '</button>' +
       (so ? '<div class="pkbody">' + x.rows.map(r => row(x, r)).join('') + x.gone.map(g => goneRow(x, g)).join('') + (x.rows.length ? '<div class="pkfoot">' + (S1.wa ? '<a class="omain" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + S1.wa + '&text=' + encodeURIComponent(msg) + '">Send list to ' + esc(S1.short || S1.name) + '</a>' : '<span class="hint">Add their WhatsApp in Ledger to send the list.</span>') + '<div class="osubs"><button type="button" class="osub ghost" data-act="pkcopy" data-t="' + esc(msg) + '">Copy list</button></div></div>' : '') + '</div>' : '') + '</div>'; };
   const allDone = P.total && P.done === P.total;
-  return '<div class="card pickup kcard" id="pickCard" style="--sc:var(--fv)">' + kband('Pickup list', P.done + ' of ' + P.total, lab + ' · ' + P.orders.length + ' order' + (P.orders.length === 1 ? '' : 's') + ' · ' + P.list.length + ' supplier' + (P.list.length === 1 ? '' : 's'), pct, '', 'data-act="pktog" aria-expanded="' + open + '"') +
+  return '<div class="card pickup kcard" id="pickCard" style="--sc:var(--fv)">' + kband('Pickup list · all orders', P.done + ' of ' + P.total, lab + ' · ' + P.orders.length + ' order' + (P.orders.length === 1 ? '' : 's') + ' · ' + P.list.length + ' supplier' + (P.list.length === 1 ? '' : 's'), pct, '', 'data-act="pktog" aria-expanded="' + open + '"') +
     (open ? P.list.map(supCard).join('') + (allDone ? '<div class="pkdone">' + ICO.check + '<span><b>Everything is picked.</b> Next, send the drivers their run.</span><button type="button" class="osub" data-act="goto" data-t="#driverCard">Drivers <span aria-hidden="true">&rarr;</span></button></div>' : '') +
       (ui.pkAddSup ? '<div class="pknew solo"><input id="pkns-name2" placeholder="Supplier name, e.g. Pak Made fruit"><input id="pkns-wa2" inputmode="tel" placeholder="WhatsApp (optional)"><button type="button" class="btn sm" data-act="pknewsup">Add supplier</button></div>' : '<button type="button" class="linkbtn pkadd" data-act="pkaddsup">+ New supplier</button>') : '') + '</div>';
 }
@@ -4729,7 +4807,7 @@ const CMSG = [
 const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? 'bill' : 'ack';
 function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return tkReady && TK_OK(c.tk) && /^(ack|eta|late)$/.test(kind) ? base + '\n\n' + tkLinkLine(c) : base; }
 function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; const n = orderNo(c); const comp = compute(custState(c), 'sell'); const tot = fmtRp(comp.grand); const id = c.lang === 'id';
-  const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
+  const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const noMatch = swapRule(c) === 'swap' && removedLines(c).some(r => !swd0.has(r.key) && !(c.lines[r.key] || {}).ns); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
   const exact = Object.keys(c.lines || {}).filter(k => { const L = c.lines[k]; return L && L.q > 0 && L.ns; }).map(k => BY_ID[k.split('|')[0]]).filter(Boolean).map(it => nameIn(it, id ? 'id' : 'en'));
   const exList = exact.length > 1 ? exact.slice(0, -1).join(', ') + (id ? ' dan ' : ' and ') + exact[exact.length - 1] : exact[0];
   const slot = c.slot ? (id ? (ID_SLOT[c.slot] || c.slot) : c.slot) : ''; const whenTx = c.need ? (id ? fmtDate(c.need, 'id') : fmtDate(c.need)) + (slot ? ', ' + slot : '') : '';
@@ -4748,7 +4826,7 @@ function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; con
   if (id) return ({
     bill: billText(c, comp),
     oos: ask ? 'Halo ' + f + ', ada pertanyaan soal pesanan ' + n + ':\n*' + (gone.length ? gone.join(', ') + ' sedang tidak tersedia hari ini.' : 'Salah satu barang Anda sedang tidak tersedia hari ini.') + '*\n\nMau diganti dengan yang lain, atau tidak usah? Cukup balas di sini.'
-      : 'Halo ' + f + ', kabar soal pesanan ' + n + ':' + (prs.length ? '\n*Kami ganti, sesuai pilihan Anda:* ' + prs.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* sedang tidak tersedia, jadi tidak kami kirim dan tidak ditagih.' : '') + '\n\nPesanan lainnya tetap sesuai jadwal.',
+      : 'Halo ' + f + ', kabar soal pesanan ' + n + ':' + (prs.length ? '\n*Kami ganti, sesuai pilihan Anda:* ' + prs.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* sedang tidak tersedia' + (noMatch ? ' dan kami tidak menemukan pengganti yang mirip' : '') + ', jadi tidak kami kirim dan tidak ditagih.' : '') + '\n\nPesanan lainnya tetap sesuai jadwal.',
     eta: 'Halo ' + f + ', kabar baik! 🛵\nPesanan ' + n + ' Anda sedang dalam perjalanan dan segera sampai.' + (cash ? '\n\nMohon siapkan ' + tot + ' untuk driver.' : ''),
     late: 'Halo ' + f + ', pesanan ' + n + ' Anda akan sampai *sedikit terlambat* hari ini.\nMohon maaf, dan terima kasih atas kesabarannya!',
     done: 'Halo ' + f + ', pesanan ' + n + ' Anda sudah diantar. 🙏\nTerima kasih sudah berbelanja di Vurata Market.\n\nSampai jumpa lagi!',
@@ -4758,7 +4836,7 @@ function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; con
   return ({
     bill: billText(c, comp),
     oos: ask ? 'Hi ' + f + ', quick question on order ' + n + ':\n*' + (gone.length ? gone.join(', ') + (gone.length > 1 ? ' are' : ' is') + ' not available today.' : 'One of your items is not available today.') + '*\n\nWould you like a replacement, or shall we leave it out? Just reply here.'
-      : 'Hi ' + f + ', an update on order ' + n + ':' + (prs.length ? '\n*Swapped, as you asked:* ' + prs.join(', ') + '. Same quality, and you don\'t pay more.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* ' + (gone.length > 1 ? 'aren\'t' : 'isn\'t') + ' available today, so we left ' + (gone.length > 1 ? 'them' : 'it') + ' out and you\'re not charged.' : '') + '\n\nEverything else is on schedule.',
+      : 'Hi ' + f + ', an update on order ' + n + ':' + (prs.length ? '\n*Swapped, as you asked:* ' + prs.join(', ') + '. Same quality, and you don\'t pay more.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* ' + (gone.length > 1 ? 'aren\'t' : 'isn\'t') + ' available today' + (noMatch ? ' and we couldn\'t find a close match' : '') + ', so we left ' + (gone.length > 1 ? 'them' : 'it') + ' out and you\'re not charged.' : '') + '\n\nEverything else is on schedule.',
     eta: 'Hi ' + f + ', good news! 🛵\nYour order ' + n + ' is on its way and should arrive soon.' + (cash ? '\n\nPlease have ' + tot + ' ready for the driver.' : ''),
     late: 'Hi ' + f + ', your order ' + n + ' will arrive *a little later than planned* today.\nSorry, and thank you for your patience!',
     done: 'Hi ' + f + ', your order ' + n + ' has been delivered. 🙏\nThank you for ordering with Vurata Market.\n\nSee you next time!',
@@ -4792,11 +4870,12 @@ function addItemHtml(c) { if (!canWrite) return ''; const on = ui.addFor === c.i
   if (!on) return '<button type="button" class="additem" data-act="additem" data-id="' + esc(c.id) + '">+ Add an item</button>';
   const q = norm(ui.addQ || '').trim(); const rank = it => { const n = norm(nm(it).m + ' ' + (nm(it).s || '')); return n.indexOf(q) === 0 ? 0 : new RegExp('\\b' + q.replace(/[^a-z0-9 ]/g, '')).test(n) ? 1 : 2; };
   const hits = q.length < 2 ? [] : CATALOG.filter(it => !it.hidden && it._h && q.split(/\s+/).every(w => it._h.includes(w))).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
-  const rows = hits.map(it => it.o.map((o, i) => { const k = keyOf(it.id, i); const pr = o.sp; const have = c.lines[k] && c.lines[k].q > 0;
-    return '<button type="button" class="addhit" data-act="addpick" data-id="' + esc(c.id) + '" data-key="' + esc(k) + '"><span><b>' + esc(nmBoth(it)) + '</b><small>' + esc(optLabel(o)) + (pr ? ' · ' + fmtRp(pr) : '') + (have ? ' · already in order' : '') + '</small></span><i>+ Add</i></button>'; }).join('')).join('');
-  return '<div class="addbox"><div class="search"><input id="addq" type="search" data-addfor="' + esc(c.id) + '" placeholder="Search to add, e.g. mango" value="' + esc(ui.addQ || '') + '" autocomplete="off" aria-label="Search a product to add"></div>' +
+  const sw = ui.swapFor && c.lines[ui.swapFor] && !(c.lines[ui.swapFor].q > 0) ? ui.swapFor : '';
+  const rows = hits.map(it => it.o.map((o, i) => { const k = keyOf(it.id, i); if (k === sw) return ''; const pr = o.sp; const have = c.lines[k] && c.lines[k].q > 0;
+    return '<button type="button" class="addhit" data-act="addpick" data-id="' + esc(c.id) + '" data-key="' + esc(k) + '">' + pickPhoto(it) + '<span class="addtx"><b>' + tidyName(esc(nmBoth(it))) + '</b><small>' + esc(optLabel(o)) + (pr ? ' · ' + fmtRp(pr) : '') + (have ? ' · already in order' : '') + '</small></span><i>' + (sw ? 'Use this' : '+ Add') + '</i></button>'; }).join('')).join('');
+  return '<div class="addbox"><div class="search"><input id="addq" type="search" data-addfor="' + esc(c.id) + '" placeholder="' + (sw ? 'Search a replacement' : 'Search to add, e.g. mango') + '" value="' + esc(ui.addQ || '') + '" autocomplete="off" aria-label="Search a product to add"></div>' +
     (q.length < 2 ? '<p class="hint">Type at least 2 letters.</p>' : rows ? '<div class="addhits">' + rows + '</div>' : '<p class="hint">No product matches.</p>') +
-    '<button type="button" class="linkbtn" data-act="additem" data-id="' + esc(c.id) + '">Done adding</button></div>'; }
+    '<button type="button" class="linkbtn" data-act="additem" data-id="' + esc(c.id) + '">' + (sw ? 'Cancel swap' : 'Done adding') + '</button></div>'; }
 function allMsgsMenu(c) { const ph = digitsOf(c.phone); const nx = nextMsg(c);
   return '<div class="cmsgmenu">' + CMSG.map(g => '<div class="cmsgstep">' + g.step + '</div>' + g.items.map(x => '<a class="cmsgopt' + (x[0] === nx ? ' next' : '') + '"' + sentAttr(x[0], c) + ' target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, x[0])) + '"><span class="ce">' + x[1] + '</span><span class="ct"><b>' + x[2] + '</b>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></a>').join('')).join('') + '</div>'; }
 function cmdBar(c, open) { const comp = compute(custState(c), 'sell'); const p = profitOf(custState(c));
@@ -5519,6 +5598,14 @@ document.addEventListener('click', e => {
   else if (act === 'pktog') { ui.pkOpen = !(ui.pkOpen === undefined ? true : ui.pkOpen); renderCustomers(); }
   else if (act === 'pksup') { ui.pkSup = ui.pkSup || {}; ui.pkSup[b.dataset.id] = b.getAttribute('aria-expanded') !== 'true'; renderCustomers(); }
   else if (act === 'pkmore') { ui.pkMenu = ui.pkMenu === b.dataset.k ? '' : b.dataset.k; ui.pkNew = ''; renderCustomers(); }
+  else if (act === 'oltog') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = b.getAttribute('aria-expanded') !== 'true'; renderCustomers(); }
+  else if (act === 'oltick') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = true; ui.olMenu = ''; updCust(b.dataset.id, { pk: { [b.dataset.key]: b.getAttribute('aria-pressed') !== 'true' } }); }
+  else if (act === 'olmore') { ui.olMenu = ui.olMenu === b.dataset.k ? '' : b.dataset.k; renderCustomers(); }
+  else if (act === 'olall') { const c = cust.find(x => x.id === b.dataset.id); if (!c) return; const keys = compute(custState(c), 'sell').groups.reduce((a, g) => a.concat(g.lines.filter(l => l.st !== 'x' && !(c.pk && c.pk[l.key])).map(l => l.key)), []); const set = v => keys.reduce((o, k) => (o[k] = v, o), {});
+    ui.olOpen = ui.olOpen || {}; ui.olOpen[c.id] = true; ui.olMenu = ''; updCust(c.id, { pk: set(true) }); toast('Ticked ' + keys.length + ' items.', { label: 'Undo', fn: () => updCust(c.id, { pk: set(false) }) }); }
+  else if (act === 'olna') { const c = cust.find(x => x.id === b.dataset.id); const k = b.dataset.key; const L2 = c && c.lines[k]; if (!L2) return; const it = BY_ID[k.split('|')[0]]; const q0 = L2.q; ui.olOpen = ui.olOpen || {}; ui.olOpen[c.id] = true; ui.olMenu = '';
+    updCust(c.id, { lines: { [k]: { q: 0, oq: L2.oq != null ? L2.oq : q0 } }, pk: { [k]: false } }); toast((it ? supName(it) : 'Item') + ' removed from ' + firstName(c) + '\u2019s order only.', { label: 'Undo', fn: () => updCust(c.id, { lines: { [k]: { q: q0 } } }) }); }
+  else if (act === 'olswap') { const cid = b.dataset.id; ui.custOpen[cid] = false; ui.olOpen = ui.olOpen || {}; ui.olOpen[cid] = true; ui.olSwap = cid; ui.addFor = cid; ui.swapFor = b.dataset.key; ui.addQ = ''; renderCustomers(); const i = document.getElementById('addq'); if (i) i.focus(); }
   else if (act === 'pktick') { const P = pkOrders(b.dataset.k); const on = b.getAttribute('aria-pressed') !== 'true'; P.orders.forEach(c => updCust(c.id, { pk: { [P.key]: on } })); ui.pkMenu = ''; renderCustomers(); }
   else if (act === 'pkna') { const P = pkOrders(b.dataset.k); const it = BY_ID[P.key.split('|')[0]]; P.orders.forEach(c => { const L = c.lines[P.key]; updCust(c.id, { lines: { [P.key]: { q: 0, oq: L.oq != null ? L.oq : L.q } } }); }); ui.pkMenu = ''; renderCustomers(); toast((it ? supName(it) : 'Item') + ' removed from ' + P.orders.length + ' order' + (P.orders.length === 1 ? '' : 's') + '. Their bills show it struck through.'); }
   else if (act === 'pkback') { const key = b.dataset.key; cust.filter(c => c.need === b.dataset.day && c.lines && c.lines[key] && !(c.lines[key].q > 0) && +c.lines[key].oq > 0).forEach(c => updCust(c.id, { lines: { [key]: { q: +c.lines[key].oq } } })); renderCustomers(); toast('Brought back.'); }
@@ -5697,6 +5784,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-sentsup]'); if (!t || cmode) return; const sid = t.dataset.sentsup; setTimeout(() => { patch({ meta: { sent: { [sid]: Date.now() } } }); if (ui.view === 'share') renderShare(compute(S)); }, 60); }, true);
 document.addEventListener('click', e => { if (cmode || !e.target.closest) return;
   const ak = e.target.closest('[data-acksent]'); if (ak) { const id = ak.dataset.acksent; setTimeout(() => updCust(id, { ak: Date.now() }), 60); return; }
+  const os = e.target.closest('[data-oossent]'); if (os) { const id = os.dataset.oossent, sig = os.dataset.sig; setTimeout(() => updCust(id, { oosk: sig }), 60); return; }
   const cf = e.target.closest('[data-confsent]'); if (cf) { const id = cf.dataset.confsent; setTimeout(() => updCust(id, { cf: Date.now() }), 60); return; }
   const cs = e.target.closest('[data-combsup]'); if (cs) { daySet('combsent', cs.dataset.combsup); setTimeout(() => { renderCustomers(); const sids = combinedData().state ? compute(combinedData().state, 'cost').groups.map(g => g.sid) : []; const sent = dayStore('combsent'); const nNew = cust.filter(c => c.inc !== false && c.status === 'new').length;
       if (nNew && sids.length && sids.every(x => sent[x])) toast('Every supplier has the combined order. Move ' + nNew + ' new order' + (nNew === 1 ? '' : 's') + ' to Ordered?', { label: 'Move them', fn: () => { const btn = document.querySelector('[data-act="markordered"]'); if (btn) btn.click(); } }); }, 80); return; }
