@@ -1391,7 +1391,8 @@ html[lang="id"] .dmapbar::after, html[lang="id"] .sendpick::after { content: 'at
 @media (hover: hover) { .cicons > a:hover, .cicons > button:hover { background: var(--surface-2); } }
 .cnow { display: grid; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--sc); } .cnow b { font-size: 15px; } .cnow > span { font-size: 13px; color: var(--muted); } .cnow.bad { --sc: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
 .nowbar { height: 6px; margin-top: 6px; background: var(--surface-2); overflow: hidden; } .nowbar i { display: block; height: 100%; background: var(--sc); }
-.orows { display: grid; } .orowwrap { display: block; }
+/* One column that can never grow past the card: a long address or message shortens or wraps instead of bleeding off the right edge. */
+.orows { display: grid; grid-template-columns: minmax(0, 1fr); } .orowwrap { display: block; min-width: 0; } .orow .ov { min-width: 0; } .orows .cdet, .orows .obody { grid-template-columns: minmax(0, 1fr); }
 .orow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--ink); text-align: left; cursor: pointer; }
 .orow > span:first-child { color: var(--muted); } .orow .ov { margin-left: auto; font-size: 13.5px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%; } .orow .ov b.pos { color: var(--fv); } .orow .ov b.neg { color: var(--danger); }
 .orow .chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); flex: none; transition: transform .15s ease; } .orow[aria-expanded="true"] .chev { transform: rotate(45deg); }
