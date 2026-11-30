@@ -2221,11 +2221,14 @@ body { margin: 0; padding-inline: 8px; }
 @keyframes tk-ping { 0% { box-shadow: 0 0 0 0 rgba(47, 162, 79, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(47, 162, 79, 0); } }
 @keyframes tk-pingw { 0% { box-shadow: 0 0 0 0 rgba(194, 166, 121, .65); } 70%, 100% { box-shadow: 0 0 0 7px rgba(194, 166, 121, 0); } }
 .tk-say { padding: 14px 16px 15px; }
+.tk-who { margin: 0 0 6px; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.025em; overflow-wrap: anywhere; animation: tkWho .7s cubic-bezier(.2, .8, .2, 1) .25s both; }
+@keyframes tkWho { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tk-who { animation: none; } }
 .tk-say h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
 .tk-say p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .tk-say p span { display: block; text-wrap: balance; }
 .tk-ack { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; background: var(--surface-2); border-left: 3px solid var(--gold); font-size: 13.5px; line-height: 1.45; }
-.tk-ack[hidden] { display: none; } .tk-ack b { font-weight: 700; white-space: nowrap; }
+.tk-ack[hidden] { display: none; } .tk-ack b { font-weight: 700; white-space: nowrap; } .tk-ack span { text-wrap: balance; }
 /* a small clock face with a moving hand */
 .tk-ack i { flex: none; position: relative; width: 17px; height: 17px; margin-top: 1px; border: 1.8px solid var(--gold-text); border-radius: 50% !important; }
 .tk-ack i::before, .tk-ack i::after { content: ""; position: absolute; left: calc(50% - .9px); bottom: 50%; width: 1.8px; background: var(--gold-text); transform-origin: 50% 100%; }
@@ -2236,7 +2239,7 @@ body { margin: 0; padding-inline: 8px; }
 .tk-lab { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--tk-timersub); font-weight: 600; }
 .tk-clock { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; margin-top: 6px; font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.025em; font-size: clamp(36px, 11.6vw, 44px); line-height: 1.12; }
 .tk-clock small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--tk-timersub); margin-right: 7px; }
-.tk-by { font-size: 14px; color: var(--tk-timersub); margin-top: 3px; } .tk-by b { color: #fff; font-weight: 600; }
+.tk-by { font-size: 14px; color: var(--tk-timersub); margin-top: 3px; text-wrap: balance; } .tk-by b { color: #fff; font-weight: 600; }
 .tk-bar { height: 5px; background: rgba(255, 255, 255, .14); margin-top: 13px; overflow: hidden; }
 .tk-bar i { display: block; height: 100%; width: 0; background: #C2A679; position: relative; overflow: hidden; transition: width 1.2s cubic-bezier(.6, 0, .2, 1); }
 .tk-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .75) 50%, transparent 70%); animation: tk-sheen 2.4s infinite; }
@@ -6177,7 +6180,7 @@ function tkClock(m, now, id) {
   if (m.mode === 'wait') return { lab: L('Delivery time', 'Jam pengiriman'), html: L('To confirm', 'Dikonfirmasi'), by: L('Message us and we will agree a new time', 'Kirim pesan agar kita atur waktu baru'), chip: L('Passed', 'Lewat'), pct: 6, cls: '' };
   if (m.mode === 'cancel') return { lab: '', html: '', by: '', chip: L('Cancelled', 'Dibatalkan'), pct: 0, cls: '' };
   const p = tkSpan(m.end - now); const clock = (p.d ? p.h : String(p.h)); const dd = p.d ? p.d + small(L(p.d === 1 ? 'day' : 'days', 'hari')) : '';
-  return { lab: !m.ok ? L('Requested within', 'Diminta dalam') : L('Arrives within', 'Tiba dalam'), html: dd + (p.d ? tk2(p.h) : clock) + ':' + tk2(p.m) + ':' + tk2(p.s), by: !m.ok ? L('You asked for ', 'Permintaan Anda: ') + dayline.replace(/<b>(Today|Tomorrow|Hari ini|Besok)/, x => x.toLowerCase()) : dayline, chip: (p.d ? p.d + L('d ', 'h ') : '') + p.h + ':' + tk2(p.m) + ':' + tk2(p.s), pct: m.stage === 0 ? (m.ok ? 18 : 6) : [6, 32, 58, 80][m.stage] || 6, cls: '' };
+  return { lab: !m.ok ? L('Requested within', 'Diminta dalam') : L('Arrives within', 'Tiba dalam'), html: dd + (p.d ? tk2(p.h) : clock) + ':' + tk2(p.m) + ':' + tk2(p.s), by: !m.ok ? L('You asked for', 'Permintaan Anda:') + '<br>' + dayline : dayline, chip: (p.d ? p.d + L('d ', 'h ') : '') + p.h + ':' + tk2(p.m) + ':' + tk2(p.s), pct: m.stage === 0 ? (m.ok ? 18 : 6) : [6, 32, 58, 80][m.stage] || 6, cls: '' };
 }
 
 /* Reply promise shown to the customer: usually within 1 hour, 3 working hours at the latest */
@@ -6188,7 +6191,7 @@ function tkAckBy(sent) { let t = sent, left = TK_ACK_MAX * 6e4;
     left -= Math.max(0, close - from); t = open + 864e5; }
   return t; }
 function tkAckLine(sent, now, id) { const L = (en, ix) => id ? ix : en;
-  if (!sent) return { text: L('Usually confirmed within 1 hour, 3 at the latest, between 7 AM and 9 PM Bali time.', 'Biasanya dikonfirmasi dalam 1 jam, paling lambat 3 jam, antara pukul 07.00–21.00 waktu Bali.'), over: false };
+  if (!sent) return { text: L('Usually confirmed within 1\u00a0hour, 3\u00a0at the latest, between 7\u00a0AM and 9\u00a0PM Bali time.', 'Biasanya dikonfirmasi dalam 1 jam, paling lambat 3 jam, antara pukul 07.00–21.00 waktu Bali.'), over: false };
   const by = tkAckBy(sent); if (now > by) return { text: L('This is taking longer than usual. Message us and we’ll check on it for you.', 'Ini lebih lama dari biasanya. Kirim pesan, kami cek untuk Anda.'), over: true };
   const at = '<b>' + esc(tkTime(by, id)) + '</b>', today = tkBaliDay(by) === tkBaliDay(now), word = today ? '' : tkBaliDay(by) === tkBaliDay(now + 864e5) ? L(' tomorrow', ' besok') : '';
   const sentHour = +new Date(sent + 8 * 36e5).toISOString().slice(11, 13); const away = !today || sentHour < WH[0] || sentHour >= WH[1];
@@ -6208,7 +6211,7 @@ function tkOpen(k) {
   tkS = { k, rec, row: undefined, err: false, seen: 0, station: -1, veh: '', sig: '' };
   const el = tkBox(); const id = LID(); el.setAttribute('aria-label', id ? 'Lacak pesanan' : 'Order tracker');
   el.innerHTML = '<div class="tk-in"><div class="tk-top"><span class="wm"><img class="wm-l" src="assets/wordmark-light.svg" alt="Vurata" height="18"><img class="wm-d" src="assets/wordmark-dark.svg" alt="" height="18"></span><span class="tk-no" data-tk="no"></span><button type="button" class="tk-x" data-act="tkclose" aria-label="' + (id ? 'Tutup' : 'Close') + '">&times;</button></div>' +
-    '<section class="tk-card"><div class="tk-scene"><svg viewBox="0 0 360 210" role="img" aria-label="' + (id ? 'Perjalanan pesanan Anda' : 'Your order moving along our line') + '"><g class="tk-world" data-tk="world"></g></svg><div class="tk-live" data-tk="live"><i></i><span></span></div></div><div class="tk-say" aria-live="polite"><h2 data-tk="head"></h2><p data-tk="sub"></p><div class="tk-ack" data-tk="ack" hidden></div></div></section>' +
+    '<section class="tk-card"><div class="tk-scene"><svg viewBox="0 0 360 210" role="img" aria-label="' + (id ? 'Perjalanan pesanan Anda' : 'Your order moving along our line') + '"><g class="tk-world" data-tk="world"></g></svg><div class="tk-live" data-tk="live"><i></i><span></span></div></div><div class="tk-say" aria-live="polite"><div class="tk-who" data-tk="who" hidden></div><h2 data-tk="head"></h2><p data-tk="sub"></p><div class="tk-ack" data-tk="ack" hidden></div></div></section>' +
     '<section class="tk-timer" data-tk="timer"><div class="tk-lab"><span data-tk="lab"></span><span data-tk="date"></span></div><div class="tk-clock" data-tk="clock"></div><div class="tk-by" data-tk="by"></div><div class="tk-bar"><i data-tk="bar"></i></div></section>' +
     '<section class="tk-card" data-tk="tlcard"><ol class="tk-tl" data-tk="tl"></ol></section><section class="tk-card tk-extra" data-tk="extra"></section><div class="tk-acts" data-tk="acts"></div><p class="tk-foot" data-tk="foot"></p></div>';
   el.hidden = false; el.scrollTop = 0; syncLock(); tkPaint(); tkPoll(); tkStart();
@@ -6227,7 +6230,7 @@ const tkEl = n => document.querySelector('#trackWrap [data-tk="' + n + '"]');
 const tkSet = (n, html) => { const e = tkEl(n); if (e && e._h !== html) { e.innerHTML = html; e._h = html; } };
 function tkPaint() {
   if (!tkS || !tkEl('world')) return; const id = LID(), L = (en, ix) => id ? ix : en; const now = Date.now(); const d = tkData();
-  const m = tkModel(d || {}, now); const unknown = !d; const first = esc(String((d && d.name) || '').split(' ')[0]); const comma = first ? ', ' + first : '';
+  const m = tkModel(d || {}, now); const unknown = !d; const first = String((d && d.name) || '').trim().split(/\s+/)[0];
   const no = tkS.row && tkS.row.no ? 'VM-' + (1000 + (+tkS.row.no || 0)) : ''; tkSet('no', no ? L('Order ', 'Pesanan ') + no : '');
   const live = tkEl('live'); const lc = tkS.err ? 'off' : tkS.row ? '' : 'wait';
   if (live) { live.className = 'tk-live ' + lc; live.lastChild.textContent = tkS.err ? L('Reconnecting', 'Menyambung lagi') : tkS.row ? L('Live updates', 'Update langsung') : tkS.row === null ? L('Waiting for us', 'Menunggu kami') : L('Connecting', 'Menyambung'); live.hidden = m.stage < 0 || m.stage === 4; }
@@ -6239,16 +6242,17 @@ function tkPaint() {
   if (tkS.station !== station) { if (station === 3 && tkS.station !== -1) { const r = world.querySelector('[data-tkroad]'); if (r) r.innerHTML = tkArt.road(veh); }
     if (tkS.station === -1) { world.style.transition = 'none'; world.style.transform = 'translateX(' + (-360 * station) + 'px)'; world.getBoundingClientRect(); world.style.transition = ''; } else world.style.transform = 'translateX(' + (-360 * station) + 'px)';
     if (tkS.row !== undefined) tkS.station = station; }
-  const H = [[L('We’ve got your order', 'Pesanan Anda sudah kami terima') + comma, L('We’re reviewing your order now. Your confirmation comes on WhatsApp.', 'Pesanan Anda sedang kami tinjau. Konfirmasinya kami kirim lewat WhatsApp.')],
+  const H = [[L('We’ve got your order', 'Pesanan Anda sudah kami terima'), L('We’re reviewing your order now. Your confirmation comes on WhatsApp.', 'Pesanan Anda sedang kami tinjau. Konfirmasinya kami kirim lewat WhatsApp.')],
     [L('Gathering your items', 'Kami sedang mengumpulkan pesanan Anda'), L('Your order is confirmed. We’re sourcing everything fresh for you.', 'Pesanan sudah dikonfirmasi. Semuanya kami ambil segar untuk Anda.')],
     [L('Packing your order', 'Pesanan Anda sedang dikemas'), L('Everything goes into one delivery. Chilled items stay cold.', 'Semua dikirim sekaligus. Barang dingin tetap dingin.')],
     [L('Your order is on the way', 'Pesanan Anda sedang di jalan'), L('Please keep your phone close in case your driver needs directions.', 'Mohon pegang ponsel Anda, siapa tahu driver perlu petunjuk arah.')],
-    [L('Delivered. Enjoy', 'Sudah sampai. Selamat menikmati') + comma + '.', L('Thank you for ordering with Vurata. Anything not right? Message us.', 'Terima kasih sudah memesan di Vurata. Ada yang kurang pas? Kirim pesan ke kami.')]];
+    [L('Delivered. Enjoy.', 'Sudah sampai. Selamat menikmati.'), L('Thank you for ordering with Vurata. Anything not right? Message us.', 'Terima kasih sudah memesan di Vurata. Ada yang kurang pas? Kirim pesan ke kami.')]];
   let say = H[Math.max(0, m.stage)];
-  if (m.stage === 0 && m.ok) say = [L('Order confirmed', 'Pesanan dikonfirmasi') + comma, L('You’re all set. Next, we gather everything fresh for you.', 'Semua beres. Selanjutnya, semua kami siapkan segar.')];
+  if (m.stage === 0 && m.ok) say = [L('Order confirmed', 'Pesanan dikonfirmasi'), L('You’re all set. Next, we gather everything fresh for you.', 'Semua beres. Selanjutnya, semua kami siapkan segar.')];
   if (m.isLate) say = [L('Running a little late', 'Sedikit terlambat'), L('Sorry for the wait. Your order is still coming and we’re on it. Message us any time.', 'Mohon maaf sudah menunggu. Pesanan Anda tetap datang dan sedang kami urus.')];
   if (m.stage < 0) say = [L('This order was cancelled', 'Pesanan ini dibatalkan'), L('If that is unexpected, message us and we will sort it out.', 'Kalau ini di luar dugaan, kirim pesan agar kami bantu.')];
   if (unknown) say = tkS.row === undefined && !tkS.err ? [L('Finding your order', 'Mencari pesanan Anda'), ''] : [L('We can’t show this order yet', 'Pesanan ini belum bisa ditampilkan'), L('It appears here once our team has picked it up. Message us if you have been waiting.', 'Pesanan muncul di sini setelah tim kami menerimanya. Kirim pesan jika sudah lama menunggu.')];
+  const who = tkEl('who'); if (who) { const show = !!first && !unknown && m.stage >= 0; who.hidden = !show; if (show) tkSet('who', esc(first.charAt(0).toUpperCase() + first.slice(1))); }
   tkSet('head', say[0]); tkSet('sub', (say[1].match(/[^.!?]+[.!?]*/g) || []).map(x => '<span>' + x.trim() + '</span>').join(' '));
   tkEl('timer').hidden = unknown || m.stage < 0; tkEl('tlcard').hidden = unknown || m.stage < 0;
   const R = [[!m.ok ? L('Confirming your order', 'Konfirmasi pesanan') : L('Order confirmed', 'Pesanan dikonfirmasi'), !m.ok ? L('Reviewing your order details', 'Detail pesanan sedang ditinjau') : L('Received and confirmed', 'Diterima dan dikonfirmasi')],
