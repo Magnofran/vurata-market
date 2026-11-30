@@ -2157,6 +2157,7 @@ body { margin: 0; padding-inline: 8px; }
 .tk-say { padding: 14px 16px 15px; }
 .tk-say h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
 .tk-say p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.tk-say p span { display: block; text-wrap: balance; }
 .tk-ack { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; background: var(--surface-2); border-left: 3px solid var(--gold); font-size: 13.5px; line-height: 1.45; }
 .tk-ack[hidden] { display: none; } .tk-ack b { font-weight: 700; white-space: nowrap; }
 /* a small clock face with a moving hand */
@@ -3558,7 +3559,7 @@ function buildPdf(comp) {
     ['Items sold by weight are ordered in 500 g steps, so the total you see is the total you pay.', 'Fresh produce is picked up and packed on your delivery day.'].forEach(t => { const l = doc.splitTextToSize(t, W - 2 * M); doc.text(l, M, y); y += l.length * 4.4 + 2; });
     y += 7;
     if (/qris/i.test(S.meta.pay || '')) {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); const body = doc.splitTextToSize('Pay with QRIS after your host replies on WhatsApp to confirm your order. If an item is out of stock, your host sends you the updated total first.', W - 2 * M - 16); const bh = body.length * 4.6 + 16; need(bh + 10);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); const body = doc.splitTextToSize('Once everything is collected and packed, we send your final bill with the exact total. You can then pay with QRIS, before or when your order arrives.', W - 2 * M - 16); const bh = body.length * 4.6 + 16; need(bh + 10);
       doc.setFillColor(250, 246, 238); doc.rect(M, y, W - 2 * M, bh, 'F'); doc.setFillColor(...GOLD); doc.rect(M, y, 1.2, bh, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...GOLDT); tracked('PAYMENT', M + 7, y + 7, 0.9);
       doc.setFontSize(9.5); doc.setTextColor(...INK); doc.text(body, M + 7, y + 13.5); y += bh + 12;
@@ -4679,7 +4680,7 @@ async function importCodes(text) {
   renderCustomers(); updateCBadge();
   if (ok) { const el = document.querySelector('.ccard[data-cid="' + newId + '"]'); if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => { el.classList.remove('flash'); ui.flash = ''; }, 2600); } }
   const impMsg = (ok ? 'Imported ' + ok + ' order' + (ok > 1 ? 's' : '') : 'Nothing imported') + (dup ? ', ' + dup + ' already there' : '') + (bad ? ', ' + bad + ' not readable' : '') + '.';
-  if (ok === 1 && newRec && digitsOf(newRec.phone)) { const first = (newRec.name || 'there').split(' ')[0]; const tot = compute(custState(newRec), 'sell').grand; const ack = 'Hi ' + first + ', thank you! We received your order ' + orderNo(newRec) + ' (' + fmtRp(tot) + '). We will confirm availability and message you shortly.' + (tkReady && newRec.tk ? '\n\n' + tkLinkLine(newRec) : ''); toast(impMsg, { label: 'Reply to ' + first, fn: () => window.open('https://api.whatsapp.com/send?phone=' + digitsOf(newRec.phone) + '&text=' + encodeURIComponent(ack), '_blank', 'noopener') }); }
+  if (ok === 1 && newRec && digitsOf(newRec.phone)) { const first = (newRec.name || 'there').split(' ')[0]; const tot = compute(custState(newRec), 'sell').grand; const ack = 'Hi ' + first + ', thank you! We received your order ' + orderNo(newRec) + ' (' + fmtRp(tot) + '). We will confirm it and message you shortly.' + (tkReady && newRec.tk ? '\n\n' + tkLinkLine(newRec) : ''); toast(impMsg, { label: 'Reply to ' + first, fn: () => window.open('https://api.whatsapp.com/send?phone=' + digitsOf(newRec.phone) + '&text=' + encodeURIComponent(ack), '_blank', 'noopener') }); }
   else toast(impMsg);
 }
 function offerStatusMsg(id, st) { return;
@@ -5692,8 +5693,8 @@ function termsHtml() {
     sec('Your details', 'Your name, phone and address stay on your phone until you send your order. When you send it, Vurata receives it on WhatsApp and keeps it to prepare and deliver your order.') +
     sec('Your location', 'We only get your location if you tap <b>Use my location</b>, and only together with your order.') +
     sec('Ordering', 'Orders need 24 hours notice.' + cutoff + money) +
-    sec('Prices and weight', 'Items sold by weight are ordered in steps of 500 g. We confirm stock with you on WhatsApp, and if an item is out of stock we send you an updated total.') +
-    sec('Payment', 'Pay on delivery in cash, or with QRIS (QR code) after your host confirms your order on WhatsApp.') +
+    sec('Prices and weight', 'Items sold by weight are ordered in steps of 500 g. Once everything is collected and packed, we send your final bill with the exact total. If an item isn’t available, we follow the choice you made when ordering, and you’re never charged for anything we leave out.') +
+    sec('Payment', 'Once your final bill arrives, pay by transfer or QRIS (QR code), or in cash to our driver at the door.') +
     sec('Changes', 'To change or cancel an order, message us on WhatsApp as early as you can.') + '</div>' +
     (hw ? '<div class="actions full"><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/' + hw + '">Questions? Chat with us</a></div>' : '') + '</div>';
 }
@@ -5724,7 +5725,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { const el =
 document.addEventListener('click', e => { if (e.target && e.target.id === 'sentWrap') closeSentBox(); });
 function showSentBox() {
   if (!compute(S).count) return; const el = sentBox();
-  el.innerHTML = '<div class="sentbox"><button type="button" class="sentx" data-act="sentx" aria-label="Close">&times;</button><h3>Did your order go through?</h3><p class="hint">Once you have sent it on WhatsApp, your host confirms your order and stock by message.</p><div class="actions full"><button type="button" class="btn" data-act="sentyes">Yes, I sent it</button><button type="button" class="btn ghost" data-act="sentno">Not yet</button></div></div>';
+  el.innerHTML = '<div class="sentbox"><button type="button" class="sentx" data-act="sentx" aria-label="Close">&times;</button><h3>Did your order go through?</h3><p class="hint">Once you have sent it on WhatsApp, your host confirms your order by message.</p><div class="actions full"><button type="button" class="btn" data-act="sentyes">Yes, I sent it</button><button type="button" class="btn ghost" data-act="sentno">Not yet</button></div></div>';
   el.hidden = false; const b = el.querySelector('button'); if (b) b.focus();
 }
 function installHtml() {
@@ -6090,13 +6091,13 @@ function tkPaint() {
     [L('Your order is on the way', 'Pesanan Anda sedang di jalan'), L('Please keep your phone close in case your driver needs directions.', 'Mohon pegang ponsel Anda, siapa tahu driver perlu petunjuk arah.')],
     [L('Delivered. Enjoy', 'Sudah sampai. Selamat menikmati') + comma + '.', L('Thank you for ordering with Vurata. Anything not right? Message us.', 'Terima kasih sudah memesan di Vurata. Ada yang kurang pas? Kirim pesan ke kami.')]];
   let say = H[Math.max(0, m.stage)];
-  if (m.stage === 0 && m.ok) say = [L('Order confirmed', 'Pesanan dikonfirmasi') + comma, L('You’re all set. Next, we gather everything fresh for you.', 'Semua beres. Selanjutnya, kami kumpulkan semuanya segar untuk Anda.')];
+  if (m.stage === 0 && m.ok) say = [L('Order confirmed', 'Pesanan dikonfirmasi') + comma, L('You’re all set. Next, we gather everything fresh for you.', 'Semua beres. Selanjutnya, semua kami siapkan segar.')];
   if (m.isLate) say = [L('Running a little late', 'Sedikit terlambat'), L('Sorry for the wait. Your order is still coming and we’re on it. Message us any time.', 'Mohon maaf sudah menunggu. Pesanan Anda tetap datang dan sedang kami urus.')];
   if (m.stage < 0) say = [L('This order was cancelled', 'Pesanan ini dibatalkan'), L('If that is unexpected, message us and we will sort it out.', 'Kalau ini di luar dugaan, kirim pesan agar kami bantu.')];
   if (unknown) say = tkS.row === undefined && !tkS.err ? [L('Finding your order', 'Mencari pesanan Anda'), ''] : [L('We can’t show this order yet', 'Pesanan ini belum bisa ditampilkan'), L('It appears here once our team has picked it up. Message us if you have been waiting.', 'Pesanan muncul di sini setelah tim kami menerimanya. Kirim pesan jika sudah lama menunggu.')];
-  tkSet('head', say[0]); tkSet('sub', say[1]);
+  tkSet('head', say[0]); tkSet('sub', (say[1].match(/[^.!?]+[.!?]*/g) || []).map(x => '<span>' + x.trim() + '</span>').join(' '));
   tkEl('timer').hidden = unknown || m.stage < 0; tkEl('tlcard').hidden = unknown || m.stage < 0;
-  const R = [[!m.ok ? L('Confirming your order', 'Konfirmasi pesanan') : L('Order confirmed', 'Pesanan dikonfirmasi'), !m.ok ? L('Reviewing your order details', 'Detail pesanan sedang ditinjau') : L('Your order is received and confirmed', 'Pesanan sudah diterima dan dikonfirmasi')],
+  const R = [[!m.ok ? L('Confirming your order', 'Konfirmasi pesanan') : L('Order confirmed', 'Pesanan dikonfirmasi'), !m.ok ? L('Reviewing your order details', 'Detail pesanan sedang ditinjau') : L('Received and confirmed', 'Diterima dan dikonfirmasi')],
     [L('Gathering your items', 'Mengumpulkan barang'), L('Ordering fresh from our partners', 'Dipesan segar dari mitra kami')], [L('Packing', 'Dikemas'), L('Chilled items packed cold', 'Barang dingin dikemas dingin')],
     [L('On the way', 'Di jalan'), L('Your driver is heading to you', 'Driver menuju ke tempat Anda')], [L('Delivered', 'Sampai'), L('At your door', 'Di depan pintu Anda')]];
   const cur = [0, 1, 2, 3, 5][Math.max(0, m.stage)];
@@ -6358,10 +6359,10 @@ const ID_TEXT = {
   'Privacy and order terms': 'Privasi dan ketentuan pesanan', 'The short version, in plain words.': 'Versi singkat, dengan bahasa sederhana.',
   'Your details': 'Data Anda', 'Your name, phone and address stay on your phone until you send your order. When you send it, Vurata receives it on WhatsApp and keeps it to prepare and deliver your order.': 'Nama, nomor HP dan alamat Anda tetap di HP Anda sampai Anda mengirim pesanan. Saat dikirim, Vurata menerimanya lewat WhatsApp dan menyimpannya untuk menyiapkan dan mengantar pesanan Anda.',
   'Your location': 'Lokasi Anda', 'We only get your location if you tap': 'Kami hanya menerima lokasi Anda jika Anda mengetuk', ', and only together with your order.': ', dan hanya bersama pesanan Anda.',
-  'Ordering': 'Pemesanan', 'Prices and weight': 'Harga dan berat', 'Items sold by weight are ordered in steps of 500 g. We confirm stock with you on WhatsApp, and if an item is out of stock we send you an updated total.': 'Barang yang dijual per berat dipesan kelipatan 500 g. Kami konfirmasi stok lewat WhatsApp, dan jika ada barang yang habis kami kirim total terbaru.',
-  'Pay on delivery in cash, or with QRIS (QR code) after your host confirms your order on WhatsApp.': 'Bayar tunai saat barang sampai, atau dengan QRIS (kode QR) setelah host mengonfirmasi pesanan Anda di WhatsApp.',
+  'Ordering': 'Pemesanan', 'Prices and weight': 'Harga dan berat', 'Items sold by weight are ordered in steps of 500 g. Once everything is collected and packed, we send your final bill with the exact total. If an item isn’t available, we follow the choice you made when ordering, and you’re never charged for anything we leave out.': 'Barang yang dijual per berat dipesan kelipatan 500 g. Setelah semua barang terkumpul dan dikemas, kami kirim tagihan akhir dengan total pasti. Jika ada barang yang tidak tersedia, kami ikuti pilihan Anda saat memesan, dan barang yang tidak kami kirim tidak ditagih.',
+  'Once your final bill arrives, pay by transfer or QRIS (QR code), or in cash to our driver at the door.': 'Setelah tagihan akhir Anda terima, bayar lewat transfer atau QRIS (kode QR), atau tunai ke driver di pintu.',
   'Changes': 'Perubahan', 'To change or cancel an order, message us on WhatsApp as early as you can.': 'Untuk mengubah atau membatalkan pesanan, kirim pesan WhatsApp ke kami secepatnya.',
-  'Did your order go through?': 'Pesanan Anda sudah terkirim?', 'Once you have sent it on WhatsApp, your host confirms your order and stock by message.': 'Setelah Anda kirim lewat WhatsApp, host akan mengonfirmasi pesanan dan stok lewat pesan.',
+  'Did your order go through?': 'Pesanan Anda sudah terkirim?', 'Once you have sent it on WhatsApp, your host confirms your order by message.': 'Setelah Anda kirim lewat WhatsApp, host akan mengonfirmasi pesanan lewat pesan.',
   'Yes, I sent it': 'Ya, sudah saya kirim', 'Not yet': 'Belum',
   'Your order is with the Vurata team.': 'Pesanan Anda sudah diterima tim Vurata.', 'Order total': 'Total pesanan', 'Area': 'Area',
   'We confirm on WhatsApp': 'Kami konfirmasi lewat WhatsApp', 'Your host checks stock and replies with your final total. It only changes if an item is out of stock.': 'Host Anda cek stok dan membalas dengan total akhir. Total hanya berubah jika ada barang yang habis.',
