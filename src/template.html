@@ -4536,12 +4536,28 @@ function payAsk(c, due) { const p = c.pay || ''; const amt = fmtRp(due); const i
   if (/cash/i.test(p)) return id ? ['*Total yang dibayar: ' + amt + '*', '💵 Bayar tunai saat pesanan sampai. Mohon siapkan uang pas untuk driver.'] : ['*Total to pay: ' + amt + '*', '💵 Pay in cash when it arrives. Please have the exact amount ready for the driver.'];
   if (/cafe/i.test(p)) return id ? ['*Total: ' + amt + '*', 'Ditambahkan ke pesanan kafe.'] : ['*Total: ' + amt + '*', 'This is added to the cafe order.'];
   return id ? ['*Total yang dibayar: ' + amt + '*', p ? 'Pembayaran: ' + p : 'Balas di sini untuk memberi tahu cara bayar yang Anda pilih.'] : ['*Total to pay: ' + amt + '*', p ? 'Payment: ' + p : 'Reply here to tell us how you would like to pay.']; }
+/* A short, warm "why" under any missing item, shared by the unavailable update and the final bill.
+   It never claims a specific cause. The swap tip shows only when the customer chose "Leave it out" (swap is the default). */
+function missNote(c) {
+  const id = c.lang === 'id', done = new Set(swapPairs(c).map(x => x.from)), rm = removedLines(c).filter(r => !done.has(r.key)); if (!rm.length) return [];
+  const rule = swapRule(c), noMatch = rm.some(r => !(c.lines[r.key] || {}).ns);
+  const out = [id ? '🌦️ _Cuaca, hasil panen, atau kiriman pemasok kadang membuat stok habis._' : '🌦️ _Weather, harvests and supplier deliveries can sometimes leave an item short._'];
+  if (rule === 'refund') out.push(id ? '💡 Lain kali, pilih *Ganti dengan yang paling mirip* saat memesan agar kami bisa mencarikan gantinya. Anda tidak membayar lebih.' : '💡 Next time, choose *Swap for the closest match* when you order and we can fill the gap. You never pay more.');
+  else if (rule === 'swap') out.push(noMatch ? (id ? '🔎 Kami belum menemukan pengganti yang cukup mirip.' : '🔎 We couldn\'t find a close enough match to swap in.') : (id ? '📌 Anda meminta barang ini persis, jadi tidak kami ganti.' : '📌 You asked for this exact item, so we didn\'t swap it.'));
+  return out;
+}
 function billText(c, comp) {
   const id = c.lang === 'id'; const tr = t => (id && ID_TEXT[t]) || t;
   const fin = Object.keys(c.lines || {}).some(k => +((c.lines[k] || {}).aq) > 0); const f = (c.name || 'there').split(' ')[0];
   const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const amt = fmtRp(due);
   /* 1. What to do, first */
-  const out = [(id ? 'Halo ' + f + ', semua barang untuk pesanan ' + orderNo(c) + ' sudah terkumpul ✅ Ini tagihan akhir Anda.' : 'Hi ' + f + ', everything for order ' + orderNo(c) + ' is collected ✅ Here is your final bill.')].concat(payAsk(c, due));
+  const swd = new Set(swapPairs(c).map(x => x.from)); const rm = removedLines(c).filter(r => !swd.has(r.key));
+  const missing = [...new Set(rm.map(r => nameIn(r.it, id ? 'id' : 'en')))].join(', '); const many = rm.length > 1;
+  const open1 = !rm.length ? (id ? 'Halo ' + f + ', semua barang untuk pesanan ' + orderNo(c) + ' sudah terkumpul ✅ Ini tagihan akhir Anda.' : 'Hi ' + f + ', everything for order ' + orderNo(c) + ' is collected ✅ Here is your final bill.')
+    : [id ? 'Halo ' + f + ', pesanan ' + orderNo(c) + ' sudah terkumpul ✅' : 'Hi ' + f + ', order ' + orderNo(c) + ' is collected ✅', '',
+      (id ? '*Tidak tersedia hari ini:* ' : '*Not available today:* ') + missing, id ? 'Tidak kami kirim dan tidak ditagih.' : 'We left ' + (many ? 'them' : 'it') + ' out, so you\'re not charged.']
+      .concat(missNote(c), '', id ? 'Ini tagihan akhir Anda.' : 'Here is your final bill.').join('\n');
+  const out = [open1].concat(payAsk(c, due));
   if (due > 0 && !/cafe/i.test(c.pay || '')) out.push(id ? '_Pesanan ditaruh di depan pintu atau pagar? Mohon bayar sebelum driver berangkat._' : '_Leaving it at the door or gate? Please pay before our driver sets off._');
   /* 2. When and where */
   const slot = c.slot ? (id ? (ID_SLOT[c.slot] || c.slot) : c.slot) : '';
@@ -4550,15 +4566,13 @@ function billText(c, comp) {
   /* 3. The bill, as proof */
   out.push('', id ? '🧾 *Rincian pesanan*' : '🧾 *Your bill*');
   const secs = {}, gone = {}; comp.groups.forEach(g => g.lines.forEach(ln => { const d = ln.it.d || ln.it.s; (secs[d] = secs[d] || []).push(ln); }));
-  const swd = new Set(swapPairs(c).map(x => x.from)); const rm = removedLines(c).filter(r => !swd.has(r.key)); rm.forEach(r => { const d = r.it.d || r.it.s; (gone[d] = gone[d] || []).push(r); secs[d] = secs[d] || []; });
+  rm.forEach(r => { const d = r.it.d || r.it.s; (gone[d] = gone[d] || []).push(r); secs[d] = secs[d] || []; });
   /* WhatsApp strikethrough: ~text~ with no spaces just inside the tildes */
   const goneTxt = r => '- ~' + nameIn(r.it, id ? 'id' : 'en') + ': ' + fmtQty(r.oq) + ' ' + (id ? unitId(UNIT_EN[r.o.u] || r.o.u) : (UNIT_EN[r.o.u] || r.o.u)) + '~ Rp 0';
   Object.keys(secs).sort((a, b) => DEPTS.indexOf(a) - DEPTS.indexOf(b)).forEach(d => { out.push('', '*' + tr((SUPS[d] && SUPS[d].tag) || 'Items') + '*'); secs[d].forEach(ln => { const sw = (c.lines[ln.key] || {}).sw; const fi = sw && BY_ID[sw.split('|')[0]]; out.push('- ' + lineText(ln, true, id ? 'id' : 'en') + (fi ? (id ? ' _(pengganti ' : ' _(swapped for ') + nameIn(fi, id ? 'id' : 'en') + ')_' : '')); lineWa(ln.it, c.need, id).forEach(t => out.push(t)); }); (gone[d] || []).forEach(r => out.push(goneTxt(r))); });
   /* swaps and removed items: plain sentences that follow the choice the customer made when ordering, no new question */
   if (swd.size) { const pr = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en'));
     out.push('', id ? '_Barang yang kami ganti, sesuai pilihan Anda: ' + pr.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih._' : '_Swapped, as you asked: ' + pr.join(', ') + '. Same quality, and you don\'t pay more._'); }
-  if (rm.length) { const ns = [...new Set(rm.map(r => nameIn(r.it, id ? 'id' : 'en')))]; const names = ns.length > 1 ? ns.slice(0, -1).join(', ') + (id ? ' dan ' : ' and ') + ns[ns.length - 1] : ns[0];
-    out.push('', id ? '_' + names + ' sedang tidak tersedia dari pemasok kami hari ini, jadi tidak kami kirim dan tidak ditagih._' : '_' + names + (ns.length > 1 ? ' aren\'t' : ' isn\'t') + ' available from our suppliers today, so we left ' + (ns.length > 1 ? 'them' : 'it') + ' out and you\'re not charged._'); }
   out.push('');
   if (hasDel(comp)) out.push('🚚 ' + (id ? 'Ongkir' : 'Delivery') + (c.zone && c.zone !== '__other' ? ' (' + zoneLabel(c.zone) + ')' : '') + ': ' + tr(delLine(comp)) + (c.dcode ? ' (' + (id ? 'kode ' : 'code ') + c.dcode + ')' : ''));
   out.push('*TOTAL: ' + fmtRp(comp.grand) + '*' + (hasDel(comp) && !comp.feeKnown ? (id ? ' + ongkir' : ' + delivery') : '') + (comp.unpriced ? (id ? ' (+ ' + comp.unpriced + ' barang belum ada harga)' : ' (+ ' + comp.unpriced + ' item(s) still to be priced)') : ''));
@@ -4817,7 +4831,7 @@ const CMSG = [
 const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? (removedLines(c).length ? 'oos' : '') : 'ack';
 function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return tkReady && TK_OK(c.tk) && /^(ack|eta|late)$/.test(kind) ? base + '\n\n' + tkLinkLine(c) : base; }
 function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; const n = orderNo(c); const comp = compute(custState(c), 'sell'); const tot = fmtRp(comp.grand); const id = c.lang === 'id';
-  const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const noMatch = swapRule(c) === 'swap' && removedLines(c).some(r => !swd0.has(r.key) && !(c.lines[r.key] || {}).ns); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
+  const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
   const exact = Object.keys(c.lines || {}).filter(k => { const L = c.lines[k]; return L && L.q > 0 && L.ns; }).map(k => BY_ID[k.split('|')[0]]).filter(Boolean).map(it => nameIn(it, id ? 'id' : 'en'));
   const exList = exact.length > 1 ? exact.slice(0, -1).join(', ') + (id ? ' dan ' : ' and ') + exact[exact.length - 1] : exact[0];
   const slot = c.slot ? (id ? (ID_SLOT[c.slot] || c.slot) : c.slot) : ''; const whenTx = c.need ? (id ? fmtDate(c.need, 'id') : fmtDate(c.need)) + (slot ? ', ' + slot : '') : '';
@@ -4835,8 +4849,8 @@ function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; con
   if (kind === 'ack') return ackTx;
   if (id) return ({
     bill: billText(c, comp),
-    oos: ask ? 'Halo ' + f + ', ada pertanyaan soal pesanan ' + n + ':\n*' + (gone.length ? gone.join(', ') + ' sedang tidak tersedia hari ini.' : 'Salah satu barang Anda sedang tidak tersedia hari ini.') + '*\n\nMau diganti dengan yang lain, atau tidak usah? Cukup balas di sini.'
-      : 'Halo ' + f + ', kabar soal pesanan ' + n + ':' + (prs.length ? '\n*Kami ganti, sesuai pilihan Anda:* ' + prs.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* sedang tidak tersedia' + (noMatch ? ' dan kami tidak menemukan pengganti yang mirip' : '') + ', jadi tidak kami kirim dan tidak ditagih.' : '') + '\n\nPesanan lainnya tetap sesuai jadwal.',
+    oos: ask ? 'Halo ' + f + ', ada pertanyaan soal pesanan ' + n + ':\n*' + (gone.length ? gone.join(', ') + ' sedang tidak tersedia hari ini.' : 'Salah satu barang Anda sedang tidak tersedia hari ini.') + '*' + missNote(c).map(t => '\n' + t).join('') + '\n\nMau diganti dengan yang lain, atau tidak usah? Cukup balas di sini.'
+      : 'Halo ' + f + ', kabar soal pesanan ' + n + ':' + (prs.length ? '\n*Kami ganti, sesuai pilihan Anda:* ' + prs.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* sedang tidak tersedia, jadi tidak kami kirim dan tidak ditagih.\n' + missNote(c).join('\n') : '') + '\n\nPesanan lainnya tetap sesuai jadwal.',
     eta: 'Halo ' + f + ', kabar baik! 🛵\nPesanan ' + n + ' Anda sedang dalam perjalanan dan segera sampai.' + (cash ? '\n\nMohon siapkan ' + tot + ' untuk driver.' : ''),
     late: 'Halo ' + f + ', pesanan ' + n + ' Anda akan sampai *sedikit terlambat* hari ini.\nMohon maaf, dan terima kasih atas kesabarannya!',
     done: 'Halo ' + f + ', pesanan ' + n + ' Anda sudah diantar. 🙏\nTerima kasih sudah berbelanja di Vurata Market.\n\nSampai jumpa lagi!',
@@ -4845,8 +4859,8 @@ function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; con
   })[kind] || '';
   return ({
     bill: billText(c, comp),
-    oos: ask ? 'Hi ' + f + ', quick question on order ' + n + ':\n*' + (gone.length ? gone.join(', ') + (gone.length > 1 ? ' are' : ' is') + ' not available today.' : 'One of your items is not available today.') + '*\n\nWould you like a replacement, or shall we leave it out? Just reply here.'
-      : 'Hi ' + f + ', an update on order ' + n + ':' + (prs.length ? '\n*Swapped, as you asked:* ' + prs.join(', ') + '. Same quality, and you don\'t pay more.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* ' + (gone.length > 1 ? 'aren\'t' : 'isn\'t') + ' available today' + (noMatch ? ' and we couldn\'t find a close match' : '') + ', so we left ' + (gone.length > 1 ? 'them' : 'it') + ' out and you\'re not charged.' : '') + '\n\nEverything else is on schedule.',
+    oos: ask ? 'Hi ' + f + ', quick question on order ' + n + ':\n*' + (gone.length ? gone.join(', ') + (gone.length > 1 ? ' are' : ' is') + ' not available today.' : 'One of your items is not available today.') + '*' + missNote(c).map(t => '\n' + t).join('') + '\n\nWould you like a replacement, or shall we leave it out? Just reply here.'
+      : 'Hi ' + f + ', an update on order ' + n + ':' + (prs.length ? '\n*Swapped, as you asked:* ' + prs.join(', ') + '. Same quality, and you don\'t pay more.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* ' + (gone.length > 1 ? 'aren\'t' : 'isn\'t') + ' available today, so we left ' + (gone.length > 1 ? 'them' : 'it') + ' out and you\'re not charged.\n' + missNote(c).join('\n') : '') + '\n\nEverything else is on schedule.',
     eta: 'Hi ' + f + ', good news! 🛵\nYour order ' + n + ' is on its way and should arrive soon.' + (cash ? '\n\nPlease have ' + tot + ' ready for the driver.' : ''),
     late: 'Hi ' + f + ', your order ' + n + ' will arrive *a little later than planned* today.\nSorry, and thank you for your patience!',
     done: 'Hi ' + f + ', your order ' + n + ' has been delivered. 🙏\nThank you for ordering with Vurata Market.\n\nSee you next time!',
