@@ -1715,10 +1715,8 @@ html[lang="id"] .dmapbar::after, html[lang="id"] .sendpick::after { content: 'at
 /* straight, square-dotted dividers */
 :root { --dotline: linear-gradient(90deg, var(--line-dot) 2px, transparent 2px) left top / 5px 1.5px repeat-x; }
 @media (max-width: 560px) { #ledCard .grid2 { grid-template-columns: minmax(0, 1fr); } }
-.howlink { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 16px; min-height: 44px; background: var(--surface); border: 1px solid var(--line-dark); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; cursor: pointer; }
-.howlink[hidden] { display: none; } .howlink i { font-style: normal; font-size: 18px; font-weight: 400; letter-spacing: 0; color: var(--gold-text); }
 /* The banners sit at the top of the item column so the order panel starts level with them on wide screens. */
-.cols.two > div > .how, .cols.two > div > .dlinfo, .cols.two > div > .howlink { margin-top: 0 !important; margin-bottom: 16px; }
+.cols.two > div > .how, .cols.two > div > .dlinfo { margin-top: 0 !important; margin-bottom: 16px; }
 .cols.two > div > .hero { margin-top: 0; margin-bottom: 16px; }
 /* Photo and text read as one row: the photo stretches to the full height of the text block, name on its top edge, price on its bottom edge. */
 .item.single > .thw { align-self: stretch; display: flex; flex-direction: column; } .item.single > .thw .thumb { height: auto; min-height: 54px; flex: 1; }
@@ -1836,7 +1834,6 @@ select:not([multiple]) { -webkit-appearance: none; appearance: none; padding-rig
 /* Larger product photo: it grows into the row's left padding so the name, price and stepper columns stay exactly where they were. */
 .item.single > .thw { width: 54px; margin-left: -8px; } .item.single > .thw .thumb { width: 54px; height: 54px; font-size: 28px; border-radius: 13px; }
 @media (max-width: 520px) { .item.single > .thw { width: 48px; margin-left: -8px; } .item.single > .thw .thumb { width: 48px; height: 48px; font-size: 25px; border-radius: 12px; } }
-@media (hover: hover) { .howlink:hover { color: var(--ink); border-color: var(--gold); } }
 .mk { display: flex; align-items: center; gap: 8px; }
 .mk svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 440px) { body.staffmode .bar .mk svg { display: none; } .barbtns { gap: 4px; } .barbtns .themebtn { padding: 6px 8px; font-size: 11.5px; } .bar .mk { letter-spacing: .28em; } }
@@ -2133,12 +2130,43 @@ body { margin: 0; padding-inline: 8px; }
   .hero h1 { font-size: 40px; }
 }
 /* ===== Order tracker (customer screen) and the matching staff timer ===== */
-.tk-ov { position: fixed; inset: 0; z-index: 1900; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+.tk-ov { position: fixed; inset: 0; z-index: 1900; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.tk-ov, .hl {
   --tk-sky:#F4EEE2; --tk-sky2:#EBE1CD; --tk-hill:#C9D3B8; --tk-hill2:#A9BC9A; --tk-leaf:#5C7F4A; --tk-leaf2:#7C9E62; --tk-terra:#B5604F; --tk-blue:#4A6B94; --tk-cream:#FFFBF3; --tk-wood:#B58A5C; --tk-wood2:#8F6A45; --tk-navy:#17233B; --tk-belt:#2C3852; --tk-roller:#8D99B3; --tk-sun:#F0DCB0; --tk-paper:#FFFFFF; --tk-wall:#FBF7EE; --tk-ground:#DCCFB5; --tk-road:#3A4257;
   --tk-gold:#C2A679; --tk-line:#E2E8F0; --tk-typing:#5B6A80; --tk-glass:#7FA6D9; --tk-inkfix:#1E3A5F; --tk-tyre:#17233B; --tk-body:#FFFFFF; --tk-skin:#E2A87E; --tk-blush:#D9776A; --tk-shirt:#B5604F; --tk-pants:#3F5B86; --tk-pants2:#2E4466; --tk-pup:#D39355; --tk-pupbelly:#F6E4C8; --tk-pupear:#8F5A33; --tk-timer:#0F172A; --tk-timersub:#A9B6CB; }
 .tk-ov[hidden] { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-ov { --tk-sky:#182033; --tk-sky2:#202A41; --tk-hill:#233629; --tk-hill2:#2C4531; --tk-leaf:#5E8A4C; --tk-leaf2:#79A363; --tk-terra:#C06F5D; --tk-blue:#5B7FAC; --tk-cream:#D9D2C2; --tk-wood:#9C774F; --tk-wood2:#765736; --tk-navy:#0B1222; --tk-belt:#0C1220; --tk-roller:#66728D; --tk-sun:#E7D3A4; --tk-paper:#E9ECF2; --tk-wall:#CFC7B6; --tk-ground:#2B2E38; --tk-road:#10141F; --tk-line:#C9D0DC; --tk-tyre:#080D19; --tk-body:#DDE2EA; --tk-timer:#232A3A; } }
-:root[data-theme="dark"] .tk-ov { --tk-sky:#182033; --tk-sky2:#202A41; --tk-hill:#233629; --tk-hill2:#2C4531; --tk-leaf:#5E8A4C; --tk-leaf2:#79A363; --tk-terra:#C06F5D; --tk-blue:#5B7FAC; --tk-cream:#D9D2C2; --tk-wood:#9C774F; --tk-wood2:#765736; --tk-navy:#0B1222; --tk-belt:#0C1220; --tk-roller:#66728D; --tk-sun:#E7D3A4; --tk-paper:#E9ECF2; --tk-wall:#CFC7B6; --tk-ground:#2B2E38; --tk-road:#10141F; --tk-line:#C9D0DC; --tk-tyre:#080D19; --tk-body:#DDE2EA; --tk-timer:#232A3A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-ov, :root:not([data-theme="light"]) .hl { --tk-sky:#182033; --tk-sky2:#202A41; --tk-hill:#233629; --tk-hill2:#2C4531; --tk-leaf:#5E8A4C; --tk-leaf2:#79A363; --tk-terra:#C06F5D; --tk-blue:#5B7FAC; --tk-cream:#D9D2C2; --tk-wood:#9C774F; --tk-wood2:#765736; --tk-navy:#0B1222; --tk-belt:#0C1220; --tk-roller:#66728D; --tk-sun:#E7D3A4; --tk-paper:#E9ECF2; --tk-wall:#CFC7B6; --tk-ground:#2B2E38; --tk-road:#10141F; --tk-line:#C9D0DC; --tk-tyre:#080D19; --tk-body:#DDE2EA; --tk-timer:#232A3A; } }
+:root[data-theme="dark"] .tk-ov, :root[data-theme="dark"] .hl { --tk-sky:#182033; --tk-sky2:#202A41; --tk-hill:#233629; --tk-hill2:#2C4531; --tk-leaf:#5E8A4C; --tk-leaf2:#79A363; --tk-terra:#C06F5D; --tk-blue:#5B7FAC; --tk-cream:#D9D2C2; --tk-wood:#9C774F; --tk-wood2:#765736; --tk-navy:#0B1222; --tk-belt:#0C1220; --tk-roller:#66728D; --tk-sun:#E7D3A4; --tk-paper:#E9ECF2; --tk-wall:#CFC7B6; --tk-ground:#2B2E38; --tk-road:#10141F; --tk-line:#C9D0DC; --tk-tyre:#080D19; --tk-body:#DDE2EA; --tk-timer:#232A3A; }
+/* ---- home: the process loop. Same cast and drawings as the tracker, in a cool morning light, so the live tracker still feels new ---- */
+.hl { --tk-sky:#EAF2ED; --tk-sky2:#DBE9DF; --tk-hill:#BAD2BF; --tk-hill2:#97B99F; --tk-sun:#F7DE9C; --tk-ground:#C9D2BC; --tk-wall:#FAFBF6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hl { --tk-sky:#12221F; --tk-sky2:#1A2E29; --tk-hill:#213A2E; --tk-hill2:#2A4939; --tk-ground:#26332D; } }
+:root[data-theme="dark"] .hl { --tk-sky:#12221F; --tk-sky2:#1A2E29; --tk-hill:#213A2E; --tk-hill2:#2A4939; --tk-ground:#26332D; }
+.hl { margin: 14px 0 0; background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--gold); overflow: hidden; }
+.hl[hidden] { display: none; }
+.cols.two > div > .hl { margin-top: 0; margin-bottom: 16px; }
+.hl-h { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 16px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.hl-h i { font-style: normal; font-size: 20px; font-weight: 400; letter-spacing: 0; line-height: 1; color: var(--gold-text); }
+.hl-view { background: var(--tk-sky); line-height: 0; overflow: hidden; }
+.hl-view svg { display: block; width: 100%; height: auto; transition: opacity .3s ease; }
+.hl-view.hl-out svg { opacity: 0; }
+.hl-side { min-width: 0; padding: 4px 16px 6px; }
+.hl-cap { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.hl-cap b { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+.hl-cap span { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink); text-wrap: balance; }
+.hl-pp { flex: none; width: 36px; height: 36px; margin-right: -9px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.hl-pp svg { width: 14px; height: 14px; fill: currentColor; }
+.hl-pp .hl-i-play, .hl-pp[aria-pressed="true"] .hl-i-pause { display: none; } .hl-pp[aria-pressed="true"] .hl-i-play { display: block; }
+.hl-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.hl-bar button { height: 26px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.hl-bar u { display: block; height: 3px; background: var(--line); overflow: hidden; }
+.hl-bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+#howLoop > #howCard { margin: 0 !important; background: var(--surface) !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; padding: 16px 16px 18px; }
+.hl-still .tk-world, .hl-still .tk-world * { animation-play-state: paused !important; }
+@media (min-width: 700px) {
+  .hl-main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+  .hl-side { padding: 8px 22px; } .hl-cap span { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .hl .tk-world, .hl .tk-world *, .hl-view svg { animation: none !important; transition: none !important; } .hl-pp { display: none; } }
 .tk-in { max-width: 432px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
 .tk-top { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .tk-top .wm { display: flex; } .tk-top .wm img { height: 18px; width: auto; }
@@ -2302,10 +2330,13 @@ body { margin: 0; padding-inline: 8px; }
     <div class="cols two">
       <div>
         <section class="hero" id="heroCard" hidden aria-labelledby="heroH"></section>
-        <div class="how" id="howCard" hidden></div>
+        <section class="hl" id="howLoop" hidden>
+          <button type="button" class="hl-h" data-act="hltoggle" aria-expanded="false" aria-controls="howCard"><span></span><i aria-hidden="true">+</i></button>
+          <div class="hl-main"></div>
+          <div class="how" id="howCard" hidden></div>
+        </section>
         <div class="dstrip" id="dlInfo" hidden></div>
         <div class="asidecard" id="asideCard" hidden></div>
-        <button type="button" class="howlink" id="cNote" data-act="showhow" hidden aria-label="Show how it works"><span>How it works</span><i aria-hidden="true">+</i></button>
         <ul class="trust" id="trustRow" hidden></ul>
         <div class="chips" id="supChips"></div>
         <div class="filters">
@@ -3328,8 +3359,8 @@ function renderFilters() {
       '<ul class="hero-trust">' + TRUST.map(x => '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + x[0] + '</svg><span>' + x[1] + '</span></li>').join('') + '</ul></div>'; } }
   const tr = document.getElementById('trustRow'); if (tr) { const on = cmode && !hist.length && !document.getElementById('heroCard'); tr.hidden = !on; if (on && !tr.innerHTML) tr.innerHTML = TRUST.map(x => '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + x[0] + '</svg><span>' + x[1] + '</span></li>').join(''); }
   const hw = document.getElementById('howCard'); if (hw) {
-    const show = cmode && LS.get('mumu-how') === '0'; hw.hidden = !show; const cn = document.getElementById('cNote'); if (cn && cmode) cn.hidden = show;
-    if (show) hw.innerHTML = BASK_ART + '<div class="howh"><b>How it works</b><button type="button" class="x" data-act="hidehow" aria-label="Got it, hide this">&times;</button></div><ol><li><i>1</i><span><b>Pick</b> what you want</span></li><li><i>2</i><span>Add your details in <b>My order</b></span></li><li><i>3</i><span>Tap <b>Send</b> to message your host</span></li></ol>' + (dlParts().length ? '<p class="hownote">' + dlParts().map(x => '<span class="snt">' + x + '</span>').join(' ') + '</p>' : '') + (cmode ? '<p class="hownote howcut"><span class="snt">We deliver the next day, <b>10 AM to 10 PM</b>.</span> <span class="snt">Order before <b>12 PM</b> for a morning delivery.</span></p>' : '');
+    const show = cmode && LS.get('mumu-how') === '0'; hw.hidden = !show; hlRender(show);
+    if (show) hw.innerHTML = '<ol><li><i>1</i><span><b>Pick</b> what you want</span></li><li><i>2</i><span>Add your details in <b>My order</b></span></li><li><i>3</i><span>Tap <b>Send</b> to message your host</span></li></ol>' + (dlParts().length ? '<p class="hownote">' + dlParts().map(x => '<span class="snt">' + x + '</span>').join(' ') + '</p>' : '') + (cmode ? '<p class="hownote howcut"><span class="snt">We deliver the next day, <b>10 AM to 10 PM</b>.</span> <span class="snt">Order before <b>12 PM</b> for a morning delivery.</span></p>' : '');
   }
   const di = document.getElementById('dlInfo'); if (di) { const h = delStripHtml(); di.innerHTML = h; di.hidden = !h; } const ac = document.getElementById('asideCard'); if (ac) { const h = asideHtml(); ac.innerHTML = h; ac.hidden = !h; }
   const counts = { all: CATALOG.filter(i => !i.hidden).length }; supVisible().forEach(s => { counts[s] = CATALOG.filter(i => gs(i) === s && !i.hidden).length; });
@@ -4811,7 +4842,6 @@ function setMode() {
   applyFriendLabels();
   const tc = document.getElementById('t-cust'); if (tc) tc.hidden = cmode;
   const ts = document.getElementById('t-share'); if (ts) ts.textContent = cmode ? 'Send' : 'Share';
-  const cn = document.getElementById('cNote'); if (cn) cn.hidden = !cmode;
   document.body.classList.toggle('cmode', cmode);
 }
 
@@ -5342,8 +5372,7 @@ document.addEventListener('click', e => {
   else if (act === 'sentdone') { sentBox().hidden = true; showView('pick'); window.scrollTo(0, 0); }
   else if (act === 'picksfromtop') { const top = topSellers(10); if (top.length) { const ids = new Set(top.map(x => x.it.id)); const ov = {}; CATALOG.forEach(it => { if (it.ft && !ids.has(it.id)) ov[it.id] = { ft: false }; }); top.forEach(x => { ov[x.it.id] = { ft: true }; }); saveLedger({ ov }); toast("Today's picks updated."); renderCustomers(); } }
   else if (act === 'herogo') { const t = document.querySelector('#pickList .baskets') || document.getElementById('supChips'); if (t) { const ss = document.querySelector('.ssearch'), y = t.getBoundingClientRect().top + scrollY - ((document.getElementById('bar') || {}).offsetHeight || 0) - (ss && t !== document.getElementById('supChips') ? ss.offsetHeight : 0) - 14; window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
-  else if (act === 'showhow') { LS.set('mumu-how', '0'); renderFilters(); }
-  else if (act === 'hidehow') { LS.set('mumu-how', '1'); renderFilters(); }
+  else if (act === 'hltoggle') { LS.set('mumu-how', LS.get('mumu-how') === '0' ? '1' : '0'); renderFilters(); }
   else if (act === 'pasteorder') { pasteOrder(); }
   else if (act === 'imptog') { ui.impOpen = !(ui.impOpen === undefined ? !cust.length : ui.impOpen); renderCustomers(); }
   else if (act === 'goto') { if (ui.sheet) closeOrder(true); if ((b.dataset.t === '#salesCard' || b.dataset.t === '#inviteCard') && !cardOpen(b.dataset.t.slice(1))) { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen[b.dataset.t.slice(1)] = true; renderCustomers(); } if (b.dataset.t === '#importCard' && (ui.impOpen === undefined ? !cust.length : ui.impOpen) === false) { ui.impOpen = true; renderCustomers(); } const el = document.querySelector(b.dataset.t); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => el.focus({ preventScroll: true }), 400); } }
@@ -5872,7 +5901,7 @@ const tkArt = (() => {
     return L(`M${x + 6} 82V150M${x + 84} 82V150`, 'wood2', 3) + stripes + scal + R(x + 2, 132, 86, 22, 'wood', 2) + L(`M${x + 6} 143H${x + 84}`, 'wood2', 1.6) + goods.map((g, i) => at(x + 18 + i * 18, 127 - (i % 2) * 3, g)).join('');
   }
   function market(x) {
-    return backdrop(x, 250) + planted(x + 340, 134) + belt(x) +
+    return backdrop(x, 250) + planted(x + 325, 134) + belt(x) +
       stall(x + 14, 'leaf', [leafy(), fruit('leaf2'), leafy(), fruit('terra')]) +
       stall(x + 120, 'terra', [fruit('gold'), fruit('terra'), fruit('sun'), fruit('gold')]) +
       stall(x + 226, 'blue', [jar(), loaf(), jar(), jar()]) +
@@ -6190,6 +6219,53 @@ function tkBoot() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (tkS) tkPoll(); else tkBandPoll(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && tkS) tkClose(); });
 }
+/* ===== Home: what happens after you order, as a quiet loop =====
+   A preview, so it shows no countdown and no live status. It runs only while someone can see it. */
+let hlS = null;
+function hlBuild(root) {
+  const id = LID(), L = (en, ix) => id ? ix : en, still = matchMedia('(prefers-reduced-motion: reduce)');
+  /* step, caption, panel, confirmed, seconds */
+  const SC = [[0, L('You send your order', 'Anda kirim pesanan'), 0, false, 4.8], [1, L('We confirm it on WhatsApp', 'Kami konfirmasi lewat WhatsApp'), 0, true, 5.2],
+    [2, L('We gather it fresh', 'Kami kumpulkan yang segar'), 1, true, 5], [3, L('Chilled items packed cold', 'Barang dingin dikemas dingin'), 2, true, 5],
+    [4, L('On the way to your villa', 'Dalam perjalanan ke vila Anda'), 3, true, 10], [4, L('Delivered to your villa', 'Sampai di vila Anda'), 4, true, 4.5]];
+  const main = root.querySelector('.hl-main');
+  main.innerHTML = '<div class="hl-view"><svg viewBox="0 34 360 170" role="img" aria-label="' + L('What happens after you order', 'Yang terjadi setelah Anda memesan') + '"><g class="tk-world"></g></svg></div>' +
+    '<div class="hl-side"><div class="hl-cap"><b></b><span></span><button type="button" class="hl-pp" aria-pressed="false" aria-label="' + L('Pause the animation', 'Jeda animasi') + '"><svg class="hl-i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg><svg class="hl-i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.500 2l8.500 5l-8.500 5z"/></svg></button></div>' +
+    '<div class="hl-bar">' + [0, 1, 2, 3, 4].map(n => '<button type="button" data-n="' + n + '" aria-label="' + (n + 1) + '. ' + SC.find(x => x[0] === n)[1] + '"><u><i></i></u></button>').join('') + '</div></div>';
+  const view = main.querySelector('.hl-view'), world = main.querySelector('.tk-world'), pp = main.querySelector('.hl-pp'), bars = [...main.querySelectorAll('.hl-bar i')];
+  world.innerHTML = tkArt.world('bike', L('Chilled', 'Dingin'), L('Confirmed', 'Dikonfirmasi'));
+  const H = hlS = { i: 0, spent: 0, seen: !('IntersectionObserver' in window), paused: false, last: 0 };
+  const paint = () => { const s = SC[H.i], n = s[0], road = s[2] === 3, door = s[2] === 4;
+    /* the last step has two scenes, the ride and the doorstep, and one bar covers both */
+    const part = still.matches ? 1 : n === 4 ? ((door ? SC[4][4] : 0) + H.spent) / (SC[4][4] + SC[5][4]) : H.spent / s[4];
+    bars.forEach((b, j) => b.style.width = (j < n ? 100 : j > n ? 0 : Math.min(100, part * 100)) + '%'); };
+  const place = (k, jump) => { const s = SC[k];
+    if (jump) world.style.transition = 'none';
+    world.style.transform = 'translateX(' + (-360 * s[2]) + 'px)';
+    if (jump) { world.getBoundingClientRect(); world.style.transition = ''; }
+    world.classList.toggle('tk-ok', s[3]);
+    /* the ride is drawn afresh each time so it starts from the beginning, a little brisker than on the tracker */
+    if (s[2] === 3) { const r = world.querySelector('[data-tkroad]'); r.innerHTML = tkArt.road('bike'); r.getBoundingClientRect(); if (r.getAnimations) r.getAnimations({ subtree: true }).forEach(a => { a.playbackRate = 1.4; }); } };
+  const show = k => { const wrap = k === 0 && H.i === SC.length - 1; H.i = k; H.spent = 0;
+    main.querySelector('.hl-cap b').textContent = '0' + (SC[k][0] + 1); main.querySelector('.hl-cap span').textContent = SC[k][1]; paint();
+    if (wrap && !still.matches) { view.classList.add('hl-out'); setTimeout(() => { place(H.i, true); view.classList.remove('hl-out'); }, 320); } else place(k, false); };
+  pp.addEventListener('click', () => { H.paused = !H.paused; pp.setAttribute('aria-pressed', String(H.paused)); pp.setAttribute('aria-label', H.paused ? L('Play the animation', 'Putar animasi') : L('Pause the animation', 'Jeda animasi')); });
+  main.querySelector('.hl-bar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; H.paused = false; pp.setAttribute('aria-pressed', 'false'); show(SC.findIndex(x => x[0] === +b.dataset.n)); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { H.seen = es[es.length - 1].isIntersecting; }, { threshold: .25 }).observe(view);
+  show(0);
+  setInterval(() => { const now = performance.now(), d = Math.min((now - (H.last || now)) / 1000, .5); H.last = now;
+    const tw = document.getElementById('trackWrap'), run = H.seen && !H.paused && !root.hidden && !document.hidden && !(tw && !tw.hidden);
+    root.classList.toggle('hl-still', !run);
+    if (!run || still.matches) return;
+    H.spent += d; paint(); if (H.spent >= SC[H.i][4]) show((H.i + 1) % SC.length); }, 100);
+}
+function hlRender(open) {
+  const root = document.getElementById('howLoop'); if (!root) return; root.hidden = !cmode; if (!cmode) return;
+  const h = root.querySelector('.hl-h'); h.setAttribute('aria-expanded', String(open)); h.lastElementChild.innerHTML = open ? '&times;' : '+';
+  h.firstElementChild.textContent = LID() ? 'Cara kami urus pesanan Anda' : 'How we handle your order';
+  if (!hlS) hlBuild(root);
+}
+
 async function boot() {
   const early = cmode && HAS_INIT && !/access_token|type=recovery/.test(location.hash);
   if (early) { restoreUi(); try { hist = JSON.parse(LS.get('mumu-hist') || '[]') || []; } catch (e) { hist = []; } const sv = LS.get('mumu-order'); if (sv) { try { S = deepMerge(blankState(), JSON.parse(sv)); } catch (e) {} } renderFilters(); renderPick(); showView(startView()); renderAll(false); setSync('local', 'Saved on this phone'); }
