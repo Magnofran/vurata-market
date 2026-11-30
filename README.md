@@ -10,6 +10,7 @@ Customers build one order, see the total worked out, and send it on WhatsApp. Be
 - **Weight-based pricing.** Items sold by the kilo can be ordered in 0.1 kg steps, with a per-100 g line to compare against shop labels.
 - **Delivery days that follow the basket.** Supplier rest days and order cutoffs are built into the date picker, so each line shows exactly when it arrives and whether it comes chilled or frozen.
 - **Hand-off options.** The order goes out as a WhatsApp message, a PDF receipt or a QR code, and customers can pay by QRIS.
+- **Order tracking.** After ordering, customers can follow an animated timeline with a countdown. It moves only when staff tap the next step. It needs `supabase/track_get.sql` run once; until then it stays hidden.
 - **Staff tools.** Staff sign in at `/#staff` to manage prices, delivery rules and customer orders.
 - **Works offline.** Installable as a web app with a service worker.
 
