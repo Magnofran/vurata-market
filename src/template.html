@@ -3879,6 +3879,7 @@ async function saveDraft() {
 async function archive() {
   const comp = compute(S); if (!comp.count) { toast('Nothing to save yet.'); return; }
   if (!canWrite) { toast('This copy is view-only.'); return; }
+  if (cmode) { sentClear(); tkNextMem = ''; try { localStorage.removeItem('vm-nexttk'); } catch (e) {} }
   const lines = {}; Object.keys(S.lines).forEach(k => { const L = S.lines[k]; if (L && L.q > 0) lines[k] = { q: L.q, n: L.n || '', p: L.p || 0 }; });
   const rec = { h: 1, title: S.meta.title || 'Order', who: S.meta.who || '', total: comp.total, count: comp.count, at: Date.now(), by: myId || '', lines, meta: { who: S.meta.who || '', addr: S.meta.addr || '', pay: S.meta.pay || '', zone: S.meta.zone || '', slot: S.meta.slot || '' }, placed: Object.keys(S.sup || {}).some(x => S.sup[x] && (S.sup[x].s === 'ordered' || S.sup[x].s === 'received')) };
   const id = S.meta.draftId && hist.some(x => x.id === S.meta.draftId) ? S.meta.draftId : 'h_' + rec.at;
@@ -4415,7 +4416,7 @@ async function repeatOrder(id) { if (!canWrite) { toast('This copy is view-only.
   const lines = {}; let gone = 0; Object.keys(L.lines || {}).forEach(k => { const x = L.lines[k], it = BY_ID[k.split('|')[0]]; if (!(x.q > 0)) return; if (it && !it.hidden && !it.so && it.o[+k.split('|')[1]]) lines[k] = { q: x.q }; else gone++; });
   if (!Object.keys(lines).length) { toast('Nothing to repeat: those items are no longer available.'); return; }
   const at = Date.now(); const nid = 'c_' + at + Math.random().toString(36).slice(2, 5);
-  const rec = { lines, status: 'new', paid: false, inc: true, at, need: minNeed(), title: L.title || 'Order', rep: L.id, no: Math.max(cust.length, ...cust.map(x => x.no || 0)) + 1 };
+  const rec = { lines, status: 'new', paid: false, inc: true, at, need: minNeed(), title: L.title || 'Order', rep: L.id, tk: tkNew(), no: Math.max(cust.length, ...cust.map(x => x.no || 0)) + 1 };
   ['name', 'phone', 'addr', 'pay', 'lang', 'zone', 'slot', 'pin', 'hn', 'fee'].forEach(k => { if (L[k] !== undefined && L[k] !== '') rec[k] = L[k]; });
   ui.cview = 'orders'; ui.person = ''; ui.cfil = 'all'; ui.cq = ''; ui.keep = ui.keep || {}; ui.keep[nid] = 1;
   try { if (db) await db.doc('customers/' + nid).set(rec); else { cust.unshift(Object.assign({ id: nid }, rec)); LS.set('mumu-cust', JSON.stringify(cust)); } } catch (e) { toast('Could not make the order. Try again.'); return; }
@@ -4501,9 +4502,9 @@ function renderShareC(comp) {
   const SICON = { wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 10h6M9 13.5h4"/></svg>', pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' };
   const pick = [['wa', '1', 'WhatsApp'], ['pdf', '2', 'PDF receipt']].map(x => '<button type="button" data-act="sendopt" data-k="' + x[0] + '" aria-pressed="' + (opt === x[0]) + '"><span class="dopt">' + SICON[x[0]] + 'Option ' + x[1] + '</span><span class="dlab">' + x[2] + '</span></button>').join('');
   const seg = [['wa', '1', 'WhatsApp'], ['pdf', '2', 'PDF']].concat(cmode ? [] : [['qr', '3', 'QR']]).map(x => '<button type="button" data-act="sendopt" data-k="' + x[0] + '" aria-pressed="' + (opt === x[0]) + '"><span class="no">' + x[1] + '</span>' + x[2] + '</button>').join('');
-  const openWa = '<a class="btn ghost" target="_blank" rel="noopener" href="' + wa + '">Open WhatsApp</a>';
+  const openWa = '<a class="btn ghost" data-wasend target="_blank" rel="noopener" href="' + wa + '">Open WhatsApp</a>';
   const panel = opt === 'wa'
-    ? '<h4 class="opt-h">Option 1: send a WhatsApp message</h4><p class="hint">The quickest. WhatsApp opens with your whole order written out. Just press send.</p><textarea class="pre sm" id="custMsg" readonly>' + esc(msg) + '</textarea><div class="actions duo"><a class="btn" target="_blank" rel="noopener" href="' + link + '">Send on WhatsApp</a><button class="btn ghost" data-act="copy" data-id="custMsg">Copy message</button></div>'
+    ? '<h4 class="opt-h">Option 1: send a WhatsApp message</h4><p class="hint">The quickest. WhatsApp opens with your whole order written out. Just press send.</p><textarea class="pre sm" id="custMsg" readonly>' + esc(msg) + '</textarea><div class="actions duo"><a class="btn" data-wasend target="_blank" rel="noopener" href="' + link + '">Send on WhatsApp</a><button class="btn ghost" data-act="copy" data-id="custMsg">Copy message</button></div>'
     : opt === 'pdf'
       ? '<h4 class="opt-h">Option 2: send a PDF receipt</h4><p class="hint">Save the receipt, then attach it in your WhatsApp chat with your host. Your order is inside it, so they can add it automatically.</p><ol class="steps"><li>Save the PDF</li><li>Open WhatsApp and attach the file</li></ol><div class="actions duo"><button class="btn" data-act="pdf">Save PDF receipt</button>' + openWa + '</div>'
       : '<h4 class="opt-h">Option 3: send a picture of this QR code</h4><p class="hint">Take a screenshot of the code below, then send the picture to your host on WhatsApp.</p>' + (q ? '<div class="qrbox">' + q + '</div>' : '<p class="hint">This order is too big for a QR code. Use option 1 or 2.</p>') + '<div class="actions full">' + openWa + '</div>';
@@ -4691,8 +4692,8 @@ function renderCustomers() {
         addItemHtml(c) +
         '<div class="sumrow"><span>Delivery' + (c.zone ? ' <span class="hint">(' + esc(zoneLabel(c.zone)) + ')</span>' : '') + '</span><span class="lpr">Rp <input data-cfee="' + esc(c.id) + '" inputmode="numeric" value="' + (comp.feeKnown ? (comp.fee || '') : '') + '" placeholder="' + (comp.feeKnown ? 'none' : 'to confirm') + '" aria-label="Delivery fee"' + (canWrite ? '' : ' disabled') + '></span></div>' +
         '<div class="grand"><span>Total</span><b class="num">' + fmtRp(comp.grand) + '</b></div>' + (() => { const p = profitOf(custState(c)); return '<p class="hint" style="margin-top:6px">Your cost ' + fmtRp(p.cost) + ' - profit <b class="' + (p.profit > 0 ? 'pos' : 'neg') + '">' + fmtRp(p.profit) + '</b></p>'; })() +
-        '<textarea class="pre sm" id="bill-' + esc(c.id) + '" readonly>' + esc(billText(c, comp)) + '</textarea>' +
-        '<div class="actions billacts"><a class="btn" data-confsent="' + esc(c.id) + '" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + digitsOf(c.phone) + '&text=' + encodeURIComponent(billText(c, comp)) + '">🧾 Send final bill</a><div class="billsub"><button type="button" class="btn ghost" data-act="copy" data-id="bill-' + esc(c.id) + '">Copy</button><button type="button" class="btn ghost" data-act="billpdf" data-id="' + esc(c.id) + '">Download PDF</button></div></div><p class="hint">The same message as under Order status. Send it once everything is collected and packed. The PDF is the same bill, to attach in WhatsApp after any change.</p>' +
+        '<textarea class="pre sm" id="bill-' + esc(c.id) + '" readonly>' + esc(custMsgTxt(c, 'bill')) + '</textarea>' +
+        '<div class="actions billacts"><a class="btn" data-confsent="' + esc(c.id) + '" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + digitsOf(c.phone) + '&text=' + encodeURIComponent(custMsgTxt(c, 'bill')) + '">🧾 Send final bill</a><div class="billsub"><button type="button" class="btn ghost" data-act="copy" data-id="bill-' + esc(c.id) + '">Copy</button><button type="button" class="btn ghost" data-act="billpdf" data-id="' + esc(c.id) + '">Download PDF</button></div></div><p class="hint">The same message as under Order status. Send it once everything is collected and packed. The PDF is the same bill, to attach in WhatsApp after any change.</p>' +
         '<div class="hdel">' + (ui.custDel[c.id] ? '<span>Remove this order? You can restore it later.</span><button type="button" class="btn danger sm" data-act="cdelyes" data-id="' + esc(c.id) + '">Remove</button><button type="button" class="btn ghost sm" data-act="cdelno" data-id="' + esc(c.id) + '">Keep</button>' : '<button type="button" class="linkbtn" data-act="cdelask" data-id="' + esc(c.id) + '">Remove order</button>') + '</div></div>';
     }
     if (c.status !== 'cancelled' && !(ui.cedit && ui.cedit[c.id])) return fullCard(c, comp, date, open, det);
@@ -4809,7 +4810,7 @@ async function importCodes(text) {
     if (rec.zone) { const tmp = Object.assign({}, rec); delete tmp.fee; const cc0 = compute(custState(tmp), 'sell'); rec.fee = cc0.feeKnown ? cc0.fee : null; }
     const at = Date.now() + ok; const id = 'c_' + at + Math.random().toString(36).slice(2, 5); if (!ok) newId = id;
     const prevSame = rec.phone ? cust.filter(x => digitsOf(x.phone) === digitsOf(rec.phone)).sort((x, y) => (y.at || 0) - (x.at || 0)) : []; if (prevSame.length && prevSame[0].hn && !rec.hn) rec.hn = prevSame[0].hn;
-    const full = Object.assign(rec, { at, status: 'new', paid: false, inc: true, code, no: nextNo++, tk: rec.tk || tkNew() }); if (!ok) newRec = full;
+    const full = Object.assign(rec, { at, status: 'new', paid: false, inc: true, code, no: nextNo++, tk: rec.tk && !cust.concat(custBin).some(x => x.tk === rec.tk) ? rec.tk : tkNew() }); if (!ok) newRec = full;
     try { if (db) { await db.doc('customers/' + id).set(full); } else { cust.unshift(Object.assign({ id }, full)); LS.set('mumu-cust', JSON.stringify(cust)); } ok++; } catch (e) { bad++; }
   }
   const t = document.getElementById('importTxt'); if (t && (ok || dup)) t.value = '';
@@ -4833,7 +4834,7 @@ const CMSG = [
   { step: '③ Delivered', items: [['done', '🙏', 'Thank you', 'Delivered, thanks for ordering']] },
   { step: 'Anytime', items: [['pay', '💳', 'Payment reminder', 'Total and how to pay']] }];
 const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? (!swapRule(c) && removedLines(c).length > swapPairs(c).length ? 'oos' : '') : 'ack';
-function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return tkReady && TK_OK(c.tk) && /^(ack|eta|late)$/.test(kind) ? base + '\n\n' + tkLinkLine(c) : base; }
+function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return base && tkReady && TK_OK(c.tk) ? base + '\n\n' + tkLinkLine(c, c.tk, /^(done|cxl)$/.test(kind) || /^(delivered|cancelled)$/.test(c.status || '')) : base; }
 function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; const n = orderNo(c); const comp = compute(custState(c), 'sell'); const tot = fmtRp(comp.grand); const id = c.lang === 'id';
   const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
   const exact = Object.keys(c.lines || {}).filter(k => { const L = c.lines[k]; return L && L.q > 0 && L.ns; }).map(k => BY_ID[k.split('|')[0]]).filter(Boolean).map(it => nameIn(it, id ? 'id' : 'en'));
@@ -5410,7 +5411,7 @@ function addProduct() {
 
 /* ================= events ================= */
 document.addEventListener('click', e => {
-  if (cmode && e.target.closest('#shareBody a[href*="wa.me"]')) ui.sentPending = true;
+  if (cmode && e.target.closest('#shareBody [data-wasend]')) sentArm();
   const v = e.target.closest('[data-view]'); if (v) { showView(v.dataset.view); return; }
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
   if (/^tk/.test(act)) { tkAct(act, b); return; }
@@ -5475,7 +5476,7 @@ document.addEventListener('click', e => {
   else if (act === 'installguide') { showGuide(); }
   else if (act === 'installapp') { const ev = ui.installEv; if (ev) { ev.prompt(); ev.userChoice.finally(() => { ui.installEv = null; }); } }
   else if (act === 'sentx') { closeSentBox(); }
-  else if (act === 'sentno') { sentBox().hidden = true; }
+  else if (act === 'sentno') { sentClear(); sentBox().hidden = true; }
   else if (act === 'sentyes') { confirmSent(); }
   else if (act === 'sentdone') { sentBox().hidden = true; showView('pick'); window.scrollTo(0, 0); }
   else if (act === 'picksfromtop') { const top = topSellers(10); if (top.length) { const ids = new Set(top.map(x => x.it.id)); const ov = {}; CATALOG.forEach(it => { if (it.ft && !ids.has(it.id)) ov[it.id] = { ft: false }; }); top.forEach(x => { ov[x.it.id] = { ft: true }; }); saveLedger({ ov }); toast("Today's picks updated."); renderCustomers(); } }
@@ -5826,7 +5827,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !ui.gmAway || !ui.pinPaste) return; ui.gmAway = false; const i = document.getElementById('m-pinlink'); if (!i || i.value) return; i.scrollIntoView({ block: 'center', behavior: 'smooth' }); const g = document.getElementById('pinGo'); if (g) { g.classList.add('ready'); setTimeout(() => g.classList.remove('ready'), 2600); } });
 document.addEventListener('input', e => { if (e.target.id !== 'm-pinlink') return; const g = document.getElementById('pinGo'); if (g) g.textContent = (LANG === 'id' && ID_TEXT[e.target.value.trim() ? 'Use it' : 'Paste']) || (e.target.value.trim() ? 'Use it' : 'Paste'); });
 document.addEventListener('paste', e => { if (e.target.id !== 'm-pinlink') return; setTimeout(() => { const g = document.getElementById('pinGo'); if (g && e.target.value.trim()) g.click(); }, 0); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ui.sentPending && cmode) { ui.sentPending = false; showSentBox(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sentResume(); });
+/* the open question is kept on the phone, so it comes back if the page reloads while they are in WhatsApp */
+function sentArm() { ui.sentPending = true; LS.set('vm-sentwait', String(Date.now())); }
+function sentClear() { ui.sentPending = false; try { localStorage.removeItem('vm-sentwait'); } catch (e) {} }
+function sentResume() { if (!cmode || tkS) return; const at = +LS.get('vm-sentwait') || 0; if (!at && !ui.sentPending) return;
+  if (at && Date.now() - at > 864e5) { sentClear(); return; }
+  const el = document.getElementById('sentWrap'); if (el && !el.hidden) return; showSentBox(); }
 document.addEventListener('paste', e => { const t = e.target; if (!t || t.id !== 'importTxt' || !canWrite) return; const txt = ((e.clipboardData || window.clipboardData).getData('text')) || ''; if (/(?:VM1|MUMU1):/.test(txt)) { e.preventDefault(); importCodes(txt); } });
 document.addEventListener('click', e => { if (e.target.closest('#staffLink')) { e.preventDefault(); location.hash = '#staff'; location.reload(); return; } if (e.target.closest('#outBtn')) { window.SB.signOut().then(() => { location.hash = ''; location.reload(); }); return; } if (e.target.closest('#themeBtn')) { theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; LS.set('mumu-theme', theme); applyTheme(); } });
 function sentBox() { let el = document.getElementById('sentWrap'); if (!el) { el = document.createElement('div'); el.id = 'sentWrap'; el.className = 'sentwrap'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Order sent'); document.body.appendChild(el); } return el; }
@@ -5866,7 +5873,7 @@ function guideHtml() {
 }
 function showGuide() { const el = sentBox(); el.innerHTML = guideHtml(); el.hidden = false; const b = el.querySelector('button'); if (b) b.focus(); }
 function showTerms() { const el = sentBox(); el.innerHTML = termsHtml(); el.hidden = false; const b = el.querySelector('button'); if (b) b.focus(); }
-function closeSentBox() { const el = sentBox(); const done = !!el.querySelector('[data-act="sentdone"]'); el.hidden = true; syncLock(); if (done) { showView('pick'); window.scrollTo(0, 0); } }
+function closeSentBox() { const el = sentBox(); if (el.querySelector('[data-act="sentyes"]')) sentClear(); const done = !!el.querySelector('[data-act="sentdone"]'); el.hidden = true; syncLock(); if (done) { showView('pick'); window.scrollTo(0, 0); } }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const el = document.getElementById('sentWrap'); if (el && !el.hidden) closeSentBox(); } });
 document.addEventListener('click', e => { if (e.target && e.target.id === 'sentWrap') closeSentBox(); });
 function showSentBox() {
@@ -5893,6 +5900,7 @@ function payStep(p) { p = String(p || '');
   if (/cafe/i.test(p)) return ['Added to the cafe order', 'Your share is added to the cafe bill.'];
   return ['Payment', 'Pay as agreed with your host once your total is confirmed.']; }
 async function confirmSent() {
+  sentClear();
   const comp = compute(S), m = S.meta, who = (m.who || '').trim().split(/\s+/)[0] || '', hw = hostWA || LS.get('mumu-hostwa') || '', hadPin = !!m.pin;
   const rows = [['Order total', fmtRp(comp.grand), 'estimate'], m.need ? ['Needed by', fmtDate(m.need), ''] : null, m.zone ? ['Area', zoneLabel(m.zone), ''] : null, m.pay ? ['Payment', m.pay, ''] : null].filter(Boolean);
   const trackKey = tkPending(), trackMeta = { pay: m.pay || '', need: m.need || '', slot: m.slot || '', pin: !!(m.pin || mapLinkOf(m)) };
@@ -6122,7 +6130,7 @@ let tkReady = LS.get('vm-tkready') === '1', tkNextMem = '';
 function tkPending() { let k = tkNextMem || LS.get('vm-nexttk'); if (!TK_OK(k)) k = tkNew(); tkNextMem = k; LS.set('vm-nexttk', k); return k; }
 const tkUrl = k => 'https://market.vurata.com/#t=' + k;
 const tkFetch = k => Promise.race([window.SB.rpc('track_get', { p_token: k }), new Promise((res, rej) => setTimeout(() => rej(new Error('timeout')), 7000))]);
-const tkProbe = () => tkFetch('probe-0000000000000000000000').then(() => { const was = tkReady; tkReady = true; LS.set('vm-tkready', '1'); if (!was && !cmode && ui.view === 'cust') renderCustomers(); }).catch(() => {});
+const tkProbe = () => tkFetch('probe-0000000000000000000000').then(() => { const was = tkReady; tkReady = true; LS.set('vm-tkready', '1'); if (!cmode) tkBackfill(); if (!was && !cmode && ui.view === 'cust') renderCustomers(); }).catch(() => {});
 
 const TK_END = { m: [10, 14], a: [14, 18], e: [18, 22], x: [10, 22] };
 const tkBaliDay = t => new Date(t + 8 * 36e5).toISOString().slice(0, 10);
@@ -6285,7 +6293,14 @@ function tkBandPaint() {
 /* ---------- staff side: the same clock, and the taps that move it ---------- */
 const tkT = (c, p) => Object.assign({ c: 0, p: 0, o: 0, eta: 0, veh: 'bike', late: 0 }, c.trk || {}, p);
 function tkEnsure(c) { if (TK_OK(c.tk)) return c.tk; const k = tkNew(); updCust(c.id, { tk: k }); return k; }
-const tkLinkLine = (c, k) => (c.lang === 'id' ? '📍 Pantau pesanan Anda: ' : '📍 Follow your order live: ') + tkUrl(k || c.tk);
+const tkLinkLine = (c, k, over) => (c.lang === 'id' ? (over ? '📍 Halaman pesanan Anda: ' : '📍 Pantau pesanan Anda: ') : (over ? '📍 Your order page: ' : '📍 Follow your order live: ')) + tkUrl(k || c.tk);
+/* every customer message carries the link, so any order saved without a code gets one as soon as staff load it */
+const tkFilled = {};
+function tkBackfill() {
+  if (cmode || !tkReady || !canWrite) return;
+  cust.forEach(c => { if (c.demo || TK_OK(c.tk)) return; const had = tkFilled[c.id]; const k = c.tk = had || (tkFilled[c.id] = tkNew()); if (had) return;
+    if (db) { custChain = custChain.then(() => db.doc('customers/' + c.id).update({ tk: k })).catch(() => { delete tkFilled[c.id]; delete c.tk; }); } else LS.set('mumu-cust', JSON.stringify(cust)); });
+}
 const tkShareText = (c, k) => { const f = (c.name || 'there').split(' ')[0]; return (c.lang === 'id' ? 'Halo ' + f + ', ini link untuk memantau pesanan ' + orderNo(c) + ' Anda.' : 'Hi ' + f + ', here is where you can follow your order ' + orderNo(c) + '.') + '\n\n' + tkLinkLine(c, k); };
 const TK_STAGE = ['Not acknowledged yet', 'Gathering from suppliers', 'Packing', 'Out for delivery', 'Delivered'];
 function tkStaffHtml(c, noGather) {
@@ -6332,7 +6347,7 @@ function tkBeat() {
 function tkStart() { if (!tkTimer) tkTimer = setInterval(tkBeat, 1000); }
 function tkHash() { const h = location.hash.match(/^#t=([A-Za-z0-9_-]{22,64})$/); if (h) tkOpen(h[1]); return !!h; }
 function tkBoot() {
-  tkStart(); tkProbe(); if (!tkHash()) { tkBandPaint(); tkBandPoll(); }
+  tkStart(); tkProbe(); if (!tkHash()) { tkBandPaint(); tkBandPoll(); sentResume(); }
   window.addEventListener('hashchange', tkHash);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (tkS) tkPoll(); else tkBandPoll(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && tkS) tkClose(); });
@@ -6419,7 +6434,7 @@ async function boot() {
     catch (e) { db = null; }
   }
   if (db) {
-    try { db.collection('customers').orderBy('at', 'desc').limit(100).onSnapshot(sn => { const oldIds = new Set(cust.map(c => c.id)); const all = sn.docs.map(d => Object.assign({ id: d.id }, d.data())); cust = all.filter(c => !c.rm); custBin = all.filter(c => c.rm).sort((a, b) => b.rm - a.rm); if (ui.custLoaded) { const nu = cust.filter(c => !oldIds.has(c.id) && !c.demo); if (nu.length) { newOrderAlert(nu.length); toast(nu.length === 1 ? 'New order ' + orderNo(nu[0]) + ' from ' + (nu[0].name || 'a customer') : nu.length + ' new orders', { label: 'View', fn: () => showView('cust') }); } } ui.custLoaded = true; updateCBadge(); const a = document.activeElement; if (ui.view === 'cust' && !(a && a.closest && a.closest('#v-cust') && /^(INPUT|TEXTAREA)$/.test(a.tagName))) renderCustomers(); }, () => {}); } catch (e) {}
+    try { db.collection('customers').orderBy('at', 'desc').limit(100).onSnapshot(sn => { const oldIds = new Set(cust.map(c => c.id)); const all = sn.docs.map(d => Object.assign({ id: d.id }, d.data())); cust = all.filter(c => !c.rm); custBin = all.filter(c => c.rm).sort((a, b) => b.rm - a.rm); tkBackfill(); if (ui.custLoaded) { const nu = cust.filter(c => !oldIds.has(c.id) && !c.demo); if (nu.length) { newOrderAlert(nu.length); toast(nu.length === 1 ? 'New order ' + orderNo(nu[0]) + ' from ' + (nu[0].name || 'a customer') : nu.length + ' new orders', { label: 'View', fn: () => showView('cust') }); } } ui.custLoaded = true; updateCBadge(); const a = document.activeElement; if (ui.view === 'cust' && !(a && a.closest && a.closest('#v-cust') && /^(INPUT|TEXTAREA)$/.test(a.tagName))) renderCustomers(); }, () => {}); } catch (e) {}
     try { db.doc('settings/drivers').onSnapshot(sn => { if (sn.exists && Array.isArray((sn.data() || {}).list)) { drivers = sn.data().list; try { localStorage.setItem('mumu-drivers', JSON.stringify(drivers)); } catch (e) {} if (ui.view === 'cust' && !(document.activeElement && /^(drvName|drvWa)$/.test(document.activeElement.id))) renderCustomers(); } }, () => {}); } catch (e) {}
     try { db.doc('settings/host').onSnapshot(sn => { if (sn.exists) { const d = sn.data(); if (d.wa) { myWA = String(d.wa); LS.set('mumu-mywa', myWA); schedulePublish(); } if (typeof d.bank === 'string') { bankTxt = d.bank; LS.set('mumu-bank', bankTxt); } if (ui.view === 'cust' && !(document.activeElement && /^(mywa|bankTxt)$/.test(document.activeElement.id))) renderCustomers(); } }, () => {}); } catch (e) {}
     try { db.collection('orders').orderBy('at', 'desc').limit(40).onSnapshot(sn => { hist = sn.docs.filter(d => d.id.indexOf('h_') === 0).map(d => Object.assign({ id: d.id }, d.data())).slice(0, 30); if (ui.view === 'share') renderShare(compute(S)); renderFilters(); if (ui.saved && ui.view === 'pick') renderPick(); }, () => {}); } catch (e) {}
