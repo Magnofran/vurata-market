@@ -224,6 +224,26 @@ body.has-bar { padding-bottom: 92px; }
 .msg-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
 .msg-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
 .msg-head h3 i { width: 12px; height: 12px; border-radius: 3px; }
+/* Import band: one big button */
+.card.impcard:not(.open) { padding: 0; border: 0; background: none; }
+.impband { appearance: none; position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--ink); color: var(--surface); font: inherit; text-align: left; cursor: pointer; }
+.impband::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; z-index: 1; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--surface) 28%, transparent) 45%, color-mix(in srgb, var(--surface) 8%, transparent) 62%, transparent); transform: translateX(-110%); animation: impsheen 3.6s ease-in-out infinite; }
+@keyframes impsheen { 0% { transform: translateX(-110%); } 45%, 100% { transform: translateX(240%); } }
+.impband:active { transform: scale(.99); }
+.impband:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.imp-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 16%, transparent); }
+.imp-tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.imp-tx b { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.imp-tx small { font-size: 13px; line-height: 1.4; opacity: .82; }
+.imp-go { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 14px; }
+.imp-go i { width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.impband.open { min-height: 0; padding: 0 0 12px; border-radius: 0; background: none; color: var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.impband.open::after { content: none; }
+.impband.open .imp-ic { background: var(--surface-2); }
+.impband.open .imp-go { border: 1px solid var(--line); }
+.impband.open .imp-go i { transform: rotate(-45deg); margin-top: 4px; }
+@media (max-width: 420px) { .impband:not(.open) .imp-ic { display: none; } }
+@media (prefers-reduced-motion: reduce) { .impband::after { animation: none; content: none; } .impband:active { transform: none; } }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 a.btn { text-decoration: none; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: 90vw; box-shadow: var(--shadow); }
@@ -4337,7 +4357,12 @@ function renderCustomers() {
       ? '<h4 class="opt-h">Option 2: they sent a PDF receipt</h4><p class="hint">Save the PDF from WhatsApp, then upload it here. You can pick several files at once.</p>' + fileBtn('Upload PDF', 'application/pdf')
       : '<h4 class="opt-h">Option 3: they sent a QR picture</h4><p class="hint">Upload the screenshot or photo that shows their QR code. The whole code must be visible and sharp. You can pick several.</p>' + fileBtn('Upload picture', 'image/*');
   const impOpen = ui.impOpen === undefined ? !cust.length : ui.impOpen;
-  const imp = '<div class="card" id="importCard"><div class="msg-head"><h3>Import a customer\'s order</h3><button type="button" class="linkbtn" data-act="imptog" aria-expanded="' + impOpen + '">' + (impOpen ? 'Hide' : 'Show') + '</button></div>' + (impOpen ? '<p class="choose">Pick the way your customer sent it. All three add the same order.</p><div class="lseg three sendseg" role="group" aria-label="How they sent it">' + iseg + '</div><div class="sendpanel">' + ipanel + '</div>' : '<p class="hint">Paste a WhatsApp message, or upload a PDF or a QR picture, to add an order.</p>') + '</div>';
+  /* The whole header band is the button. Closed, it is solid with a glass sheen passing over it so staff find the first step at a glance. */
+  const impBand = '<button type="button" class="impband' + (impOpen ? ' open' : '') + '" data-act="imptog" aria-expanded="' + impOpen + '">' +
+    '<span class="imp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>' +
+    '<span class="imp-tx"><b>Import a customer\'s order</b>' + (impOpen ? '' : '<small>Paste a WhatsApp message, or upload a PDF or a QR picture.</small>') + '</span>' +
+    '<span class="imp-go">' + (impOpen ? 'Close' : 'Import') + '<i aria-hidden="true"></i></span></button>';
+  const imp = '<div class="card impcard' + (impOpen ? ' open' : '') + '" id="importCard">' + impBand + (impOpen ? '<p class="choose">Pick the way your customer sent it. All three add the same order.</p><div class="lseg three sendseg" role="group" aria-label="How they sent it">' + iseg + '</div><div class="sendpanel">' + ipanel + '</div>' : '') + '</div>';
   const rows = custView().map(c => {
     const comp = compute(custState(c), 'sell'); const open = !!ui.custOpen[c.id]; const date = new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
     if (!(ui.cexp && ui.cexp[c.id]) && !open && !(ui.cedit && ui.cedit[c.id])) return compactCard(c, comp, date);
