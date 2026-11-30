@@ -235,6 +235,11 @@ body.has-bar { padding-bottom: 92px; }
 .imp-tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .imp-tx b { font-size: 17px; font-weight: 700; line-height: 1.25; }
 .imp-tx small { font-size: 13px; line-height: 1.4; opacity: .82; }
+/* Closed, the band is lime green in light and dark alike, so it is the first thing staff see. */
+.impband:not(.open) { background: #B8F23A; color: #10180A; box-shadow: 0 6px 18px -8px rgba(92, 140, 0, .55); }
+.impband:not(.open)::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75) 45%, rgba(255, 255, 255, .2) 62%, transparent); }
+.impband:not(.open) .imp-ic { background: #10180A; color: #B8F23A; }
+.impband:not(.open) .imp-tx small { opacity: 1; color: #24330F; }
 .imp-chev { flex: none; width: 9px; height: 9px; margin: 6px 16px 0; border: solid var(--muted); border-width: 2px 0 0 2px; transform: rotate(45deg); }
 .impband.open { min-height: 0; padding: 0 0 12px; border-radius: 0; background: none; color: var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 .impband.open::after { content: none; }
