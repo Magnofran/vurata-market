@@ -2867,6 +2867,21 @@ const addrHtml = a => String(a || '').split('\n').filter(l => l.trim()).map(l =>
 const pinMode = m => ui.pinPaste ? 'link' : (ui.pinMode === 'gps' && !m.pin) ? 'gps' : (m.pinsrc || (m.pinacc ? 'gps' : (!m.pin && mapLinkOf(m) ? 'link' : '')));
 /* The address box shows only what the customer typed; the Maps link rides along on a hidden 'Map:' line */
 const addrText = a => String(a || '').split('\n').filter(l => !/^Map: https?:\/\//.test(l.trim())).join('\n');
+/* A Google location code typed in the address (four characters, a plus sign, two or three more) counts as a pin. A short code is read as the
+   nearest match to the chosen delivery area (south-central Bali if none), and anything landing outside Bali is ignored. */
+const OLC = '23456789CFGHJMPQRVWX';
+function codePin(addr, zone) {
+  const m = /(?:^|[\s,(])((?:[2-9CFGHJMPQRVWX]{4})?[2-9CFGHJMPQRVWX]{4}\+[2-9CFGHJMPQRVWX]{2,3})(?![0-9A-Za-z])/i.exec(addrText(addr)); if (!m) return '';
+  const code = m[1].toUpperCase().replace('+', ''), short = code.length < 12 && m[1].indexOf('+') === 4, steps = short ? [.05, .0025, .000125] : [20, 1, .05, .0025, .000125];
+  let la = short ? 0 : -90, ln = short ? 0 : -180, h = 0, w = 0, i = 0;
+  steps.forEach(st => { la += OLC.indexOf(code[i++]) * st; ln += OLC.indexOf(code[i++]) * st; h = w = st; });
+  if (i < code.length) { const g = OLC.indexOf(code[i]); h /= 5; w /= 4; la += Math.floor(g / 4) * h; ln += (g % 4) * w; }
+  la += h / 2; ln += w / 2;
+  if (short) { const near = (off, ref) => { let v = Math.floor(ref) + off; if (v - ref > .5) v -= 1; else if (ref - v > .5) v += 1; return v; }; const ref = AREA_C[zone] || [-8.5, 115.2]; la = near(la, ref[0]); ln = near(ln, ref[1]); }
+  return la < -7.9 && la > -9.1 && ln > 114.3 && ln < 115.8 ? la.toFixed(6) + ',' + ln.toFixed(6) : '';
+}
+/* their own pin first, then their Maps link, then the code in the address */
+const pinOf = m => m.pin || (mapLinkOf(m) ? '' : codePin(m.addr, m.zone));
 const withMap = (txt, link) => String(txt || '').replace(/\s+$/, '') + (link ? (String(txt || '').trim() ? '\n' : '') + 'Map: ' + link : '');
 const MAPS_URL = /https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\S*/i;
 /* Apply a pasted Maps link or coordinates. Returns false when it is not usable. Replaces whatever location was there. */
@@ -2879,7 +2894,7 @@ function applyMapLink(raw) { const v = pinFromLink(raw); if (v === 'far') { toas
 const GMAPS_OPEN = 'https://www.google.com/maps/@-8.65,115.20,11z';
 const mapLinkOf = m => { const x = /(?:^|\n)Map: (https?:\/\/\S+)/.exec(String(m.addr || '')); return x ? x[1] : ''; };
 function delBoxHtml(m, ro) {
-  const pin = parsePin(m.pin); const gm = pin ? 'https://maps.google.com/?q=' + m.pin : '';
+  const at = pinOf(m), pin = parsePin(at), coded = !!pin && !m.pin; const gm = pin ? 'https://maps.google.com/?q=' + at : '';
   return '<div class="delbox"><div class="dmapslot" id="dmapSlot"></div>' +
     (ro ? '' : '<div class="dmapbar"><button type="button" class="dbtn" data-act="getpin" aria-pressed="' + (pinMode(m) === 'gps') + '"><span class="dopt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Option 1</span><span class="dlab">Use my location</span></button><button type="button" class="dbtn" data-act="pastepin" aria-pressed="' + (pinMode(m) === 'link') + '"><span class="dopt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Option 2</span><span class="dlab">Paste a Maps link</span></button></div>') +
     (ui.pinPaste && !ro ? '<div class="dpaste"><a class="dgo" href="' + GMAPS_OPEN + '" target="_blank" rel="noopener" data-act="gmgo"><svg class="dgo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="dgo-t"><b>Open Google Maps</b><small>Find your place, tap Share, then Copy link</small></span><svg class="dgo-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>' +
@@ -2888,6 +2903,7 @@ function delBoxHtml(m, ro) {
     (function () { const link = mapLinkOf(m), src = pinMode(m), chk = '<svg class="dok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
       const acts = (href, lab) => '<span class="dpinact"><a href="' + esc(href) + '" target="_blank" rel="noopener">' + lab + '</a>' + (ro ? '' : '<button type="button" class="linkbtn" data-act="clrpin">Remove</button>') + '</span>';
       if (pin && pinRough(m)) return '<div class="dpinstat rough"><span><b>Approximate pin, about &plusmn;' + pinRough(m) + ' m.</b> Drag it to your gate so the driver finds you.</span>' + acts(gm, 'Check in Google Maps') + '</div>';
+      if (coded) return '<div class="dpinstat ok">' + chk + '<span><b>Pin set from the location code in your address.</b> Drag it if your gate is somewhere else.</span><span class="dpinact"><a href="' + esc(gm) + '" target="_blank" rel="noopener">Check in Google Maps</a></span></div>';
       if (pin) return '<div class="dpinstat ok">' + chk + '<span><b>' + (src === 'link' ? 'Location set from your Maps link.' : 'Pin set.') + '</b> This is exactly where we deliver.</span>' + acts(link && src === 'link' ? link : gm, 'Check in Google Maps') + '</div>';
       if (link) return '<div class="dpinstat ok">' + chk + '<span><b>Location set from your Maps link.</b> Your host opens it to find you.</span>' + acts(link, 'Open link') + '</div>';
       return '<div class="dpinstat">' + (ui.pinFail ? 'We could not read your location. Tap the map at your gate instead, or paste a Maps link.' : 'Tap the map or drag the pin to your gate, so the driver comes straight to you.') + '</div>'; })() +
@@ -2909,7 +2925,7 @@ function mountDelMap() {
   const slot = document.getElementById('dmapSlot'); if (!slot) return;
   leafletReady().then(() => {
     const ML = window.maplibregl; if (!DMAPEL) { DMAPEL = document.createElement('div'); DMAPEL.className = 'dmap'; }
-    slot.appendChild(DMAPEL); const pin = parsePin(S.meta.pin); const zc = AREA_C[S.meta.zone]; const key = (S.meta.pin || '') + '|' + (S.meta.zone || '');
+    slot.appendChild(DMAPEL); const pin = parsePin(pinOf(S.meta)); const zc = AREA_C[S.meta.zone]; const key = pinOf(S.meta) + '|' + (S.meta.zone || '');
     const at = p => [p[1], p[0]]; const ctr = pin ? at(pin) : zc ? at(zc) : [115.13, -8.45]; const ra = pin ? pinRough(S.meta) : 0; const zm = pin ? (ra > 150 ? 15 : ra > 60 ? 16 : 17) : zc ? 12.5 : 8.6;
     if (!DMAP) { DMAP = new ML.Map({ container: DMAPEL, style: 'https://tiles.openfreemap.org/styles/liberty', center: ctr, zoom: zm, attributionControl: false, cooperativeGestures: false, dragRotate: false, pitchWithRotate: false });
       DMAP.touchZoomRotate.disableRotation(); DMAP.addControl(new ML.NavigationControl({ showCompass: false }), 'top-left'); DMAP.addControl(new ML.AttributionControl({ compact: true }), 'bottom-right'); DMAP.on('load', () => { const at = DMAPEL.querySelector('.maplibregl-ctrl-attrib'); if (at) at.classList.remove('maplibregl-compact-show'); }); DMAP.on('click', e => { if (canWrite) setPinLL(e.lngLat); }); DMAPKEY = key; }
@@ -2920,6 +2936,9 @@ function mountDelMap() {
     drawAcc(); setTimeout(() => DMAP && DMAP.resize(), 60);
   }).catch(() => { slot.innerHTML = '<p class="hint dmapfail">The map could not load. Use your location or paste a Maps link instead.</p>'; });
 }
+/* once they finish typing the address, update the pin and its note without touching the field they are in */
+function pinRefresh() { const old = document.querySelector('.delbox .dpinstat'); if (!old) return; const t = document.createElement('div'); t.innerHTML = delBoxHtml(S.meta, ''); const nu = t.querySelector('.dpinstat'); if (nu) old.replaceWith(nu); mountDelMap(); }
+document.addEventListener('change', e => { if (e.target.id === 'm-addr' && cmode) pinRefresh(); });
 function dlBreak(c) {
   if (!c.zone || c.zone === '__other' || !c.feeKnown) return '<p class="hint dlnote">' + esc(dlNote(c)) + '</p>';
   const fa = freeAt(c.zone); const base = (dlNow().zones.find(z => z.n === c.zone) || {}).fee;
@@ -4093,7 +4112,7 @@ const firstName = c => String(c.name || 'customer').trim().split(/\s+/)[0];
 const waTo = (c, kind) => 'https://api.whatsapp.com/send?phone=' + digitsOf(c.phone) + '&text=' + encodeURIComponent(custMsgTxt(c, kind));
 const winOf = slot => /morning/i.test(slot || '') ? 'm' : /afternoon/i.test(slot || '') ? 'a' : /evening/i.test(slot || '') ? 'e' : 'x';
 const WIN = { m: ['Morning', '10 AM–2 PM'], a: ['Afternoon', '2–6 PM'], e: ['Evening', '6–10 PM'], x: ['Any time', '10 AM–10 PM'] };
-const hasLoc = c => !!(c.pin || mapLinkOf(c));
+const hasLoc = c => !!(pinOf(c) || mapLinkOf(c));
 const ICO = {
   cash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M4 4l16 16"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
@@ -4329,12 +4348,12 @@ const LB_CHEV = '<svg class="lbchev" viewBox="0 0 24 24" width="18" height="18" 
 const lbOpen = (id, title, sum) => { const open = cardOpen(id); return '<section class="lblock' + (open ? ' open' : '') + '" id="' + id + '"><button type="button" class="lbhead" data-act="cardtog" data-id="' + id + '" aria-expanded="' + open + '"><span class="lbt"><b>' + title + '</b><span>' + sum + '</span></span>' + LB_CHEV + '</button>' + (open ? '<div class="lbbody">' : ''); };
 const lbClose = id => (cardOpen(id) ? '</div>' : '') + '</section>';
 const cardHead = (id, title, open) => '<div class="msg-head"><h3>' + title + '</h3><button type="button" class="linkbtn" data-act="cardtog" data-id="' + id + '" aria-expanded="' + open + '">' + (open ? 'Hide' : 'Show') + '</button></div>';
-const mapUrl = c => c.pin ? 'https://maps.google.com/?q=' + c.pin : (mapLinkOf(c) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addrOnly(c.addr) + ' Bali'));
+const mapUrl = c => pinOf(c) ? 'https://maps.google.com/?q=' + pinOf(c) : (mapLinkOf(c) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addrOnly(c.addr) + ' Bali'));
 function ccardHead(c, comp, date) {
   const rows = [
     ['Phone', c.phone ? '<a href="https://wa.me/' + digitsOf(c.phone) + '" target="_blank" rel="noopener">' + esc(c.phone) + '</a>' : '<em>no number</em>'],
     ['Address', addrOnly(c.addr) ? esc(addrOnly(c.addr)) : ''],
-    ['Map', (c.pin || c.addr) ? '<a href="' + mapUrl(c) + '" target="_blank" rel="noopener">' + (c.pin ? 'Open customer pin' : mapLinkOf(c) ? 'Open their Maps link' : 'Search the address') + '</a>' : '<em>no pin</em>'],
+    ['Map', (c.pin || c.addr) ? '<a href="' + mapUrl(c) + '" target="_blank" rel="noopener">' + (c.pin ? 'Open customer pin' : mapLinkOf(c) ? 'Open their Maps link' : codePin(c.addr, c.zone) ? 'Open pin from address code' : 'Search the address') + '</a>' : '<em>no pin</em>'],
     ['Notes', c.notes ? esc(c.notes) : ''],
     ['Received', esc(date)]
   ].filter(r => r[1]).map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('');
@@ -4358,8 +4377,8 @@ function custDetails(c, date) {
   const line = (tag, attrs, ico, tone, main, sub, end) => '<' + tag + ' class="cdrow' + (tone ? ' ' + tone : '') + '"' + attrs + '><span class="cdic">' + ico + '</span><span class="cdtx"><b>' + main + '</b><small>' + sub + '</small></span>' + (end || '') + '</' + tag + '>';
   const phone = ph ? line('a', ' href="https://wa.me/' + ph + '" target="_blank" rel="noopener"', ICO_CHAT, '', esc(fmtPhone(c.phone)), 'WhatsApp', CHEV_R)
     : line('button', ' type="button" data-act="cedit" data-id="' + id + '"', ICO_PHONE, 'bad', 'No WhatsApp number', 'Add one to send messages', CHEV_R);
-  const loc = c.pin ? 'Exact pin' : mapLinkOf(c) ? 'Their Maps link' : 'No pin yet · search the address';
-  const place = (addr || c.pin) ? line('a', ' href="' + mapUrl(c) + '" target="_blank" rel="noopener"', c.pin || mapLinkOf(c) ? ICO.pin : ICO.pinoff, c.pin || mapLinkOf(c) ? '' : 'warn', esc(addr || 'Map pin'), loc, CHEV_R)
+  const loc = c.pin ? 'Exact pin' : mapLinkOf(c) ? 'Their Maps link' : codePin(c.addr, c.zone) ? 'Pin from the address code' : 'No pin yet · search the address';
+  const place = (addr || c.pin) ? line('a', ' href="' + mapUrl(c) + '" target="_blank" rel="noopener"', hasLoc(c) ? ICO.pin : ICO.pinoff, hasLoc(c) ? '' : 'warn', esc(addr || 'Map pin'), loc, CHEV_R)
     : line('button', ' type="button" data-act="cedit" data-id="' + id + '"', ICO.pinoff, 'bad', 'No address', 'Add one before delivery', CHEV_R);
   const said = String(c.notes || '').trim() ? '<div class="cdrow quiet"><span class="cdic">' + ICO.note + '</span><span class="cdtx"><b class="cdq">' + esc(c.notes) + '</b><small>From the customer</small></span></div>' : '';
   const own = '<label class="cdrow cdnote"><span class="cdic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="cdtx"><input data-chn="' + id + '" value="' + esc(c.hn || '') + '" placeholder="Private note: gate code, allergies" maxlength="200" aria-label="Private note, only staff see it"' + ro + '><small>Only staff see this</small></span></label>';
@@ -4407,7 +4426,7 @@ function personBody(p) { const L = p.last; const ph = digitsOf(L.phone); const s
   const lab = { new: 'New', ordered: 'Ordered', delivered: 'Delivered' };
   return '<div class="psgrid">' + st('Orders', p.orders.length) + st('Spent', fmtRp(p.spent)) + st('Average order', fmtRp(Math.round(p.spent / p.orders.length))) + st('Still open', p.due > 0 ? '<span class="neg">' + fmtRp(p.due) + '</span>' : 'Nothing') + '</div>' +
     '<div class="pdetail">' + (usual ? '<p><span>Usually</span>' + esc(usual.charAt(0).toUpperCase() + usual.slice(1)) + '</p>' : '') + (p.fav.length ? '<p><span>Usually orders</span>' + p.fav.map(it => esc(it.n)).join(', ') + '</p>' : '') +
-    (ph ? '<p><span>WhatsApp</span><a target="_blank" rel="noopener" href="https://wa.me/' + ph + '">+' + esc(ph) + '</a></p>' : '') + (L.addr || L.pin ? '<p><span>Address</span>' + esc(addrOnly(L.addr || '').split('\n')[0] || 'Map pin only') + ' · <a target="_blank" rel="noopener" href="' + esc(mapUrl(L)) + '">' + (L.pin ? 'Open pin' : 'Search map') + '</a></p>' : '') + '</div>' +
+    (ph ? '<p><span>WhatsApp</span><a target="_blank" rel="noopener" href="https://wa.me/' + ph + '">+' + esc(ph) + '</a></p>' : '') + (L.addr || L.pin ? '<p><span>Address</span>' + esc(addrOnly(L.addr || '').split('\n')[0] || 'Map pin only') + ' · <a target="_blank" rel="noopener" href="' + esc(mapUrl(L)) + '">' + (hasLoc(L) ? 'Open pin' : 'Search map') + '</a></p>' : '') + '</div>' +
     '<div class="plab"><span class="lgl">Orders</span></div>' + p.orders.map(c => '<button type="button" class="porow" data-act="pgo" data-id="' + esc(c.id) + '"><span><b>' + orderNo(c) + '</b>' + (c.need ? ' · ' + esc(shortDate(c.need)) : '') + '</span><span class="num">' + fmtRp(compute(custState(c), 'sell').grand) + '</span><em class="st-' + (c.status || 'new') + '">' + (lab[c.status || 'new'] || '') + (c.status === 'delivered' && dueOf(c) > 0 ? ', unpaid' : '') + '</em></button>').join('') +
     '<div class="kfoot" style="margin-top:12px"><button type="button" class="omain" data-act="prepeat" data-id="' + esc(L.id) + '"' + (canWrite ? '' : ' disabled') + '>Repeat last order</button></div><p class="hint" style="margin-top:6px">Makes a new order for ' + esc(fmtDate(minNeed())) + ' with the same items, address and window. You check it before sending the bill.</p>'; }
 function peopleCard() { const all = peopleData(); const q = plNorm(ui.cq || ''); const ps = all.filter(p => !q || plNorm(p.name + ' ' + p.k).includes(q) || p.orders.some(c => plNorm(orderNo(c)).includes(q)));
@@ -4476,7 +4495,7 @@ function customerMessage(state, comp) {
   row('Delivery time', 'Waktu antar', m.slot ? (id ? (ID_SLOT[m.slot] || m.slot) : m.slot) : '');
   row('Area', 'Area', m.zone ? (id && m.zone === '__other' ? 'Area lain' : zoneLabel(m.zone)) : '');
   row('Address', 'Alamat', txt.replace(/\n+/g, ', '));
-  row('Location', 'Lokasi', m.pin ? 'https://maps.google.com/?q=' + m.pin + (pinRough(m) ? L(' (approximate, about ', ' (perkiraan, sekitar ') + pinRough(m) + ' m)' : '') : link);
+  row('Location', 'Lokasi', pinOf(m) ? 'https://maps.google.com/?q=' + pinOf(m) + (pinRough(m) ? L(' (approximate, about ', ' (perkiraan, sekitar ') + pinRough(m) + ' m)' : '') : link);
   row('Payment', 'Pembayaran', m.pay ? tr(m.pay) : '');
   row('Notes', 'Catatan', m.notes);
   row('If unavailable', 'Jika kosong', m.swap === 'refund' ? L('leave it out and refund it', 'tidak usah diganti, uang dikembalikan') : L('swap for the closest match (never more; any difference refunded)', 'ganti dengan yang paling mirip (tidak lebih mahal; selisih dikembalikan)'));
@@ -5896,7 +5915,7 @@ function nextStepsHtml(m, withQr) { const qr = withQr && /qris/i.test(m.pay || '
   const pay = qr ? '<b>Pay with QRIS</b><span>Scan this code in any banking or e-wallet app and enter your total. Then send us a screenshot.</span><div class="qpay"><div class="qrisimg"><img src="assets/qris.jpg" alt="QRIS code for Vurata Market" width="380" height="438" loading="lazy"></div>' +
     '<div class="qside"><p class="payhint"><span class="nb">Pay before or when your order arrives.</span> <span class="nb">We hand it over once it\'s paid.</span></p><div class="actions full"><a class="btn ghost" href="assets/qris.jpg" download="Vurata Market QRIS.jpg">Save the QR code</a></div></div></div>'
     : '<b>' + payStep(m.pay)[0] + '</b><span>' + payStep(m.pay)[1] + '</span>';
-  return '<ol class="nsteps"><li><i>01</i><div><b>Wait for our WhatsApp confirmation</b><span>Your final bill, with the exact total, follows once everything is collected and packed.</span></div></li><li' + (qr ? ' class="nqr"' : '') + '><i>02</i><div>' + pay + '</div></li><li><i>03</i><div><b>Delivery' + (m.need ? ' on ' + esc(fmtDate(m.need)) : '') + '</b><span>' + (m.slot ? esc(m.slot) + '. ' : '') + (m.pin ? 'We bring it to your pin.' : 'We bring it to the address you gave.') + '</span></div></li></ol>'; }
+  return '<ol class="nsteps"><li><i>01</i><div><b>Wait for our WhatsApp confirmation</b><span>Your final bill, with the exact total, follows once everything is collected and packed.</span></div></li><li' + (qr ? ' class="nqr"' : '') + '><i>02</i><div>' + pay + '</div></li><li><i>03</i><div><b>Delivery' + (m.need ? ' on ' + esc(fmtDate(m.need)) : '') + '</b><span>' + (m.slot ? esc(m.slot) + '. ' : '') + (pinOf(m) ? 'We bring it to your pin.' : 'We bring it to the address you gave.') + '</span></div></li></ol>'; }
 function payStep(p) { p = String(p || '');
   if (/qris/i.test(p)) return ['Pay with QRIS', 'Scan our QR code in any banking or e-wallet app. Pay before or when your order arrives. We hand it over once it\'s paid.'];
   if (/cash/i.test(p)) return ['Pay on delivery', 'Pay the driver in cash when your order arrives.'];
@@ -5904,9 +5923,9 @@ function payStep(p) { p = String(p || '');
   return ['Payment', 'Pay as agreed with your host once your total is confirmed.']; }
 async function confirmSent() {
   sentClear();
-  const comp = compute(S), m = S.meta, who = (m.who || '').trim().split(/\s+/)[0] || '', hw = hostWA || LS.get('mumu-hostwa') || '', hadPin = !!m.pin;
+  const comp = compute(S), m = S.meta, who = (m.who || '').trim().split(/\s+/)[0] || '', hw = hostWA || LS.get('mumu-hostwa') || '', hadPin = !!pinOf(m);
   const rows = [['Order total', fmtRp(comp.grand), 'estimate'], m.need ? ['Needed by', fmtDate(m.need), ''] : null, m.zone ? ['Area', zoneLabel(m.zone), ''] : null, m.pay ? ['Payment', m.pay, ''] : null].filter(Boolean);
-  const trackKey = tkPending(), trackMeta = { pay: m.pay || '', need: m.need || '', slot: m.slot || '', pin: !!(m.pin || mapLinkOf(m)) };
+  const trackKey = tkPending(), trackMeta = { pay: m.pay || '', need: m.need || '', slot: m.slot || '', pin: !!(pinOf(m) || mapLinkOf(m)) };
   await archive(); const tt = document.getElementById('toast'); if (tt) tt.hidden = true;
   tkNextMem = ''; try { localStorage.removeItem('vm-nexttk'); } catch (e) {}
   const el = sentBox();
@@ -6534,7 +6553,7 @@ const ID_TEXT = {
   'Ordering after 12 PM.': 'Pesan setelah pukul 12.00.', 'Tomorrow\'s delivery is from 2 PM, so you have the afternoon or evening.': 'Pengantaran besok mulai pukul 14.00, jadi pilih siang atau malam.',
   'Ordered after 12 PM, so tomorrow\'s delivery is from 2 PM. Choose the afternoon or evening.': 'Dipesan setelah pukul 12.00, jadi pengantaran besok mulai pukul 14.00. Pilih siang atau malam.',
   'Use my location': 'Pakai lokasi saya', 'Paste a Maps link': 'Tempel link Maps', 'Use it': 'Pakai',
-  '✓ Pin set.': '✓ Pin terpasang.', 'This is exactly where we deliver.': 'Di sinilah kami antar.', 'Check in Google Maps': 'Cek di Google Maps', 'Remove': 'Hapus',
+  '✓ Pin set.': '✓ Pin terpasang.', 'This is exactly where we deliver.': 'Di sinilah kami antar.', 'Pin set from the location code in your address.': 'Pin diambil dari kode lokasi di alamat Anda.', 'Drag it if your gate is somewhere else.': 'Geser jika gerbang Anda di tempat lain.', 'Check in Google Maps': 'Cek di Google Maps', 'Remove': 'Hapus',
   '✓ Maps link saved.': '✓ Link Maps tersimpan.', 'Your host opens it to find you. To see the pin here too, tap your gate on the map.': 'Host Anda membukanya untuk menemukan Anda. Agar pin juga muncul di sini, ketuk gerbang Anda di peta.', 'Open link': 'Buka link',
   'Drag it to your gate so the driver finds you.': 'Geser ke gerbang Anda agar driver mudah menemukan Anda.',
   'Tap the map or drag the pin to your gate, so the driver comes straight to you.': 'Ketuk peta atau geser pin ke gerbang Anda, agar driver langsung menuju Anda.',
