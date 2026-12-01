@@ -1382,7 +1382,9 @@ html[lang="id"] .dmapbar::after, html[lang="id"] .sendpick::after { content: 'at
 .dcpicks { display: flex; flex-wrap: wrap; gap: 8px; } .dcpicks button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line-dark); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
 .dcpicks button[aria-pressed="true"] { border-color: var(--gr); background: color-mix(in srgb, var(--gr) 12%, var(--surface)); color: var(--gr); box-shadow: inset 0 0 0 1px var(--gr); }
 .dcother { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px; border: 1px solid var(--line-dark); font-size: 13px; color: var(--muted); } .dcother.on { border-color: var(--gr); box-shadow: inset 0 0 0 1px var(--gr); } .dcother input { width: 96px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; text-align: right; }
-.dcbreak { display: grid; gap: 4px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; } .dcbreak > div { display: flex; justify-content: space-between; gap: 10px; } .dcbreak span { color: var(--muted); } .dcbreak .dctot { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); } .dcbreak .dctot span { color: var(--ink); font-weight: 700; } .dcbreak b.neg { color: var(--danger); } .dcbreak b.pos { color: var(--fv); }
+.dcbreak { display: grid; gap: 4px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; } .dcbreak > div { display: flex; justify-content: space-between; gap: 10px; } .dcbreak span { color: var(--muted); } .dcbreak > div.dcrow { align-items: center; min-height: 44px; } .dcbreak .dcrow span { display: grid; margin-right: auto; } .dcbreak .dcrow small { font-size: 11.5px; opacity: .85; } .dcbtn { min-height: 36px; padding: 0 16px; border: 1px solid var(--line-dark); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; } .dcbreak .dcrow > b { min-width: 92px; text-align: right; }
+.dcbreak > div.dcedit { display: grid; gap: 6px; justify-content: stretch; padding: 4px 0 6px; } .dcedit .linkbtn { justify-self: start; } .dcedit .dcother { flex: 1 1 150px; background: var(--surface); } .dcedit .dcother input { flex: 1; width: auto; min-width: 0; }
+.dcbreak .dctot { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); } .dcbreak .dctot span { color: var(--ink); font-weight: 700; } .dcbreak b.neg { color: var(--danger); } .dcbreak b.pos { color: var(--fv); }
 .dcsplit { margin: 0; }
 .runcost { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-dark); } .runcost label { display: grid; gap: 2px; } .runcost .lpr input { width: 120px; text-align: right; }
 .pdel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin: 8px 0 0; padding: 10px 12px; background: var(--surface-2); font-size: 12.5px; } .pdel span { color: var(--muted); } .pdel b { font-size: 13.5px; text-align: right; }
@@ -2281,7 +2283,7 @@ body { margin: 0; padding-inline: 8px; }
 .tks-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #0F172A; color: #fff; }
 .tks-head > span { flex: 1; min-width: 0; display: grid; }
 .tks-head small { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #A9B6CB; }
-.tks-head b { font-size: 13px; font-weight: 600; }
+.tks-head b { font-size: 13px; font-weight: 600; } .tks-due { display: inline-block; white-space: nowrap; }
 .tks-head strong { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tks-head.late { background: #E5B84F; color: #241A02; } .tks-head.late small { color: #4A3703; }
 .tks-head.done { background: #2F6B34; } .tks-head.done small { color: #CFE8C8; }
@@ -2293,6 +2295,11 @@ body { margin: 0; padding-inline: 8px; }
 .tks button:disabled { opacity: .5; cursor: default; }
 .tks-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .tks-row.veh button[aria-pressed="true"] { border: 2px solid var(--ink); box-shadow: inset 0 -3px 0 var(--gold); }
+.tks-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tks .tks-times button { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tks-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+.tks .tks-tabs button { border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); }
+.tks .tks-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--gold); }
 .tks .linkbtn { min-height: 32px; border: 0; background: none; justify-self: start; padding: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; color: var(--muted); }
 .tkchip { font-variant-numeric: tabular-nums; font-weight: 700; padding: 1px 6px; background: #0F172A; color: #fff; white-space: nowrap; }
 .tkchip.late { background: #E5B84F; color: #241A02; }
@@ -4073,7 +4080,7 @@ function fullCard(c, comp, date, open, det) {
   const more = row('more', 'All messages', 'Send, include, cancel', sec !== 'more' && (ui.msgSeen || {})[c.id] !== st ? 'pulse' : '') + (sec === 'more' ? '<div class="obody">' +
       (ph ? allMsgsMenu(c) : '') + '<label class="check cinc"><input type="checkbox" data-cinc="' + id + '"' + (c.inc !== false ? ' checked' : '') + ro + '> Include in the combined supplier order</label>' + cancelBox(c) + '</div>' : '');
   const rows = '<div class="orows">' + more + pay + cmdBar(c, open).replace('class="csec crow"', 'class="orowwrap"').replace('class="csum"', 'class="orow"').replace('<span class="csl">', '<span>').replace('<span class="csv">', '<span class="ov">') + (open ? det : '') +
-    (st !== 'new' ? dcostHtml(c).replace('class="cpsec crow"', 'class="orowwrap"').replace('class="csum"', 'class="orow"').replace('<span class="csl">', '<span>').replace('<span class="csv">', '<span class="ov">') : '') +
+    (st !== 'cancelled' ? dcostHtml(c).replace('class="cpsec crow"', 'class="orowwrap"').replace('class="csum"', 'class="orow"').replace('<span class="csl">', '<span>').replace('<span class="csv">', '<span class="ov">') : '') +
     row('cust', 'Customer details', esc(addrOnly(c.addr).split('\n')[0] || (c.zone ? zoneLabel(c.zone).split(' / ')[0] : 'Add details'))) +
     (sec === 'cust' ? '<div class="obody cdx">' + custDetails(c, date) + repeatInfo(c) + '</div>' : '') +
     '</div>';
@@ -4858,6 +4865,8 @@ const CMSG = [
 const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? (!swapRule(c) && removedLines(c).length > swapPairs(c).length ? 'oos' : '') : 'ack';
 function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return base && tkReady && TK_OK(c.tk) ? base + '\n\n' + tkLinkLine(c, c.tk, /^(done|cxl)$/.test(kind) || /^(delivered|cancelled)$/.test(c.status || '')) : base; }
 function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; const n = orderNo(c); const comp = compute(custState(c), 'sell'); const tot = fmtRp(comp.grand); const id = c.lang === 'id';
+  /* a time set on the tracker, only while it is still ahead of us */
+  const due0 = k => { const t = c.trk && +c.trk[k]; return t && t > Date.now() ? t : 0; };
   const swd0 = new Set(swapPairs(c).map(x => x.from)); const gone = removedLines(c).filter(r => !swd0.has(r.key)).map(r => nameIn(r.it, id ? 'id' : 'en')); const prs = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en')); const ask = !swapRule(c); const due = c.paid ? 0 : Math.max(0, comp.grand - (+c.dep || 0)); const cash = !c.paid && comp.grand && /cash/i.test(c.pay || '');
   const exact = Object.keys(c.lines || {}).filter(k => { const L = c.lines[k]; return L && L.q > 0 && L.ns; }).map(k => BY_ID[k.split('|')[0]]).filter(Boolean).map(it => nameIn(it, id ? 'id' : 'en'));
   const exList = exact.length > 1 ? exact.slice(0, -1).join(', ') + (id ? ' dan ' : ' and ') + exact[exact.length - 1] : exact[0];
@@ -4878,8 +4887,8 @@ function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; con
     bill: billText(c, comp),
     oos: ask ? 'Halo ' + f + ', ada pertanyaan soal pesanan ' + n + ':\n*' + (gone.length ? gone.join(', ') + ' sedang tidak tersedia hari ini.' : 'Salah satu barang Anda sedang tidak tersedia hari ini.') + '*' + missNote(c).map(t => '\n' + t).join('') + '\n\nMau diganti dengan yang lain, atau tidak usah? Cukup balas di sini.'
       : 'Halo ' + f + ', kabar soal pesanan ' + n + ':' + (prs.length ? '\n*Kami ganti, sesuai pilihan Anda:* ' + prs.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* sedang tidak tersedia, jadi tidak kami kirim dan tidak ditagih.\n' + missNote(c).join('\n') : '') + '\n\nPesanan lainnya tetap sesuai jadwal.',
-    eta: 'Halo ' + f + ', kabar baik! 🛵\nPesanan ' + n + ' Anda sedang dalam perjalanan dan segera sampai.' + (cash ? '\n\nMohon siapkan ' + tot + ' untuk driver.' : ''),
-    late: 'Halo ' + f + ', pesanan ' + n + ' Anda akan sampai *sedikit terlambat* hari ini.\nMohon maaf, dan terima kasih atas kesabarannya!',
+    eta: 'Halo ' + f + ', kabar baik! 🛵\nPesanan ' + n + ' Anda sedang dalam perjalanan ' + (due0('eta') ? 'dan diperkirakan sampai sekitar pukul *' + tkTime(due0('eta'), true) + '*.' : 'dan segera sampai.') + (cash ? '\n\nMohon siapkan ' + tot + ' untuk driver.' : ''),
+    late: 'Halo ' + f + ', pesanan ' + n + ' Anda akan sampai *sedikit terlambat* hari ini.' + (due0('late') ? '\nPerkiraan baru: sekitar pukul *' + tkTime(due0('late'), true) + '*.' : '') + '\nMohon maaf, dan terima kasih atas kesabarannya!',
     done: 'Halo ' + f + ', pesanan ' + n + ' Anda sudah diantar. 🙏\nTerima kasih sudah berbelanja di Vurata Market.\n\nSampai jumpa lagi!',
     cxl: 'Halo ' + f + ', pesanan ' + n + ' Anda kami batalkan.\nAlasan: ' + ((CX_ID[(c.cx || {}).r]) || ((c.cx || {}).r || '-')) + '.\n\nMohon maaf atas ketidaknyamanannya. Silakan pesan lagi kapan saja.',
     pay: due <= 0 ? 'Halo ' + f + ', pesanan ' + n + ' sudah lunas. Terima kasih! 🙏' : 'Halo ' + f + ', *' + fmtRp(due) + ' masih belum dibayar* untuk pesanan ' + n + '.\n\n' + payAsk(c, due).join('\n') + '\n\nTerima kasih!'
@@ -4888,8 +4897,8 @@ function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; con
     bill: billText(c, comp),
     oos: ask ? 'Hi ' + f + ', quick question on order ' + n + ':\n*' + (gone.length ? gone.join(', ') + (gone.length > 1 ? ' are' : ' is') + ' not available today.' : 'One of your items is not available today.') + '*' + missNote(c).map(t => '\n' + t).join('') + '\n\nWould you like a replacement, or shall we leave it out? Just reply here.'
       : 'Hi ' + f + ', an update on order ' + n + ':' + (prs.length ? '\n*Swapped, as you asked:* ' + prs.join(', ') + '. Same quality, and you don\'t pay more.' : '') + (gone.length ? '\n*' + gone.join(', ') + '* ' + (gone.length > 1 ? 'aren\'t' : 'isn\'t') + ' available today, so we left ' + (gone.length > 1 ? 'them' : 'it') + ' out and you\'re not charged.\n' + missNote(c).join('\n') : '') + '\n\nEverything else is on schedule.',
-    eta: 'Hi ' + f + ', good news! 🛵\nYour order ' + n + ' is on its way and should arrive soon.' + (cash ? '\n\nPlease have ' + tot + ' ready for the driver.' : ''),
-    late: 'Hi ' + f + ', your order ' + n + ' will arrive *a little later than planned* today.\nSorry, and thank you for your patience!',
+    eta: 'Hi ' + f + ', good news! 🛵\nYour order ' + n + ' is on its way and should arrive ' + (due0('eta') ? 'around *' + tkTime(due0('eta'), false) + '*.' : 'soon.') + (cash ? '\n\nPlease have ' + tot + ' ready for the driver.' : ''),
+    late: 'Hi ' + f + ', your order ' + n + ' will arrive *a little later than planned* today.' + (due0('late') ? '\nNew arrival time: around *' + tkTime(due0('late'), false) + '*.' : '') + '\nSorry, and thank you for your patience!',
     done: 'Hi ' + f + ', your order ' + n + ' has been delivered. 🙏\nThank you for ordering with Vurata Market.\n\nSee you next time!',
     cxl: 'Hi ' + f + ', your order ' + n + ' has been cancelled.\nReason: ' + (((c.cx || {}).r) || '-') + '.\n\nSorry for the trouble. You are welcome to order again any time.',
     pay: due <= 0 ? 'Hi ' + f + ', order ' + n + ' is paid in full. Thank you! 🙏' : 'Hi ' + f + ', *' + fmtRp(due) + ' is still open* for order ' + n + '.\n\n' + payAsk(c, due).join('\n') + '\n\nThank you!'
@@ -5081,20 +5090,29 @@ function setSell(id, i, val) {
 }
 function avgMargin() { let n = 0, t = 0; CATALOG.forEach(it => { if (it.hidden) return; it.o.forEach(o => { if (o.pr && o.sp) { n++; t += (o.sp - o.pr) / o.pr; } }); }); return n ? Math.round(t / n * 100) : 0; }
 /* Staff only: item profit for one order (delivery not included, its cost varies), as an inline label */
-const profitTag = c => { if (cmode || c.status === 'cancelled') return ''; const p = profitOf(custState(c)); if (!p.rev) return ''; const pct = p.cost > 0 ? Math.round(p.profit / p.cost * 100) : 0; if (+c.dc > 0) { const th = takeHome(c); return '<span class="pft ' + (th > 0 ? 'pos' : 'neg') + '">Take-home ' + fmtSigned(th) + '</span>'; } return '<span class="pft ' + (p.profit > 0 ? 'pos' : 'neg') + '">Profit ' + fmtRp(p.profit) + ' <small>+' + pct + '%</small></span>'; };
+const profitTag = c => { if (cmode || c.status === 'cancelled') return ''; const p = profitOf(custState(c)); if (!p.rev) return ''; const pct = p.cost > 0 ? Math.round(p.profit / p.cost * 100) : 0; if (dcTyped(c) || (!feeOf(c) && dcAuto(c) > 0)) { const th = takeHome(c); return '<span class="pft ' + (th > 0 ? 'pos' : 'neg') + '">Take-home ' + fmtSigned(th) + '</span>'; } return '<span class="pft ' + (p.profit > 0 ? 'pos' : 'neg') + '">Profit ' + fmtRp(p.profit) + ' <small>+' + pct + '%</small></span>'; };
 /* Delivery cost: what the driver or Gojek actually cost us for an order (c.dc), so profit becomes take-home */
 const feeOf = c => { const cp = compute(custState(c), 'sell'); return cp.feeKnown ? (cp.fee || 0) : 0; };
-const takeHome = c => { const p = profitOf(custState(c)); return p.profit + feeOf(c) - (+c.dc || 0); };
+/* the amount typed here wins (zero included); otherwise the delivery on the order itself, or the area's usual fee when delivery was free */
+const dcTyped = c => +c.dc > 0 || !!c.dc0;
+const dcAuto = c => { const f = feeOf(c); if (f > 0) return f; const z = dlNow().zones.find(x => x.n === c.zone); return z && +z.fee > 0 ? +z.fee : 0; };
+const dcOf = c => dcTyped(c) ? (+c.dc || 0) : dcAuto(c);
+const takeHome = c => { const p = profitOf(custState(c)); return p.profit + feeOf(c) - dcOf(c); };
 const dcPicks = () => { const seen = []; cust.slice().sort((a, b) => (b.dat || b.at || 0) - (a.dat || a.at || 0)).forEach(c => { const v = +c.dc; if (v > 0 && !seen.includes(v)) seen.push(v); }); return seen.concat([25000, 35000, 50000].filter(v => !seen.includes(v))).slice(0, 3).sort((a, b) => a - b); };
 const fmtSigned = v => (v < 0 ? '− ' : '') + fmtRp(Math.abs(v));
-function dcostHtml(c) { if (cmode || c.status === 'cancelled' || (c.status || 'new') === 'new') return ''; const ro = canWrite ? '' : ' disabled'; const has = +c.dc > 0;
-  const p = profitOf(custState(c)), fee = feeOf(c), th = p.profit + fee - (+c.dc || 0); const picks = dcPicks(); const other = has && !picks.includes(+c.dc);
-  if (!(ui.dcOpen && ui.dcOpen[c.id])) return '<div class="cpsec crow"><button type="button" class="csum" data-act="dcopen" data-id="' + esc(c.id) + '" aria-expanded="false"><span class="csl">Delivery cost</span><span class="csv">' + (has ? fmtRp(+c.dc) + ' · take-home <b class="' + (th > 0 ? 'pos' : 'neg') + '">' + fmtSigned(th) + '</b>' : 'Add cost') + '</span><i class="chev" aria-hidden="true"></i></button></div>';
-  return '<div class="cpsec dcost"><div class="cplab"><button type="button" class="csum inl" data-act="dcopen" data-id="' + esc(c.id) + '" aria-expanded="true"><span>Delivery cost</span><i class="chev" aria-hidden="true"></i></button><em class="' + (has ? (th > 0 ? 'pos' : 'neg') : '') + '">' + (has ? 'Take-home ' + fmtSigned(th) : 'What did delivery cost you?') + '</em></div>' +
-    '<div class="dcpicks">' + picks.map(v => '<button type="button" data-act="dcset" data-id="' + esc(c.id) + '" data-v="' + v + '" aria-pressed="' + (+c.dc === v) + '"' + ro + '>' + fmtRp(v) + '</button>').join('') +
-    '<label class="dcother' + (other ? ' on' : '') + '"><span class="sr">Other amount</span>Rp <input data-dcost="' + esc(c.id) + '" inputmode="numeric" placeholder="Other" value="' + (other ? fmtQty(+c.dc).replace(/\D/g, '') : '') + '"' + ro + '></label></div>' +
-    (c.dcs ? '<p class="hint dcsplit">Shared run: ' + fmtRp(c.dcs) + ' split over ' + (c.dcn || 1) + ' stops.</p>' : '') +
-    '<div class="dcbreak"><div><span>Item profit</span><b class="num">+ ' + fmtRp(p.profit) + '</b></div><div><span>Delivery fee charged</span><b class="num">+ ' + fmtRp(fee) + '</b></div><div><span>Delivery cost</span><b class="num neg">' + (has ? '− ' + fmtRp(+c.dc) : 'not entered') + '</b></div><div class="dctot"><span>Take-home</span>' + (has ? '<b class="num ' + (th > 0 ? 'pos' : 'neg') + '">' + fmtSigned(th) + '</b>' : '<b class="num" style="color:var(--muted);font-weight:500">after you enter the cost</b>') + '</div></div></div>'; }
+function dcostHtml(c) { if (cmode || c.status === 'cancelled') return ''; const ro = canWrite ? '' : ' disabled'; const id = esc(c.id);
+  const typed = dcTyped(c), cost = dcOf(c), has = typed || cost > 0;
+  const p = profitOf(custState(c)), fee = feeOf(c), th = p.profit + fee - cost; const picks = dcPicks();
+  if (!(ui.dcOpen && ui.dcOpen[c.id])) return '<div class="cpsec crow"><button type="button" class="csum" data-act="dcopen" data-id="' + id + '" aria-expanded="false"><span class="csl">Delivery cost</span><span class="csv">' + (has ? fmtRp(cost) + ' · ' + (c.dcs ? 'shared run' : typed ? 'edited' : fee > 0 ? 'from order' : 'usual fee') : 'Add cost') + '</span><i class="chev" aria-hidden="true"></i></button></div>';
+  const edit = !!(ui.dcEdit && ui.dcEdit[c.id]) || !has;
+  const from = c.dcs ? 'Shared run: ' + fmtRp(c.dcs) + ' over ' + (c.dcn || 1) + ' stops' : typed ? 'Entered by you' : !has ? 'No delivery fee on this order' : fee > 0 ? 'From the order' : 'Free delivery, usual area fee';
+  const editor = !edit ? '' : '<div class="dcedit"><div class="dcpicks">' + picks.map(v => '<button type="button" data-act="dcset" data-id="' + id + '" data-v="' + v + '" aria-pressed="' + (has && cost === v) + '"' + ro + '>' + fmtRp(v) + '</button>').join('') +
+    '<label class="dcother"><span class="sr">Delivery cost in rupiah</span>Rp <input data-dcost="' + id + '" inputmode="numeric" placeholder="Amount" value="' + (has ? String(cost) : '') + '"' + ro + '></label></div>' +
+    (typed ? '<button type="button" class="linkbtn" data-act="dcauto" data-id="' + id + '"' + ro + '>Use the order amount' + (dcAuto(c) ? ', ' + fmtRp(dcAuto(c)) : '') + '</button>' : '') + '</div>';
+  return '<div class="cpsec dcost"><div class="cplab"><button type="button" class="csum inl" data-act="dcopen" data-id="' + id + '" aria-expanded="true"><span>Delivery cost</span><i class="chev" aria-hidden="true"></i></button><em class="' + (has ? (th > 0 ? 'pos' : 'neg') : '') + '">' + (has ? 'Take-home ' + fmtSigned(th) : 'What did delivery cost you?') + '</em></div>' +
+    '<div class="dcbreak"><div><span>Item profit</span><b class="num">+ ' + fmtRp(p.profit) + '</b></div><div><span>Delivery fee charged</span><b class="num">+ ' + fmtRp(fee) + '</b></div>' +
+    '<div class="dcrow"><span>Delivery cost<small>' + from + '</small></span>' + (has && canWrite ? '<button type="button" class="dcbtn" data-act="dcedit" data-id="' + id + '" aria-expanded="' + edit + '">' + (edit ? 'Done' : 'Edit') + '</button>' : '') + '<b class="num neg">' + (has ? '− ' + fmtRp(cost) : 'not entered') + '</b></div>' + editor +
+    '<div class="dctot"><span>Take-home</span>' + (has ? '<b class="num ' + (th > 0 ? 'pos' : 'neg') + '">' + fmtSigned(th) + '</b>' : '<b class="num" style="color:var(--muted);font-weight:500">after you enter the cost</b>') + '</div></div></div>'; }
 /* Is each area's fee covering what delivery really costs? Shown once an area has 3+ deliveries with a cost */
 function feeCheckHtml() { const by = {}; cust.filter(c => c.status !== 'cancelled' && c.zone && +c.dc > 0).forEach(c => { (by[c.zone] = by[c.zone] || []).push(+c.dc); });
   const z = dlNow().zones; const rows = z.filter(x => (by[x.n] || []).length >= 3).map(x => { const a = by[x.n]; const avg = Math.round(a.reduce((t, v) => t + v, 0) / a.length / 100) * 100; const ok = (+x.fee || 0) >= avg; return '<div class="fcrow"><span>' + esc(x.n) + '</span><span class="num">' + fmtRp(+x.fee || 0) + '</span><span class="num ' + (ok ? '' : 'neg') + '">' + fmtRp(avg) + '</span><em class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Covered' : 'Raise fee') + '</em></div>'; });
@@ -5669,7 +5687,9 @@ document.addEventListener('click', e => {
     ui.pkAddSup = false; ui.pkNew = ''; ui.pkMenu = ''; renderCustomers(); }
   else if (act === 'osec') { ui.osec = ui.osec || {}; const k = b.dataset.k; if (k === 'more') { const c = cust.find(x => x.id === b.dataset.id); ui.msgSeen = ui.msgSeen || {}; ui.msgSeen[b.dataset.id] = (c && c.status) || 'new'; } ui.osec[b.dataset.id] = ui.osec[b.dataset.id] === k ? '' : k; renderCustomers(); }
   else if (act === 'dcopen') { ui.dcOpen = ui.dcOpen || {}; ui.dcOpen[b.dataset.id] = !ui.dcOpen[b.dataset.id]; renderCustomers(); }
-  else if (act === 'dcset') { const c = cust.find(x => x.id === b.dataset.id); const v = +b.dataset.v; updCust(b.dataset.id, { dc: c && +c.dc === v ? 0 : v, dcs: 0, dcn: 0 }); }
+  else if (act === 'dcedit') { ui.dcEdit = ui.dcEdit || {}; ui.dcEdit[b.dataset.id] = !ui.dcEdit[b.dataset.id]; renderCustomers(); if (ui.dcEdit[b.dataset.id]) { const f = document.querySelector('input[data-dcost="' + b.dataset.id + '"]'); if (f) { f.focus(); f.select(); } } }
+  else if (act === 'dcset') { if (ui.dcEdit) delete ui.dcEdit[b.dataset.id]; updCust(b.dataset.id, { dc: +b.dataset.v, dc0: 0, dcs: 0, dcn: 0 }); }
+  else if (act === 'dcauto') { if (ui.dcEdit) delete ui.dcEdit[b.dataset.id]; updCust(b.dataset.id, { dc: 0, dc0: 0, dcs: 0, dcn: 0 }); }
   else if (act === 'pview') { ui.cview = b.dataset.v; ui.person = ''; renderCustomers(); }
   else if (act === 'person') { ui.person = ui.person === b.dataset.k ? '' : b.dataset.k; renderCustomers(); }
   else if (act === 'prepeat') { b.disabled = true; repeatOrder(b.dataset.id); }
@@ -5740,8 +5760,8 @@ document.addEventListener('change', e => {
   else if (t.matches('input[data-chn]')) { updCust(t.dataset.chn, { hn: t.value.trim().slice(0, 200) }); }
   else if (t.matches('select[data-cpay]')) { updCust(t.dataset.cpay, { pay: t.value }); }
   else if (t.matches('select[data-pkmove]')) { const key = t.dataset.pkmove, iid = key.split('|')[0]; if (t.value === '__new') { ui.pkNew = key; renderCustomers(); const f = document.getElementById('pkns-name'); if (f) f.focus(); return; } saveLedger({ ov: { [iid]: { s: t.value } } }); ui.pkMenu = ''; renderCustomers(); toast(supName(BY_ID[iid]) + ' is now bought from ' + SUPS[t.value].name + '. Update its price in Ledger if it differs.'); }
-  else if (t.matches('input[data-dcost]')) { const v = Math.round(+String(t.value).replace(/[^\d]/g, '') || 0); updCust(t.dataset.dcost, { dc: Math.max(0, Math.min(5e6, v)), dcs: 0, dcn: 0 }); }
-  else if (t.matches('input[data-runcost]')) { const day = t.dataset.runcost; const v = Math.round(+String(t.value).replace(/[^\d]/g, '') || 0); const all = cust.filter(c => c.need === day && c.status !== 'cancelled'); if (!all.length) return; const share = Math.round(v / all.length / 100) * 100; all.forEach(c => updCust(c.id, v > 0 ? { dc: share, dcs: v, dcn: all.length } : { dc: 0, dcs: 0, dcn: 0 })); toast(v > 0 ? fmtRp(v) + ' split: ' + fmtRp(share) + ' on each of ' + all.length + ' orders.' : 'Run cost cleared.'); }
+  else if (t.matches('input[data-dcost]')) { const raw = String(t.value).replace(/[^\d]/g, ''); const v = Math.max(0, Math.min(5e6, Math.round(+raw || 0))); if (ui.dcEdit) delete ui.dcEdit[t.dataset.dcost]; updCust(t.dataset.dcost, { dc: v, dc0: raw && !v ? 1 : 0, dcs: 0, dcn: 0 }); }
+  else if (t.matches('input[data-runcost]')) { const day = t.dataset.runcost; const v = Math.round(+String(t.value).replace(/[^\d]/g, '') || 0); const all = cust.filter(c => c.need === day && c.status !== 'cancelled'); if (!all.length) return; const share = Math.round(v / all.length / 100) * 100; all.forEach(c => updCust(c.id, v > 0 ? { dc: share, dc0: 0, dcs: v, dcn: all.length } : { dc: 0, dc0: 0, dcs: 0, dcn: 0 })); toast(v > 0 ? fmtRp(v) + ' split: ' + fmtRp(share) + ' on each of ' + all.length + ' orders.' : 'Run cost cleared.'); }
   else if (t.matches('input[data-cpk]')) { const v = t.dataset.cpk, i = v.indexOf('|'); updCust(v.slice(0, i), { pk: { [v.slice(i + 1)]: t.checked } }); }
   else if (t.matches('input[data-caq]')) { const v = t.dataset.caq, i = v.indexOf('|'); const q = parseQty(t.value); updCust(v.slice(0, i), { lines: { [v.slice(i + 1)]: { aq: q > 0 ? Math.round(q * 100) / 100 : 0 } } }); }
   else if (t.matches('input[data-cdep]')) { updCust(t.dataset.cdep, { dep: parseInt(String(t.value).replace(/\D/g, ''), 10) || 0 }); }
@@ -6326,19 +6346,31 @@ function tkBackfill() {
 }
 const tkShareText = (c, k) => { const f = (c.name || 'there').split(' ')[0]; return (c.lang === 'id' ? 'Halo ' + f + ', ini link untuk memantau pesanan ' + orderNo(c) + ' Anda.' : 'Hi ' + f + ', here is where you can follow your order ' + orderNo(c) + '.') + '\n\n' + tkLinkLine(c, k); };
 const TK_STAGE = ['Not acknowledged yet', 'Gathering from suppliers', 'Packing', 'Out for delivery', 'Delivered'];
+/* minutes offered both when the driver leaves and when running late */
+const TK_MINS = [15, 25, 40, 60, 90, 120, 150, 180];
+const durTxt = n => n < 60 ? n + ' min' : Math.floor(n / 60) + ' hr' + (n % 60 ? ' ' + n % 60 : '');
 function tkStaffHtml(c, noGather) {
   if (c.status === 'cancelled') return ''; const now = Date.now(); const m = tkModel(c, now); const k = tkClock(m, now, false); const id = esc(c.id), ro = canWrite ? '' : ' disabled';
   const btn = (act, label, extra, main) => '<button type="button"' + (main ? ' class="main"' : '') + ' data-act="' + act + '" data-id="' + id + '"' + (extra || '') + ro + '>' + label + '</button>';
   const veh = (ui.tkVeh || {})[c.id] || (c.trk && c.trk.veh) || 'bike';
-  const head = '<div class="tks-head ' + k.cls + '" data-tkhead="' + id + '" data-mode="' + m.mode + '"><span><small>' + (m.mode === 'done' ? 'Customer sees' : 'Customer’s timer') + '</small><b>' + (m.stage === 0 && m.ok ? 'Confirmed, not ordered yet' : TK_STAGE[Math.max(0, m.stage)]) + (m.need && m.mode !== 'done' ? ' · due ' + esc(tkDayWord(m.need, now, false).toLowerCase()) + ' by ' + esc(tkTime(m.end, false)) : '') + '</b></span><strong data-tkcd="' + id + '">' + esc(k.chip) + '</strong></div>';
+  const head = '<div class="tks-head ' + k.cls + '" data-tkhead="' + id + '" data-mode="' + m.mode + '"><span><small>' + (m.mode === 'done' ? 'Customer sees' : 'Customer’s timer') + '</small><b>' + (m.stage === 0 && m.ok ? 'Confirmed, not ordered yet' : TK_STAGE[Math.max(0, m.stage)]) + (m.need && m.mode !== 'done' ? ' · <span class="tks-due">due ' + esc(tkDayWord(m.need, now, false).toLowerCase()) + ' by ' + esc(tkTime(m.end, false)) + '</span>' : '') + '</b></span><strong data-tkcd="' + id + '">' + esc(k.chip) + '</strong></div>';
+  const first = esc(String(c.name || 'customer').split(' ')[0]);
+  const times = (act, main) => '<div class="tks-times">' + TK_MINS.map(n => btn(act, durTxt(n), ' data-m="' + n + '"', main)).join('') + '</div>';
+  const soft = (act, label, extra) => btn(act, label, extra).replace('<button type="button"', '<button type="button" class="linkbtn"');
+  const tell = kind => digitsOf(c.phone) ? btn('tktell', 'Message ' + first + ' the new time', ' data-k="' + kind + '"') : '';
+  const canLate = m.stage >= 1 ? m.stage < 4 : m.ok;
+  const tab = !canLate ? 'go' : ((ui.tkTab || {})[c.id] || (m.late || (m.isLate && m.ok) ? 'late' : 'go'));
+  const tabs = canLate ? '<div class="tks-tabs">' + [['go', m.stage === 2 ? 'Driver leaving' : m.stage === 3 ? 'Arrival time' : 'Next step'], ['late', 'Running late']].map(x => btn('tktab', x[1], ' data-v="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '"')).join('') + '</div>' : '';
   let body = '';
-  if (m.stage === 0) body = !m.ok ? '<p>Send the acknowledgement. Their tracker then shows “Order confirmed”.</p><p><b>They were told:</b> usually within 1 hour, 3 at the latest (7 AM to 9 PM), counted from when they sent it.</p>'
+  if (tab === 'late') body = '<span class="tks-k">New arrival time, counted from now</span>' + times('tklate', false) + (m.late ? '<p>Their tracker says late, arriving about <b>' + esc(tkTime(m.late, false)) + '</b>.</p>' + tell('late') + soft('tkunlate', 'Remove late notice') : '<p>Their tracker changes to “Running a little late” with this time.</p>');
+  else if (m.stage === 0) body = !m.ok ? '<p>Send the acknowledgement. Their tracker then shows “Order confirmed”.</p><p><b>They were told:</b> usually within 1 hour, 3 at the latest (7 AM to 9 PM), counted from when they sent it.</p>'
     : noGather ? '<p>Their tracker shows “Order confirmed”. It moves on when you tap “Ordered from suppliers” under the item list.</p>'
     : '<p>Their tracker shows “Order confirmed”. Once you are buying from suppliers, tap below.</p>' + btn('tkgather', 'Ordered from suppliers', '', true);
   else if (m.stage === 1) body = btn('tkpack', 'Start packing', '', true);
-  else if (m.stage === 2) body = '<span class="tks-k">Driver leaving? Pick the ride, then minutes to the door</span><div class="tks-row veh">' + [['bike', 'Bike'], ['van', 'Truck']].map(v => btn('tkveh', v[1], ' data-v="' + v[0] + '" aria-pressed="' + (veh === v[0]) + '"')).join('') + '</div><div class="tks-row">' + [15, 25, 40, 60].map(n => btn('tkgo', n + ' min', ' data-m="' + n + '"', true)).join('') + '</div>' + btn('tkunpack', 'Undo packing', ' style="justify-self:start"').replace('<button type="button"', '<button type="button" class="linkbtn"');
-  else if (m.stage === 3) body = '<p>On the way by ' + (m.veh === 'van' ? 'truck' : 'bike') + (m.eta ? ', due ' + esc(tkTime(m.eta, false)) : '') + '. Traffic changed? Set new minutes from now.</p><div class="tks-row">' + [10, 20, 30, 45].map(n => btn('tkgo', n + ' min', ' data-m="' + n + '"')).join('') + '</div>' + btn('cstat', 'Mark delivered', ' data-v="delivered"', true) + btn('tkunpack', 'Back to packing').replace('<button type="button"', '<button type="button" class="linkbtn"');
-  if (m.isLate && m.ok) body = '<span class="tks-k">Tell the customer a new time, from now</span><div class="tks-row">' + [[30, '+30 min'], [60, '+1 hour'], [120, '+2 hours']].map(n => btn('tklate', n[1], ' data-m="' + n[0] + '"')).join('') + '</div>' + body;
+  else if (m.stage === 2) body = '<span class="tks-k">Pick the ride, then time to the door</span><div class="tks-row veh">' + [['bike', 'Bike'], ['van', 'Truck']].map(v => btn('tkveh', v[1], ' data-v="' + v[0] + '" aria-pressed="' + (veh === v[0]) + '"')).join('') + '</div>' + times('tkgo', true) + soft('tkunpack', 'Undo packing');
+  else if (m.stage === 3) body = '<p>On the way by ' + (m.veh === 'van' ? 'truck' : 'bike') + (m.eta ? ', due ' + esc(tkTime(m.eta, false)) : '') + '. To change it, tap the time from now.</p>' + times('tkgo', false) + (m.eta && !m.late ? tell('eta') : '') + soft('tkunpack', 'Back to packing');
+  if (m.stage === 3) body += btn('cstat', 'Mark delivered', ' data-v="delivered"', true);
+  body = tabs + body;
   const link = m.stage === 4 ? '' : tkReady ? '<div class="tks-row">' + btn('tklink', 'Send tracking link') + btn('tkcopy', 'Copy link') + '</div>' : '<p>The customer tracker is not switched on yet: run supabase/track_get.sql once.</p>';
   return '<div class="tks">' + head + (body || link ? '<div class="tks-body">' + body + link + '</div>' : '') + '</div>';
 }
@@ -6350,11 +6382,15 @@ function tkAct(act, b) {
   if (act === 'tkgather') updCust(c.id, { status: 'ordered', dat: 0 });
   else if (act === 'tkpack') updCust(c.id, { status: 'ordered', dat: 0, trk: tkT(c, { c: (c.trk && c.trk.c) || +c.ak || now, p: now, o: 0, eta: 0, late: 0 }) });
   else if (act === 'tkunpack') { const out = c.trk && c.trk.o; updCust(c.id, { trk: tkT(c, out ? { o: 0, eta: 0, late: 0 } : { p: 0, late: 0 }) }); }
+  else if (act === 'tktab') { ui.tkTab = ui.tkTab || {}; ui.tkTab[c.id] = b.dataset.v; renderCustomers(); }
+  else if (act === 'tktell') { const ph = digitsOf(c.phone); if (ph) window.open('https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, b.dataset.k)), '_blank', 'noopener'); }
+  else if (act === 'tkunlate') { if (ui.tkTab) delete ui.tkTab[c.id]; updCust(c.id, { trk: tkT(c, { late: 0 }) }); toast('Late notice removed.'); }
   else if (act === 'tkveh') { ui.tkVeh = ui.tkVeh || {}; ui.tkVeh[c.id] = b.dataset.v; renderCustomers(); }
-  else if (act === 'tkgo') { const n = +b.dataset.m; const was = c.trk && c.trk.o; const veh = (ui.tkVeh || {})[c.id] || (c.trk && c.trk.veh) || 'bike';
+  else if (act === 'tkgo') { if (ui.tkTab) delete ui.tkTab[c.id]; const n = +b.dataset.m; const was = c.trk && c.trk.o; const veh = (ui.tkVeh || {})[c.id] || (c.trk && c.trk.veh) || 'bike';
     updCust(c.id, { status: 'ordered', dat: 0, trk: tkT(c, { p: (c.trk && c.trk.p) || now, o: was || now, eta: now + n * 6e4, veh, late: 0 }) });
-    const ph = digitsOf(c.phone); toast((was ? 'New time sent to the tracker: ' : 'Customer now sees: arriving in ') + n + ' min.', ph ? { label: 'Tell ' + first, fn: () => window.open('https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, 'eta')), '_blank', 'noopener') } : undefined); }
-  else if (act === 'tklate') { updCust(c.id, { trk: tkT(c, { late: now + (+b.dataset.m) * 6e4 }) }); toast('The tracker now shows the new time.'); }
+    const ph = digitsOf(c.phone); toast((was ? 'New time sent to the tracker: ' : 'Customer now sees: arriving in ') + durTxt(n) + '.', ph ? { label: 'Tell ' + first, fn: () => window.open('https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, 'eta')), '_blank', 'noopener') } : undefined); }
+  else if (act === 'tklate') { ui.tkTab = ui.tkTab || {}; ui.tkTab[c.id] = 'late'; updCust(c.id, { trk: tkT(c, { late: now + (+b.dataset.m) * 6e4 }) }); const ph = digitsOf(c.phone);
+    toast('The tracker now shows the new time.', ph ? { label: 'Tell ' + first, fn: () => window.open('https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, 'late')), '_blank', 'noopener') } : undefined); }
   else if (act === 'tklink') { const k = TK_OK(c.tk) ? c.tk : tkNew(); const ph = digitsOf(c.phone); window.open('https://api.whatsapp.com/send?' + (ph ? 'phone=' + ph + '&' : '') + 'text=' + encodeURIComponent(tkShareText(c, k)), '_blank', 'noopener'); if (c.tk !== k) updCust(c.id, { tk: k }); }
   else if (act === 'tkcopy') { const k = tkEnsure(c); const u = tkUrl(k); const fail = () => toast('Could not copy. Link: ' + u); if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => toast('Tracking link copied.'), fail); else fail(); }
 }
