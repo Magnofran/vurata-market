@@ -2295,6 +2295,7 @@ body { margin: 0; padding-inline: 8px; }
 .tks button:disabled { opacity: .5; cursor: default; }
 .tks-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .tks-row.veh button[aria-pressed="true"] { border: 2px solid var(--ink); box-shadow: inset 0 -3px 0 var(--gold); }
+.tks-for { display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--line); } .tks-for p { margin: 0; font-size: 12.5px; color: var(--muted); }
 .tks-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tks .tks-times button { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tks-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
@@ -4303,10 +4304,12 @@ function driverMsg(stops, drv, day) {
     const ck = coldKinds([].concat(...comp.groups.map(g => g.lines))); if (ck.ch || ck.fz) { cold++; L.push('🧊 ' + (id ? 'Ada daging/beku: tetap di cooler dengan ice pack' : 'Meat/frozen: keep in the cooler with ice packs')); }
     if (c.notes) L.push('📝 ' + T.note + ': ' + c.notes); if (c.hn) L.push('ℹ️ ' + c.hn);
     return L.join('\n'); });
-  const head = ['🛵 *' + T.title + '*', (drv ? '👤 ' + drv.n + ' · ' : '') + '📅 ' + dayTxt, '📦 ' + T.stops(stops.length) + (sum > 0 ? ' · 💵 ' + T.total + ' *' + fmtRp(sum) + '*' : ''), '✅ ' + T.done + ' *' + T.doneW + ' VM-…*'].concat(cold ? ['🧊 *' + (id ? cold + ' titik dengan daging/beku: antar duluan, cooler tetap tertutup' : cold + (cold === 1 ? ' stop' : ' stops') + ' with meat/frozen: deliver first, keep the cooler shut') + '*'] : []).join('\n');
+  const head = ['🛵 *' + T.title + '*', (drv ? '👤 ' + drv.n + ' · ' : '') + '📅 ' + dayTxt, '📦 ' + T.stops(stops.length) + (sum > 0 ? ' · 💵 ' + T.total + ' *' + fmtRp(sum) + '*' : ''), '✅ ' + T.done + ' *' + T.doneW + ' ' + (stops.length === 1 ? orderNo(stops[0]) : 'VM-…') + '*'].concat(cold ? ['🧊 *' + (id ? cold + ' titik dengan daging/beku: antar duluan, cooler tetap tertutup' : cold + (cold === 1 ? ' stop' : ' stops') + ' with meat/frozen: deliver first, keep the cooler shut') + '*'] : []).join('\n');
   const line = '━━━━━━━━━━━━';
   return [head, line, rows.join('\n' + line + '\n'), line, '_' + T.foot + '_'].join('\n');
 }
+const oneDrv = c => drivers.find(d => d.id === drvOf(c)) || null;
+const oneDriverMsg = c => driverMsg([c], oneDrv(c), c.need || runDayOf());
 function driverText() { return driverMsg(runStops(), null, runDayOf()); }
 function driverHtml() {
   if (!cust.some(c => c.status !== 'delivered' && c.status !== 'cancelled')) return ''; ui.stopOpen = ui.stopOpen || {};
@@ -6372,7 +6375,10 @@ function tkStaffHtml(c, noGather) {
   if (m.stage === 3) body += btn('cstat', 'Mark delivered', ' data-v="delivered"', true);
   body = tabs + body;
   const link = m.stage === 4 ? '' : tkReady ? '<div class="tks-row">' + btn('tklink', 'Send tracking link') + btn('tkcopy', 'Copy link') + '</div>' : '<p>The customer tracker is not switched on yet: run supabase/track_get.sql once.</p>';
-  return '<div class="tks">' + head + (body || link ? '<div class="tks-body">' + body + link + '</div>' : '') + '</div>';
+  const d = m.stage < 4 ? oneDrv(c) : null;
+  const forDrv = m.stage < 4 ? '<div class="tks-for"><span class="tks-k">For the driver · ' + ((ui.dlang || 'id') === 'id' ? 'in Bahasa' : 'in English') + '</span><div class="tks-row">' + btn('tkdrvsend', d && d.wa ? 'Send to ' + esc(d.n) : 'Send to driver') + btn('tkdrvcopy', 'Copy message') + '</div></div>' : '';
+  const forCust = link ? '<div class="tks-for"><span class="tks-k">For ' + first + ' · tracking</span>' + link + '</div>' : '';
+  return '<div class="tks">' + head + (body || forDrv || forCust ? '<div class="tks-body">' + body + forDrv + forCust + '</div>' : '') + '</div>';
 }
 const tkChip = c => { if (c.status === 'delivered' || c.status === 'cancelled' || !c.need) return ''; const now = Date.now(); const m = tkModel(c, now), k = tkClock(m, now, false); return '<span class="tkchip ' + k.cls + '" data-tkcd="' + esc(c.id) + '" title="Time left on the customer’s timer">' + esc(k.chip) + '</span>'; };
 function tkAct(act, b) {
@@ -6383,6 +6389,8 @@ function tkAct(act, b) {
   else if (act === 'tkpack') updCust(c.id, { status: 'ordered', dat: 0, trk: tkT(c, { c: (c.trk && c.trk.c) || +c.ak || now, p: now, o: 0, eta: 0, late: 0 }) });
   else if (act === 'tkunpack') { const out = c.trk && c.trk.o; updCust(c.id, { trk: tkT(c, out ? { o: 0, eta: 0, late: 0 } : { p: 0, late: 0 }) }); }
   else if (act === 'tktab') { ui.tkTab = ui.tkTab || {}; ui.tkTab[c.id] = b.dataset.v; renderCustomers(); }
+  else if (act === 'tkdrvsend') { const d = oneDrv(c); window.open('https://api.whatsapp.com/send?' + (d && d.wa ? 'phone=' + d.wa + '&' : '') + 'text=' + encodeURIComponent(oneDriverMsg(c)), '_blank', 'noopener'); }
+  else if (act === 'tkdrvcopy') { const t = oneDriverMsg(c); const fail = () => toast('Could not copy. Use Send to driver instead.'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Driver message copied. Paste it in WhatsApp.'), fail); else fail(); }
   else if (act === 'tktell') { const ph = digitsOf(c.phone); if (ph) window.open('https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, b.dataset.k)), '_blank', 'noopener'); }
   else if (act === 'tkunlate') { if (ui.tkTab) delete ui.tkTab[c.id]; updCust(c.id, { trk: tkT(c, { late: 0 }) }); toast('Late notice removed.'); }
   else if (act === 'tkveh') { ui.tkVeh = ui.tkVeh || {}; ui.tkVeh[c.id] = b.dataset.v; renderCustomers(); }
