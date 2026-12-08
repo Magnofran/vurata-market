@@ -3056,7 +3056,7 @@ function lineText(ln, cust, lang) {
   const tag = ln.st === 'o' ? '[ORDERED] ' : ln.st === 'x' ? '[OUT OF STOCK] ' : '';
   let money;
   if (ln.st === 'x') money = ' (not counted)';
-  else if (ln.price) money = ' x ' + fmtRp(ln.price) + ' = ' + fmtRp(ln.total) + (ln.o.est && ln.q0 === ln.q && !(cmode || cust) ? ' (est.)' : '') + (ln.listPrice && ln.price !== ln.listPrice ? ' (list price ' + fmtRp(ln.listPrice) + ')' : (!ln.listPrice ? ' (price set by hand)' : ''));
+  else if (ln.price) money = ' x ' + fmtRp(ln.price) + ' = ' + fmtRp(ln.total) + (ln.listPrice && ln.price !== ln.listPrice ? ' (list price ' + fmtRp(ln.listPrice) + ')' : (!ln.listPrice ? ' (price set by hand)' : ''));
   else money = ' = PRICE NEEDED';
   if (lang === 'id') { const u = unitId(unit); const q = fmtQty(ln.q) + ' ' + u + (ln.q0 != null && ln.q0 !== ln.q ? ' (dipesan ' + fmtQty(ln.q0) + ')' : ''); return tag + nameIn(ln.it, lang) + lbl + ': ' + q + money; }
   if (lang) return tag + nameIn(ln.it, lang) + lbl + ': ' + qtyTxt + money;
@@ -3082,7 +3082,7 @@ function buildSummary(state, comp) {
     if (g.ordered || g.out) out.push('Progress: ' + g.ordered + ' of ' + g.lines.length + ' lines ordered' + (g.out ? ', ' + g.out + ' out of stock' : ''));
     const sn = (state.sup[g.sid] || {}).n; if (sn) out.push('Order note: ' + sn);
   });
-  out.push('', '*TOTAL: ' + fmtRp(comp.total) + '*' + (comp.unpriced ? ' (not counting ' + comp.unpriced + ' line' + (comp.unpriced > 1 ? 's' : '') + ' without a price)' : '') + ' - estimate, see below');
+  out.push('', '*TOTAL: ' + fmtRp(comp.total) + '*' + (comp.unpriced ? ' (not counting ' + comp.unpriced + ' line' + (comp.unpriced > 1 ? 's' : '') + ' without a price)' : ''));
   const qparts = []; if (comp.kgQty) qparts.push(fmtQty(comp.kgQty) + ' kg sold by weight'); if (comp.unitQty) qparts.push(unitsTxt(comp.unitQty));
   out.push('Quantities: ' + qparts.join(' + '));
   const meas = fmtMeasure(comp.w, comp.v);
@@ -3521,7 +3521,7 @@ function renderOrder(comp) {
   }).join('');
   const measAll = fmtMeasure(comp.w, comp.v);
   const totals = '<div class="card"><h3>Total</h3>' + (cmode ? [] : comp.groups).map(g => '<div class="sumrow band sup-' + g.sid + '"><span class="sw">' + SUPS[g.sid].name + ' <span class="hint">(' + g.lines.length + ')</span></span><span class="num">' + fmtRp(g.subtotal) + '</span></div>').join('') +
-    (hasDel(comp) ? '<div class="sumrow dlvrow"><span class="dlv">Delivery' + (comp.zone ? '<small class="hint">' + esc(zoneLabel(comp.zone)) + '</small>' : '') + '</span><span class="num">' + (comp.codeSaved > 0 ? '<s class="was">' + fmtRp(comp.fee + comp.codeSaved) + '</s> ' : '') + delLine(comp) + '</span></div>' : '') + freeNudge(comp) + codeBoxHtml(comp) + '<div class="grand"><span>' + (cmode ? 'Total' : 'Estimated total') + '</span><b class="num">' + fmtRp(comp.grand) + '</b></div>' + (cmode ? '<p class="ordnote">Fresh produce is picked up and packed on your delivery day.<br><a href="https://vurata.com" target="_blank" rel="noopener">From the team behind Vurata Bali Experiences</a></p>' : '') +
+    (hasDel(comp) ? '<div class="sumrow dlvrow"><span class="dlv">Delivery' + (comp.zone ? '<small class="hint">' + esc(zoneLabel(comp.zone)) + '</small>' : '') + '</span><span class="num">' + (comp.codeSaved > 0 ? '<s class="was">' + fmtRp(comp.fee + comp.codeSaved) + '</s> ' : '') + delLine(comp) + '</span></div>' : '') + freeNudge(comp) + codeBoxHtml(comp) + '<div class="grand"><span>' + 'Total</span><b class="num">' + fmtRp(comp.grand) + '</b></div>' + (cmode ? '<p class="ordnote">Fresh produce is picked up and packed on your delivery day.<br><a href="https://vurata.com" target="_blank" rel="noopener">From the team behind Vurata Bali Experiences</a></p>' : '') +
 
     '<div class="actions full" style="margin-bottom:10px"><button type="button" class="btn ghost" data-act="savedraft"' + (canWrite ? '' : ' disabled') + '>' + (S.meta.draftId && hist.some(x => x.id === S.meta.draftId) ? 'Update saved order' : 'Save for later') + '</button></div>' +
     '<div class="actions tri"><button class="btn" ' + (cmode ? 'data-act="tosend"' : 'data-view="share"') + '>' + (cmode ? 'Send order' : 'Share and receipt') + '</button><button class="btn ghost" data-view="pick">Add items</button><button class="btn ghost" data-act="clearall"' + (canWrite ? '' : ' disabled') + '>Clear all</button></div>' +
@@ -3576,7 +3576,7 @@ function renderShare(comp) {
       '<a class="btn ghost" data-sentsup="' + g.sid + '" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + s.wa + '&text=' + encodeURIComponent(text) + '">Open in WhatsApp</a></div></div>';
   }).join('');
   host.innerHTML = sideWrap(
-    '<div class="card"><div class="msg-head"><h3>For the order manager</h3><span class="pill">' + fmtRp(comp.grand) + ' estimated</span></div>' +
+    '<div class="card"><div class="msg-head"><h3>For the order manager</h3><span class="pill">' + fmtRp(comp.grand) + '</span></div>' +
     '<p class="hint" style="margin-bottom:10px">The full order with prices, totals, weights, who to call and what to double check. Send the text, or save the PDF.</p>' +
     '<textarea class="pre" id="summaryTxt" readonly>' + esc(summary) + '</textarea>' +
     '<div class="actions duo"><button class="btn" data-act="copy" data-id="summaryTxt">Copy for WhatsApp</button><button class="btn ghost" data-act="pdf" id="pdfBtn">Save PDF receipt</button></div></div>' +
@@ -3639,7 +3639,7 @@ function buildPdf(comp) {
       doc.setFont('helvetica', 'normal'); doc.setTextColor(120, 128, 123); txt(String(nos[ln.key]), M + 1, y); doc.setFont('helvetica', cmode ? 'bold' : 'normal'); doc.setTextColor(22, 32, 26);
       if (idLines.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 128, 123); doc.text(idLines, M + 9, y + nameLines.length * 4.4 - 0.6); doc.setFontSize(9.5); doc.setTextColor(22, 32, 26); }
       doc.setFont('helvetica', 'normal');
-      txt(fmtQty(ln.q) + ' ' + unit + (ln.o.est && !cmode ? ' (est.)' : ''), 118, y); txt(ln.st === 'x' ? 'out of stock' : ln.price ? fmtRp(ln.price) : 'ask price', 162, y, { align: 'right' }); txt(ln.total != null ? fmtRp(ln.total) : '-', W - M - 1, y, { align: 'right' });
+      txt(fmtQty(ln.q) + ' ' + unit, 118, y); txt(ln.st === 'x' ? 'out of stock' : ln.price ? fmtRp(ln.price) : 'ask price', 162, y, { align: 'right' }); txt(ln.total != null ? fmtRp(ln.total) : '-', W - M - 1, y, { align: 'right' });
       if (subLines.length) { doc.setFontSize(8); doc.setTextColor(120, 78, 0); doc.text(subLines, M + 9, y + nameLines.length * 4.4 + idLines.length * 3.8 - 0.6); }
       if (cl.length) { doc.setFontSize(8); doc.setTextColor(70, 100, 140); doc.text(cl.map(t => clean(t)), M + 9, y + nameLines.length * 4.4 + idLines.length * 3.8 + subLines.length * 3.8 - 0.6); }
       y += h; doc.setDrawColor(230, 233, 231); doc.line(M, y - 3.9, W - M, y - 3.9);
@@ -3685,7 +3685,7 @@ function buildPdf(comp) {
   } else {
   need(34); doc.setDrawColor(22, 32, 26); doc.setLineWidth(0.5); doc.line(M, y, W - M, y); y += 8;
   if (hasDel(comp)) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(22, 32, 26); txt('Delivery' + (comp.zone ? ' (' + clean(zoneLabel(comp.zone)) + ')' : '') + (comp.codeUsed ? ' - code ' + clean(comp.codeUsed) : ''), M, y); txt(delLine(comp), W - M, y, { align: 'right' }); y += 7; }
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(22, 32, 26); txt(cmode ? 'Total' : 'Estimated total', M, y); txt(fmtRp(comp.grand), W - M, y, { align: 'right' }); y += 6;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(22, 32, 26); txt('Total', M, y); txt(fmtRp(comp.grand), W - M, y, { align: 'right' }); y += 6;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 100, 94);
   const meas = fmtMeasure(comp.w, comp.v);
   const facts = comp.count + ' lines.' + (comp.kgQty ? ' ' + fmtQty(comp.kgQty) + ' kg sold by weight.' : '') + (comp.unitQty ? ' ' + unitsTxt(comp.unitQty) + '.' : '') + (meas ? ' About ' + meas + ' where weights are listed.' : '') + (comp.unpriced ? ' ' + comp.unpriced + ' line(s) without a price are not counted.' : '');
@@ -4298,8 +4298,8 @@ const KEYCAP = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'
 const addrOnly = a => String(a || '').split('\n').filter(l => !/^Map: https?:\/\//.test(l.trim())).join(', ').trim();
 function driverMsg(stops, drv, day) {
   const id = (ui.dlang || 'id') === 'id';
-  const T = id ? { title: 'Rute Vurata Market', stops: n => n + ' titik', collect: 'Tagih', total: 'Total tagih', paid: 'Sudah lunas', items: 'barang', ready: 'siap', packed: 'dikemas', note: 'Catatan', done: 'Setelah tiap antar, balas:', doneW: 'selesai', qrisHold: '*Belum bayar QRIS.* Serahkan hanya setelah dibayar.', foot: 'Berat masih perkiraan sampai ditimbang.', cash: 'tunai', qris: 'QRIS' }
-    : { title: 'Vurata Market delivery run', stops: n => n + ' stop' + (n === 1 ? '' : 's'), collect: 'Collect', total: 'Total to collect', paid: 'Already paid', items: 'items', ready: 'ready', packed: 'packed', note: 'Note', done: 'After each drop-off, reply:', doneW: 'done', qrisHold: '*QRIS not paid yet.* Hand over only once it is paid.', foot: 'Weights are estimates until weighed.', cash: 'cash', qris: 'QRIS' };
+  const T = id ? { title: 'Rute Vurata Market', stops: n => n + ' titik', collect: 'Tagih', total: 'Total tagih', paid: 'Sudah lunas', items: 'barang', ready: 'siap', packed: 'dikemas', note: 'Catatan', done: 'Setelah tiap antar, balas:', doneW: 'selesai', qrisHold: '*Belum bayar QRIS.* Serahkan hanya setelah dibayar.', cash: 'tunai', qris: 'QRIS' }
+    : { title: 'Vurata Market delivery run', stops: n => n + ' stop' + (n === 1 ? '' : 's'), collect: 'Collect', total: 'Total to collect', paid: 'Already paid', items: 'items', ready: 'ready', packed: 'packed', note: 'Note', done: 'After each drop-off, reply:', doneW: 'done', qrisHold: '*QRIS not paid yet.* Hand over only once it is paid.', cash: 'cash', qris: 'QRIS' };
   const dayTxt = id ? new Date(day + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) : new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const payW = p => /cash/i.test(p || '') ? T.cash : /qris/i.test(p || '') ? T.qris : '';
   let sum = 0, cold = 0; const rows = stops.map((c, i) => { const due = dueOf(c); sum += due; const comp = compute(custState(c), 'sell'); const ps = packState(c, comp); const a = addrOnly(c.addr);
@@ -4313,7 +4313,7 @@ function driverMsg(stops, drv, day) {
     return L.join('\n'); });
   const head = ['🛵 *' + T.title + '*', (drv ? '👤 ' + drv.n + ' · ' : '') + '📅 ' + dayTxt, '📦 ' + T.stops(stops.length) + (sum > 0 ? ' · 💵 ' + T.total + ' *' + fmtRp(sum) + '*' : ''), '✅ ' + T.done + ' *' + T.doneW + ' ' + (stops.length === 1 ? orderNo(stops[0]) : 'VM-…') + '*'].concat(cold ? ['🧊 *' + (id ? cold + ' titik dengan daging/beku: antar duluan, cooler tetap tertutup' : cold + (cold === 1 ? ' stop' : ' stops') + ' with meat/frozen: deliver first, keep the cooler shut') + '*'] : []).join('\n');
   const line = '━━━━━━━━━━━━';
-  return [head, line, rows.join('\n' + line + '\n'), line, '_' + T.foot + '_'].join('\n');
+  return [head, line, rows.join('\n' + line + '\n')].join('\n');
 }
 const oneDrv = c => drivers.find(d => d.id === drvOf(c)) || null;
 const oneDriverMsg = c => driverMsg([c], oneDrv(c), c.need || runDayOf());
@@ -5954,7 +5954,7 @@ function payStep(p) { p = String(p || '');
 async function confirmSent() {
   sentClear();
   const comp = compute(S), m = S.meta, who = (m.who || '').trim().split(/\s+/)[0] || '', hw = hostWA || LS.get('mumu-hostwa') || '', hadPin = !!pinOf(m);
-  const rows = [['Order total', fmtRp(comp.grand), 'estimate'], m.need ? ['Needed by', fmtDate(m.need), ''] : null, m.zone ? ['Area', zoneLabel(m.zone), ''] : null, m.pay ? ['Payment', m.pay, ''] : null].filter(Boolean);
+  const rows = [['Order total', fmtRp(comp.grand), ''], m.need ? ['Needed by', fmtDate(m.need), ''] : null, m.zone ? ['Area', zoneLabel(m.zone), ''] : null, m.pay ? ['Payment', m.pay, ''] : null].filter(Boolean);
   const trackKey = tkPending(), trackMeta = { pay: m.pay || '', need: m.need || '', slot: m.slot || '', pin: !!(pinOf(m) || mapLinkOf(m)) };
   await archive(); const tt = document.getElementById('toast'); if (tt) tt.hidden = true;
   tkNextMem = ''; try { localStorage.removeItem('vm-nexttk'); } catch (e) {}
