@@ -2553,8 +2553,8 @@ body { margin: 0; padding-inline: 8px; }
 /* the strip lays out by its own width: under 640px the two tools show their icons only */
 .tkstrip { container-type: inline-size; container-name: tkstrip; }
 .tkstrip .tkl { min-width: 0; } .tkchipst { flex: 0 1 auto; }
-@container tkstrip (max-width: 640px) { .tktool { padding: 0 8px; } .tktool span { display: none; } .tktool svg { width: 16px; height: 16px; } }
-@container tkstrip (max-width: 360px) { .tkeyebrow { display: none; } }
+@container tkstrip (max-width: 430px) { .tkback { padding: 0 8px; } .tkback span { display: none; } }
+@container tkstrip (max-width: 330px) { .tkeyebrow { display: none; } }
 @media (min-width: 1280px) { .ccard.cfull.haspv .tkseebtn { display: none; } }
 </style>
 </head>
@@ -4349,8 +4349,8 @@ function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') 
   const back = st === 'ordered' ? ['new', 'New'] : st === 'delivered' ? ['ordered', 'Ordered'] : null;
   const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const backBtn = back ? '<button type="button" class="tktool tkback" data-act="cstat" data-id="' + id + '" data-v="' + back[0] + '" title="Change the order back to ' + back[1] + '" aria-label="Move back to ' + back[1] + '"' + ro + '>' + sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>') + '<span>Move back</span></button>' : '';
-  const chip = cur < 0 ? '<span class="tkchipst neg">Not confirmed yet</span>' : behind ? '<span class="tkchipst warn">Customer still sees ' + L[cur] + '</span>' : '';
-  return '<div class="tkstrip" role="group" aria-label="Order progress"><div class="tkl"><span class="tkeyebrow">Order progress</span>' + chip + '<span class="tkr">' + backBtn + '<button type="button" class="tktool tkseebtn" data-act="tkpvfull" data-id="' + id + '" title="See what ' + esc(firstName(c)) + ' sees" aria-label="See what ' + esc(firstName(c)) + ' sees">' + sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + '<span>Customer view</span></button></span></div><div class="tkpills">' + ph + pills + '</div></div>'; }
+  const chip = cur < 0 ? '<span class="tkchipst neg">Not confirmed yet</span>' : '';
+  return '<div class="tkstrip" role="group" aria-label="Order progress"><div class="tkl"><span class="tkeyebrow">Order progress</span>' + chip + '<span class="tkr">' + backBtn + '<button type="button" class="tktool tkseebtn" data-act="tkpvfull" data-id="' + id + '" title="See what ' + esc(firstName(c)) + ' sees" aria-label="See what ' + esc(firstName(c)) + ' sees">' + sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + '<span>What ' + esc(firstName(c)) + ' sees</span></button></span></div><div class="tkpills">' + ph + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
