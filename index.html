@@ -2520,6 +2520,24 @@ body { margin: 0; padding-inline: 8px; }
 /* stages carry no numbers of their own: the phase headers count 1 to 3 */
 .tkp.now i:empty::after { content: ''; width: 8px; height: 8px; border-radius: 50% !important; background: var(--ink); }
 @media (max-width: 520px) { .tkph { font-size: 9.5px; letter-spacing: 0; gap: 4px; min-width: 0; overflow: hidden; } .tkph b { display: none; } .tkl { flex-wrap: wrap; } }
+/* compact order cards size themselves to their own width, never to the screen's: names break between words only, and the parts stack row by row when the card is narrow */
+.ccard.compact { container-type: inline-size; container-name: ocard; }
+.ccard.compact .chead { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.ccard.compact .cname { flex: 1 1 9rem; min-width: 0; overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+.ccard.compact .leader { display: none; }
+.ccard.compact .ctotw { flex: none; margin-left: auto; }
+.ccard.compact .cmeta { overflow-wrap: break-word; }
+.ccard.compact .crow3 > * { min-width: 0; }
+.ccard.compact .stepmsg.sm .ct b { overflow-wrap: break-word; }
+.ccard.compact .cmore, .ccard.compact .stpill { white-space: nowrap; }
+@container ocard (max-width: 460px) {
+  .chead { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 8px; align-items: center; }
+  .chead .langtag { grid-column: 2; justify-self: start; }
+  .chead .ctotw { grid-column: 1 / -1; justify-self: stretch; width: 100%; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .crow3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .crow3 .stepmsg { grid-column: 1 / -1; grid-row: auto; order: -1; }
+  .crow3 .stpill, .crow3 .cmore { grid-row: auto; display: flex; align-items: center; justify-content: center; min-height: 40px; width: 100%; }
+}
 </style>
 </head>
 <body>
