@@ -2462,6 +2462,12 @@ body { margin: 0; padding-inline: 8px; }
 .pkrow.needin { animation: needinrow 2.2s ease-in-out infinite; }
 @keyframes needinrow { 0%, 100% { box-shadow: inset 0 0 0 0 transparent; } 50% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .pkrow.needin, .olsave.ok .og-main { animation: none; outline: 2px solid var(--gold); outline-offset: -2px; } }
+/* Buy: each supplier card lists its items with photos, who each is for, and the amount; the WhatsApp text is one tap away */
+.buylist { margin: 10px 0 6px; border: 1px solid var(--line); background: var(--surface); }
+.buyrow { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); } .buyrow:last-child { border-bottom: 0; }
+.buyrow .pkph { width: 52px; height: 52px; flex: none; } .buyrow .pkn { flex: 1 1 auto; min-width: 0; } .buyrow .pkq { flex: none; font-weight: 700; }
+.buywho { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.buymsg { margin: 4px 0 2px; } .buymsg summary { cursor: pointer; font-size: 13px; font-weight: 700; padding: 6px 0; color: var(--ink); } .buymsg textarea { margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -4836,7 +4842,10 @@ function combinedData() {
   incl.forEach(c => Object.keys(c.lines || {}).forEach(k => { const L = c.lines[k]; if (L && L.q > 0 && BY_ID[k.split('|')[0]]) add(k, +L.q, c.name || 'Customer', L.n); }));
   if (ui.combMine) Object.keys(S.lines).forEach(k => { const L = S.lines[k]; if (L && L.q > 0 && L.s !== 'x') add(k, +L.q, 'Me', L.n); });
   Object.keys(lines).forEach(k => { lines[k].n = (notes[k] || []).join('; '); });
-  return { state: { meta: S.meta, lines, sup: {} }, who, incl };
+  /* The supplier messages carry the earliest upcoming delivery day of the included orders. They used to borrow the staff's own
+     personal order (its day, address and payment), which put a past or unrelated date and address in front of suppliers. */
+  const today = isoOf(baliNow()); const days = incl.map(c => c.need).filter(d => /^\d{4}-\d\d-\d\d$/.test(d || '') && d >= today).sort();
+  return { state: { meta: { need: days[0] || '' }, lines, sup: {} }, who, incl };
 }
 
 /* Owner routine: what's done today is remembered on this device per day */
@@ -4968,9 +4977,8 @@ function renderCustomers() {
       const s = SUPS[g.sid]; const text = buildSupplierMsg(cb.state, g, ui.lang);
       ui.suppOpen = ui.suppOpen || {}; const so = !!ui.suppOpen[g.sid];
       return '<div class="card supcard kcard s-' + g.sid + '" id="sup-' + g.sid + '" style="--sc:var(--' + g.sid + ')">' + kband('<i style="background:var(--' + g.sid + ')"></i><span>' + s.name + '</span>', fmtRp(g.subtotal), dayStore('combsent')[g.sid] ? '<b>✓ Sent today</b>' : 'Not sent yet') +
-        '<button type="button" class="suptog" data-act="suptog" data-s="' + g.sid + '" aria-expanded="' + so + '"><span>' + (so ? 'Hide' : 'Show') + ' ' + g.lines.length + ' item' + (g.lines.length > 1 ? 's' : '') + '</span><i aria-hidden="true">' + (so ? '&#9652;' : '&#9662;') + '</i></button>' + (so ? '<div class="suplist">' : '') +
-        (so ? g.lines : []).map(ln => '<div class="cline"><span><b>' + esc(ln.it.n) + '</b> <em>' + esc((cb.who[ln.key] || []).map(w => w.name + ' ' + fmtQty(w.q)).join(' - ')) + '</em></span><span class="num">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</span></div>').join('') + (so ? '</div>' : '') +
-        '<textarea class="pre sm" id="cmsg-' + g.sid + '" readonly style="margin-top:10px">' + esc(text) + '</textarea>' +
+        '<div class="buylist">' + g.lines.map(ln => '<div class="buyrow">' + pickPhoto(ln.it) + '<span class="pkn">' + pickName(ln.it, ln.key) + '<span class="buywho">' + esc((cb.who[ln.key] || []).map(w => (w.name === 'Me' ? 'You' : firstName({ name: w.name })) + ' ' + fmtQty(w.q)).join(' · ')) + '</span>' + (ln.note ? '<em class="pknote">&ldquo;' + esc(ln.note) + '&rdquo;</em>' : '') + '</span><span class="pkq num">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</span></div>').join('') + '</div>' +
+        '<details class="buymsg"' + (so ? ' open' : '') + '><summary data-act="suptog" data-s="' + g.sid + '">Preview the message to ' + esc(s.short || s.name) + '</summary><textarea class="pre sm" id="cmsg-' + g.sid + '" readonly>' + esc(text) + '</textarea></details>' +
         '<div class="kfoot actions"><a class="omain" data-combsup="' + g.sid + '" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + s.wa + '&text=' + encodeURIComponent(text) + '">Send to ' + esc(s.short || s.name) + '</a><div class="osubs"><button type="button" class="osub ghost" data-act="copy" data-combsup="' + g.sid + '" data-id="cmsg-' + g.sid + '">Copy message</button></div></div></div>';
     }).join('');
     const nNew = cb.incl.filter(c => c.status === 'new').length;
