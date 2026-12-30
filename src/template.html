@@ -2433,6 +2433,18 @@ body { margin: 0; padding-inline: 8px; }
   .wrap { max-width: 1400px; } .bar-in, .tabs { max-width: calc(1400px - 2 * var(--g, 16px)) !important; }
   .supgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* where the order needs a choice: the buttons pulse until one is pressed */
+.og-acts.needin .og-main, .og-acts.needin .og-alt { animation: needin 2.2s ease-in-out infinite; }
+.og-acts.needin .og-alt { animation-delay: .25s; }
+.tkp.next { animation: none; } .tkp.next.needin { animation: needin 2.2s ease-in-out infinite; }
+@keyframes needin { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent); } }
+.tkbehind { font-style: normal; font-weight: 700; color: var(--gold-text, var(--warn)); }
+@media (prefers-reduced-motion: reduce) { .og-acts.needin .og-main, .og-acts.needin .og-alt, .tkp.next.needin { animation: none; outline: 2px solid var(--gold); outline-offset: 1px; } }
+/* before the bill: unticked items */
+.billcheck { margin: 12px 14px 4px; padding: 14px 16px; border: 1.5px solid var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); display: grid; gap: 8px; }
+.billcheck.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--surface)); }
+.billcheck > b { font-size: 15.5px; } .billcheck p { margin: 0; font-size: 13.5px; color: var(--ink); }
+.bcrow { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); } .bcrow > span { display: flex; justify-content: space-between; gap: 8px; } .bcrow small { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -4125,7 +4137,7 @@ function paySelect(c) {
 }
 /* One labelled panel: where the order is (status steps) and how it is paid. Built so a new staff member reads it at a glance. */
 /* The messages for the current step sit right under the steps; everything else is one tap away under Other messages. */
-const STEP_MSGS = { new: ['ack'], ordered: ['bill', 'oos', 'eta', 'late'], delivered: ['done', 'pay'] };
+const STEP_MSGS = { new: ['ack'], ordered: ['bill', 'eta', 'late'], delivered: ['done', 'pay'] }; /* no separate 'item unavailable' message: the final bill leads with it (one message, one reply) */
 const STEP_SEND = { new: 'Within 1 hour, send', ordered: 'After collecting, send', delivered: 'After delivery, send' };
 const langTag = c => c.lang === 'id' ? '<em class="langtag">Bahasa</em>' : '';
 function msgDef(k) { for (const g of CMSG) for (const x of g.items) if (x[0] === k) return x; return null; }
@@ -4184,21 +4196,39 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   else { t = 'All done'; what = 'Delivered and paid. Nothing more to do.'; acts = ph ? wa('done', 'Send a thank you', S) : ''; }
   const bar = steps.map((x, i) => '<i class="' + (i < ix ? 'done' : i === ix ? 'now' : '') + '" title="' + esc(x[1]) + '"></i>').join('');
   return '<section class="oguide' + (now === 'done' ? ' ok' : '') + '" aria-label="What to do now"><div class="og-top"><span class="og-k">' + (now === 'done' ? 'Finished' : 'Step ' + (ix + 1) + ' of ' + steps.length) + '</span><span class="og-bar" aria-hidden="true">' + bar + '</span></div>' +
-    '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts">' + acts + '</div>' : '') +
+    '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts' + (now !== 'done' ? ' needin' : '') + '">' + acts + '</div>' : '') +
     '<p class="og-next">' + (now === 'done' ? '' : next ? 'Next: ' + esc(next[1]) : 'This is the last step') + '</p></section>'; }
 /* show what a press opened: scroll it into view and flash it, so a press never looks like nothing happened */
+/* Before any final bill: an item that is not ticked is not known to be missing, so the bill would charge for it.
+   Every way of sending the bill stops here first and asks, item by item: in the box, or not available? */
+const unpickedLines = c => compute(custState(c), 'sell').groups.reduce((a, g) => a.concat(g.lines.filter(ln => ln.st !== 'x' && ln.q > 0 && !(c.pk && c.pk[ln.key]))), []);
+document.addEventListener('click', e => { const a = e.target.closest('[data-confsent]'); if (!a) return; const c = cust.find(x => x.id === a.dataset.confsent); if (!c || c.status === 'delivered') return;
+  const ul = unpickedLines(c); if (!ul.length) { if (ui.billCheck === c.id) ui.billCheck = ''; return; }
+  e.preventDefault(); e.stopImmediatePropagation(); ui.billCheck = c.id; ui.olOpen = ui.olOpen || {}; ui.olOpen[c.id] = true;
+  if (ui.sheet !== c.id) openOrder(c.id); else renderCustomers(); reveal('.billcheck', 'center');
+  toast(ul.length === 1 ? '1 item is not ticked. Check it before the bill.' : ul.length + ' items are not ticked. Check them before the bill.'); }, true);
+function billCheckHtml(c) { if (ui.billCheck !== c.id || c.status === 'delivered' || c.status === 'cancelled') return ''; const ul = unpickedLines(c); const id = esc(c.id), ro = canWrite ? '' : ' disabled', f = esc(firstName(c)), ph = digitsOf(c.phone);
+  if (!ul.length) return '<section class="billcheck ok"><b>All items checked.</b><p>The bill now shows exactly what ' + f + ' gets' + (removedLines(c).length ? ', with the missing items at the top' : '') + '.</p>' + (ph ? '<div class="og-acts needin"><a class="og-main" target="_blank" rel="noopener" data-confsent="' + id + '" href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, 'bill')) + '">Send the final bill on WhatsApp</a></div>' : '') + '</section>';
+  return '<section class="billcheck"><b>Before the bill: ' + ul.length + ' item' + (ul.length > 1 ? 's are' : ' is') + ' not ticked</b><p>The bill charges for every item that is not marked missing. For each one, is it in the box?</p>' +
+    ul.map(ln => '<div class="bcrow"><span><b>' + esc(nmBoth(ln.it)) + '</b><small>' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</small></span><div class="og-acts needin"><button type="button" class="og-alt" data-act="oltick" data-id="' + id + '" data-key="' + esc(ln.key) + '" aria-pressed="false"' + ro + '>Yes, it is in the box</button><button type="button" class="og-alt" data-act="olna" data-id="' + id + '" data-key="' + esc(ln.key) + '"' + ro + '>No, not available</button></div></div>').join('') + '</section>'; }
+/* After a choice in an open order, the view glides to the next place that needs a choice, once the order has really moved on. */
+const guideSig = c => { const comp = compute(custState(c), 'sell'); return orderGuideNow(c, comp) + '|' + tkModel(c, Date.now()).stage + '|' + acked(c) + '|' + unpickedLines(c).length; };
+document.addEventListener('click', e => { const t = e.target.closest('#ordSheet .og-acts [data-act], #ordSheet .og-acts a, #ordSheet .tkp.next, #ordSheet .billcheck [data-act]'); if (!t) return;
+  if (/^(gitems|goto|osec|gtrk|tkpvfull|cedit)$/.test(t.dataset.act || '')) return; const c = ui.sheet && cust.find(x => x.id === ui.sheet); if (c) ui.follow = { id: c.id, sig: guideSig(c), at: Date.now() }; }, true);
+function followNext(c) { const f = ui.follow; if (!f || f.id !== c.id) return; if (Date.now() - f.at > 60000) { ui.follow = null; return; } if (guideSig(c) === f.sig) return; ui.follow = null; reveal('.needin', 'center'); }
 function reveal(sel, block) { requestAnimationFrame(() => { const sh = document.getElementById('ordSheet'); const root = sh && !sh.hidden ? sh.querySelector('.osh-body') : document; const el = root && root.querySelector(sel); if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: block || 'start' }); el.classList.remove('flashin'); void el.offsetWidth; el.classList.add('flashin'); setTimeout(() => el.classList.remove('flashin'), 1400); }); }
 /* The customer's live tracker, pinned under the order's name: five stages, the current one filled, the next one a button.
    Each button is the same action the tracker panel already uses, so the customer's screen moves exactly as before. */
 function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') return ''; const m = tkModel(c, Date.now()); const ro = canWrite ? '' : ' disabled', id = esc(c.id);
   const L = ['Confirmed', 'Buying', 'Packing', 'On the way', 'Delivered']; const cur = m.stage === 0 && !m.ok ? -1 : m.stage;
+  const want = { confirm: -1, deposit: 0, buy: 0, pack: 2, bill: 2, deliver: 3, pay: 4, done: 4 }[orderGuideNow(c, compute(custState(c), 'sell'))]; const behind = cur < want;
   const go = [['gack', 'Tap when you have told them'], ['tkgather', 'Tap when buying starts'], ['tkpack', 'Tap when packing starts'], ['gtrk', 'Tap to send it out'], ['cstat', 'Tap when it arrives']];
   const pills = L.map((t, i) => { if (i < cur || (i === cur && i === 4)) return '<span class="tkp done"><i>✓</i>' + t + '</span>';
     if (i === cur) return '<span class="tkp now" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
-    if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
+    if (i === cur + 1) return '<button type="button" class="tkp next' + (behind ? ' needin' : '') + '" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
     return '<span class="tkp"><i>' + (i + 1) + '</i>' + t + '</span>'; }).join('');
-  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>') + '</span><button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></div><div class="tkpills">' + pills + '</div></div>'; }
+  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>' + (behind ? ' <em class="tkbehind">· update it</em>' : '')) + '</span><button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></div><div class="tkpills">' + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
@@ -4237,7 +4267,7 @@ function fullCard(c, comp, date, open, det) {
     '</div>';
   const ol = orderListHtml(c); const olTop = !!(ol && ol.first); const keepNow = !olTop || (st === 'new' && depAsk(c, comp.grand));
   const tkpv = st === 'cancelled' ? '' : '<aside class="tkpane" aria-label="What ' + esc(firstName(c)) + ' sees"><div class="tkpane-h"><b>What ' + esc(firstName(c)) + ' sees</b><span><i></i>Live preview</span></div><div class="tkphone"><div id="tkPrev" class="tk-ov tk-pv"></div></div><p class="tkpane-f">' + (c.lang === 'id' ? 'Shown in Bahasa, as ' + esc(firstName(c)) + ' reads it. ' : '') + 'It changes as soon as you tap a stage. Nothing is sent from here.</p></aside>';
-  return '<div class="ccard cfull r2' + (tkpv ? ' haspv' : '') + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '"><div class="cmain">' + band + tkStripHtml(c) + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>' + tkpv + '</div>';
+  return '<div class="ccard cfull r2' + (tkpv ? ' haspv' : '') + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '"><div class="cmain">' + band + tkStripHtml(c) + billCheckHtml(c) + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>' + tkpv + '</div>';
 }
 function payRow(c) {
   const due = dueOf(c); const ro = canWrite ? '' : ' disabled';
@@ -4362,14 +4392,14 @@ function orderListHtml(c) {
   /* what to do next, right under the list */
   let foot = ''; const sig = gone.map(r => r.key + (swapped.has(r.key) ? '>' : '')).sort().join(','); const told = !!sig && c.oosk === sig; const ph = digitsOf(c.phone);
   const wa = t => 'https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(t);
-  const ask = !rule && na.length > 0;
+  const ask = false; /* the final bill tells them what is missing and asks if they want something else, so no separate message */
   if (gone.length && st !== 'delivered' && !(c.cf && st === 'ordered')) {
     const noMatch = rule === 'swap' && na.some(r => !(c.lines[r.key] || {}).ns);
     const head = [na.length ? na.length + ' item' + (na.length > 1 ? 's' : '') + ' unavailable' : '', pairs.length ? pairs.length + ' swapped' : ''].filter(Boolean).join(' · ');
     const hint = ask ? '' : noMatch ? 'Pick a swap above if you can. If not, the final bill tells ' + f + '.' : 'No need to send this now. The final bill tells ' + f + '.';
     const link = (cls, label) => ph ? '<a class="' + cls + '" target="_blank" rel="noopener" data-oossent="' + id + '" data-sig="' + esc(sig) + '" href="' + wa(custMsgTxt(c, 'oos')) + '">' + label + '</a>' : '<span class="neg">Add a WhatsApp number to message ' + esc(f) + '.</span>';
     foot += '<div class="oltell' + (told ? ' told' : ask ? '' : ' opt') + '"><b>' + (told ? '✓ Update opened in WhatsApp' : head) + '</b>' + (!told && hint ? '<span>' + esc(hint) + '</span>' : '') +
-      (told ? link('linkbtn', 'Open it again') : ask ? link('omain gonext', 'Ask ' + esc(f) + ' what to do') : link('linkbtn', 'Send an update now instead')) + '</div>';
+      (told ? link('linkbtn', 'Open it again') : ask ? link('omain gonext', 'Ask ' + esc(f) + ' what to do') : '') + '</div>';
   }
   /* the last block is always the next tap; goBtn tells the timer card not to repeat it */
   let goBtn = false;
@@ -4737,6 +4767,7 @@ function missNote(c) {
   const rule = swapRule(c), noMatch = rm.some(r => !(c.lines[r.key] || {}).ns);
   const out = [id ? '🌦️ _Cuaca, hasil panen, atau kiriman pemasok kadang membuat stok habis._' : '🌦️ _Weather, harvests and supplier deliveries can sometimes leave an item short._'];
   if (rule === 'refund') out.push(id ? '💡 Lain kali, pilih *Ganti dengan yang paling mirip* saat memesan agar kami bisa mencarikan gantinya. Anda tidak membayar lebih.' : '💡 Next time, choose *Swap for the closest match* when you order and we can fill the gap. You never pay more.');
+  else if (!rule) out.push(id ? '💬 Mau diganti dengan barang lain? Balas di sini, kami tambahkan ke pengiriman ini.' : '💬 Would you like something else instead? Reply here and we can add it to this delivery.');
   else if (rule === 'swap') out.push(noMatch ? (id ? '🔎 Kami belum menemukan pengganti yang cukup mirip.' : '🔎 We couldn\'t find a close enough match to swap in.') : (id ? '📌 Anda meminta barang ini persis, jadi tidak kami ganti.' : '📌 You asked for this exact item, so we didn\'t swap it.'));
   return out;
 }
@@ -4964,7 +4995,7 @@ function syncSheet(html, c) {
   /* after a reload on the way back from WhatsApp: put the list back first, then freeze it */
   if (!was && ui.spot && Date.now() < ui.spot.until) { const at = listCard(ui.spot.cid); if (at) window.scrollTo(0, window.scrollY + at.getBoundingClientRect().top - ui.spot.off); ui.spot = null; }
   el.dataset.cid = c.id; el.querySelector('#oshTitle').textContent = orderNo(c) + ' · ' + (c.name || 'Customer');
-  body.innerHTML = html; pinOpenRows(body); el.hidden = false; body.scrollTop = top; ui.sheetTop = 0; tkPrevMount(c);
+  body.innerHTML = html; pinOpenRows(body); el.hidden = false; body.scrollTop = top; ui.sheetTop = 0; tkPrevMount(c); followNext(c);
   el.classList.toggle('scrolled', body.scrollTop > 70); if (!was) { syncLock(); body.focus({ preventScroll: true }); }
 }
 function openOrder(id) {
@@ -5041,11 +5072,11 @@ function offerStatusMsg(id, st) { return;
 }
 const CMSG = [
   { step: '① New · within 1 hour', items: [['ack', '📥', 'Order received and confirmed', 'No prices yet. Sets up the final bill']] },
-  { step: '② Ordered · after collecting', items: [['bill', '🧾', 'Final bill and payment', 'Exact total once collected, then how to pay'], ['oos', '🔄', 'An item is unavailable', 'Only if you need to tell them before the bill']] },
+  { step: '② Ordered · after collecting', items: [['bill', '🧾', 'Final bill and payment', 'Exact total, anything unavailable first, then how to pay']] },
   { step: '② Ordered · delivery day', items: [['eta', '🛵', 'On our way', ''], ['late', '⏰', 'Running a little late', '']] },
   { step: '③ Delivered', items: [['done', '🙏', 'Thank you', 'Delivered, thanks for ordering']] },
   { step: 'Anytime', items: [['pay', '💳', 'Payment reminder', 'Total and how to pay']] }];
-const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? (!swapRule(c) && removedLines(c).length > swapPairs(c).length ? 'oos' : '') : 'ack';
+const nextMsg = c => c.status === 'delivered' ? (c.paid ? 'done' : 'pay') : c.status === 'ordered' ? (c.cf ? 'eta' : 'bill') : acked(c) ? '' : 'ack';
 function custMsgTxt(c, kind) { const base = custMsgBase(c, kind); return base && tkReady && TK_OK(c.tk) ? base + '\n\n' + tkLinkLine(c, c.tk, /^(done|cxl)$/.test(kind) || /^(delivered|cancelled)$/.test(c.status || '')) : base; }
 function custMsgBase(c, kind) { const f = (c.name || 'there').split(' ')[0]; const n = orderNo(c); const comp = compute(custState(c), 'sell'); const tot = fmtRp(comp.grand); const id = c.lang === 'id';
   /* a time set on the tracker, only while it is still ahead of us */
