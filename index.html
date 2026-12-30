@@ -2455,6 +2455,13 @@ body { margin: 0; padding-inline: 8px; }
 .pkrow.gone .pkgone { display: block; margin-top: 2px; font-weight: 500; color: var(--muted); }
 .pknf { flex: none; display: grid; place-items: center; align-content: center; gap: 2px; width: 64px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--danger); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .pknf span { font-size: 15px; line-height: 1; } .pknf:hover { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); } .pknf[disabled] { opacity: .4; cursor: default; }
+/* item list: save and continue; the next item to check pulses */
+.olsave { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); background: var(--surface); }
+.olsave span { font-size: 13.5px; font-weight: 600; color: var(--warn); } .olsave.ok span { color: var(--ok); }
+.olsave.ok .og-main { animation: needin 2.2s ease-in-out infinite; }
+.pkrow.needin { animation: needinrow 2.2s ease-in-out infinite; }
+@keyframes needinrow { 0%, 100% { box-shadow: inset 0 0 0 0 transparent; } 50% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .pkrow.needin, .olsave.ok .og-main { animation: none; outline: 2px solid var(--gold); outline-offset: -2px; } }
 </style>
 </head>
 <body>
@@ -4187,7 +4194,7 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   const ix = now === 'done' ? steps.length : steps.findIndex(x => x[0] === now); const next = steps[ix + 1];
   const wa = (k, label, cls) => ph ? '<a class="' + cls + '" target="_blank" rel="noopener"' + sentAttr(k, c) + ' href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, k)) + '">' + label + '</a>' : '<button type="button" class="' + cls + '" data-act="cedit" data-id="' + id + '"' + ro + '>Add ' + f + '&rsquo;s WhatsApp number first</button>';
   const btn = (attrs, label, cls) => '<button type="button" class="' + cls + '" ' + attrs + ro + '>' + label + '</button>';
-  const P = 'og-main', S = 'og-alt'; const ps = packState(c, comp); const due = dueOf(c); let t = '', what = '', q = '', acts = '';
+  const P = 'og-main', S = 'og-alt'; const ps = packState(c, comp); const due = dueOf(c); let t = '', what = '', q = '', acts = '', calm = false;
   if (now === 'confirm') { const ag = ackAge(c); t = 'Tell ' + f + ' you got the order'; what = 'Send one short WhatsApp message to say the order arrived. Do not send prices yet.' + (ag >= ACK_WARN ? ' <b class="neg">They have waited ' + esc(ageTxt(ag).replace(' ago', '')) + '.</b>' : ' Reply within 1 hour.');
     if (pastNeed(c)) what += ' <b class="neg">The day they picked (' + esc(shortDate(c.need)) + ') had already passed. Agree a new day with them in the same message, then change it in Details.</b>';
     q = 'Have you told ' + f + ' that you got the order?'; acts = wa('ack', 'Send the message on WhatsApp', P) + btn('data-act="gack" data-id="' + id + '"', 'Yes, I already told them', S); }
@@ -4195,8 +4202,9 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
     q = 'Has ' + f + ' paid the deposit of ' + fmtRp(dp) + '?'; acts = btn('data-act="osec" data-id="' + id + '" data-k="pay"', 'Yes, write down the deposit', P); }
   else if (now === 'buy') { t = 'Buy ' + f + '&rsquo;s items'; what = 'Go to <b>Buy</b>. It joins all orders into one message for each supplier. Send those messages, then come back here.';
     q = 'Have you ordered ' + f + '&rsquo;s items from the suppliers?'; acts = btn('data-act="goto" data-t="#combCard"', 'Go to Buy', P) + btn('data-act="cstat" data-id="' + id + '" data-v="ordered"', 'Yes, mark as ordered', S); }
-  else if (now === 'pack') { t = 'Pack the items'; what = 'Tick each item when it goes in the box: <b>' + ps.done + ' of ' + ps.n + '</b> done. For fresh food, type the real weight.';
-    q = 'Is everything in the box?'; acts = btn('data-act="gitems" data-id="' + id + '"', 'Show the item list', P) + btn('data-act="packall" data-id="' + id + '"', 'Yes, everything is packed', S); }
+  else if (now === 'pack') { const lo = (ui.olOpen || {})[c.id] !== undefined ? ui.olOpen[c.id] : true; const left = ps.n - ps.done; t = 'Pack the items';
+    if (lo) { what = 'Check each item in the list below: tick it when it is in the box, or tap <b>Not found</b>. <b>' + left + ' of ' + ps.n + '</b> left. Then tap <b>Save and continue</b> at the end of the list.'; acts = btn('data-act="gitems" data-id="' + id + '"', 'Go to the ' + (left === 1 ? 'item' : left + ' items') + ' left', S); calm = true; }
+    else { what = 'Tick each item when it goes in the box: <b>' + ps.done + ' of ' + ps.n + '</b> done. For fresh food, type the real weight.'; q = 'Is everything in the box?'; acts = btn('data-act="gitems" data-id="' + id + '"', 'Show the item list', P) + btn('data-act="packall" data-id="' + id + '"', 'Yes, everything is packed', S); } }
   else if (now === 'bill') { t = 'Send the final bill'; what = 'Everything is packed. Now send ' + f + ' the exact total (<b>' + fmtRp(comp.grand) + '</b>) and how to pay.';
     q = 'Have you sent ' + f + ' the final bill?'; acts = wa('bill', 'Send the bill on WhatsApp', P) + btn('data-act="gcf" data-id="' + id + '"', 'Yes, I already sent it', S); }
   else if (now === 'deliver') { t = 'Deliver the order'; what = 'Give it to a driver in <b>Pack &amp; deliver</b>. When ' + f + ' has the order, mark it delivered.';
@@ -4206,7 +4214,7 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   else { t = 'All done'; what = 'Delivered and paid. Nothing more to do.'; acts = ph ? wa('done', 'Send a thank you', S) : ''; }
   const bar = steps.map((x, i) => '<i class="' + (i < ix ? 'done' : i === ix ? 'now' : '') + '" title="' + esc(x[1]) + '"></i>').join('');
   return '<section class="oguide' + (now === 'done' ? ' ok' : '') + '" aria-label="What to do now"><div class="og-top"><span class="og-k">' + (now === 'done' ? 'Finished' : 'Step ' + (ix + 1) + ' of ' + steps.length) + '</span><span class="og-bar" aria-hidden="true">' + bar + '</span></div>' +
-    '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts' + (now !== 'done' ? ' needin' : '') + '">' + acts + '</div>' : '') +
+    '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts' + (now !== 'done' && !calm ? ' needin' : '') + '">' + acts + '</div>' : '') +
     '<p class="og-next">' + (now === 'done' ? '' : next ? 'Next: ' + esc(next[1]) : 'This is the last step') + '</p></section>'; }
 /* show what a press opened: scroll it into view and flash it, so a press never looks like nothing happened */
 /* Before any final bill: an item that is not ticked is not known to be missing, so the bill would charge for it.
@@ -4388,9 +4396,10 @@ function orderListHtml(c) {
   const open = (ui.olOpen || {})[c.id] !== undefined ? ui.olOpen[c.id] : first;
   const rule = swapRule(c); const pairs = swapPairs(c); const swapped = new Set(pairs.map(x => x.from)); const na = gone.filter(r => !swapped.has(r.key));
   const unit = o => UNIT_EN[o.u] || o.u;
-  const row = l => { const k = c.id + '~' + l.key; const menu = ui.olMenu === k; const on = has(l.key); const L2 = c.lines[l.key] || {};
+  let firstTodo = true;
+  const row = l => { const k = c.id + '~' + l.key; const menu = ui.olMenu === k; const on = has(l.key); const L2 = c.lines[l.key] || {}; const pulse = !on && firstTodo && st !== 'delivered'; if (pulse) firstTodo = false;
     const extra = (l.note ? '<em class="pknote">&ldquo;' + esc(l.note) + '&rdquo;</em>' : '') + (L2.ns ? '<em class="pknote">Exact item only, no swap</em>' : '') + (L2.sw && BY_ID[L2.sw.split('|')[0]] ? '<em class="pkswapped">Swap for ' + esc(supName(BY_ID[L2.sw.split('|')[0]])) + '</em>' : '');
-    return '<div class="pkrow' + (on ? ' done' : '') + '"><button type="button" class="pkt" data-act="oltick" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-pressed="' + on + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(l.it) + '<span class="pkn">' + pickName(l.it, l.key) + extra + (on ? '<em class="pkst in">✓ In the box</em>' : '<em class="pkst todo">To pick</em>') + '</span><span class="pkq num">' + fmtQty(l.q) + ' ' + esc(unit(l.o)) + '</span></button>' +
+    return '<div class="pkrow' + (on ? ' done' : '') + (pulse ? ' needin' : '') + '"><button type="button" class="pkt" data-act="oltick" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-pressed="' + on + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(l.it) + '<span class="pkn">' + pickName(l.it, l.key) + extra + (on ? '<em class="pkst in">✓ In the box</em>' : '<em class="pkst todo">To pick</em>') + '</span><span class="pkq num">' + fmtQty(l.q) + ' ' + esc(unit(l.o)) + '</span></button>' +
       (on ? '<button type="button" class="pkmore" data-act="olmore" data-k="' + esc(k) + '" aria-label="More for ' + esc(supName(l.it)) + '" aria-expanded="' + menu + '"' + ro + '>⋯</button></div>'
         : '<button type="button" class="pknf" data-act="olna" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-label="' + esc(supName(l.it)) + ' not available"' + ro + '><span aria-hidden="true">✕</span>Not found</button></div>') +
       (menu ? '<div class="pkmenu"><button type="button" class="pkna" data-act="olna" data-id="' + id + '" data-key="' + esc(l.key) + '">Not available</button></div>' : ''); };
@@ -4422,9 +4431,10 @@ function orderListHtml(c) {
       ? '<b>Final bill already opened</b><span>If it never reached ' + esc(f) + ', send it now. Once delivered, tap Delivered at the top.</span>' + bill('osub ghost', 'Open final bill')
       : '<b>All ' + total + ' picked. Next:</b>' + bill(quiet ? 'osub ghost' : 'omain gonext', 'Send final bill')) + '</div>';
   }
+  const saveBlk = total && st !== 'delivered' && st !== 'cancelled' ? '<div class="olsave' + (done === total ? ' ok' : '') + '"><span>' + (done === total ? '✓ Every item is checked.' : (total - done) + ' item' + (total - done > 1 ? 's' : '') + ' left to check: tick it, or tap Not found.') + '</span><button type="button" class="og-main" data-act="olsave" data-id="' + id + '">Save and continue</button></div>' : '';
   const sub = [rule === 'refund' ? 'If unavailable: leave it out' : rule === 'swap' ? 'If unavailable: swap it' : '', st === 'new' && dlNow().cutoff ? 'changes until ' + cutLabel(dlNow().cutoff) : ''];
   const html = '<div class="olist' + (open ? ' open' : '') + (total && done === total ? ' all' : '') + '"><button type="button" class="olh" data-act="oltog" data-id="' + id + '" aria-expanded="' + open + '"><span class="olt"><b>' + esc(f) + '&rsquo;s items</b>' + sub.filter(Boolean).map(t => '<span>' + esc(t) + '</span>').join('') + '</span><span class="olc num">' + done + ' of ' + total + '<small>picked</small></span><i class="chev" aria-hidden="true"></i></button><div class="olbar"><i style="width:' + (total ? Math.round(done / total * 100) : 100) + '%"></i></div>' +
-    (open ? (total - done > 1 && st !== 'delivered' ? '<div class="oltools"><span>Got the rest?</span><button type="button" data-act="olall" data-id="' + id + '"' + ro + '>Tick all ' + (total - done) + '</button></div>' : '') + groups + foot : foot) + '</div>';
+    (open ? (total - done > 1 && st !== 'delivered' ? '<div class="oltools"><span>Got the rest?</span><button type="button" data-act="olall" data-id="' + id + '"' + ro + '>Tick all ' + (total - done) + '</button></div>' : '') + groups + saveBlk + foot : foot) + '</div>';
   return { html, first, goBtn };
 }
 function pickupHtml() {
@@ -5915,7 +5925,10 @@ document.addEventListener('click', e => {
   else if (act === 'gtrk') { const sh = document.querySelector('#ordSheet .tks'); if (sh) reveal('.tks', 'center'); }
   else if (act === 'gack') { if (!canWrite) return; updCust(b.dataset.id, { ak: Date.now() }); toast('Marked as told. Next: buy the items.'); }
   else if (act === 'gcf') { if (!canWrite) return; updCust(b.dataset.id, { cf: Date.now() }); toast('Marked the bill as sent. Next: deliver.'); }
-  else if (act === 'gitems') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = true; renderCustomers(); reveal('.olist'); }
+  else if (act === 'gitems') { ui.olOpen = ui.olOpen || {}; const was = ui.olOpen[b.dataset.id] !== false; ui.olOpen[b.dataset.id] = true; renderCustomers(); reveal(was && document.querySelector('#ordSheet .pkrow.needin') ? '.pkrow.needin' : '.olist', was ? 'center' : 'start'); }
+  else if (act === 'olsave') { const c = cust.find(x => x.id === b.dataset.id); if (!c) return; const ul = unpickedLines(c);
+    if (ul.length) { toast(ul.length === 1 ? '1 item is still to check: tick it, or tap Not found.' : ul.length + ' items are still to check: tick each one, or tap Not found.'); reveal('.pkrow.needin', 'center'); }
+    else { ui.olOpen = ui.olOpen || {}; ui.olOpen[c.id] = false; renderCustomers(); toast('Items saved. Next: ' + (c.status === 'ordered' && !c.cf ? 'send the final bill.' : 'the next step.')); reveal('.og-acts.needin', 'center'); } }
   else if (act === 'dcopen') { ui.dcOpen = ui.dcOpen || {}; ui.dcOpen[b.dataset.id] = !ui.dcOpen[b.dataset.id]; renderCustomers(); }
   else if (act === 'dcedit') { ui.dcEdit = ui.dcEdit || {}; ui.dcEdit[b.dataset.id] = !ui.dcEdit[b.dataset.id]; renderCustomers(); if (ui.dcEdit[b.dataset.id]) { const f = document.querySelector('input[data-dcost="' + b.dataset.id + '"]'); if (f) { f.focus(); f.select(); } } }
   else if (act === 'dcset') { if (ui.dcEdit) delete ui.dcEdit[b.dataset.id]; updCust(b.dataset.id, { dc: +b.dataset.v, dc0: 0, dcs: 0, dcn: 0 }); }
