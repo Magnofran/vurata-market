@@ -2487,6 +2487,27 @@ body { margin: 0; padding-inline: 8px; }
 .tks-mh b { font-size: 14px; } .tks-mh small { font-size: 12px; color: var(--muted); }
 .tks-mh svg { flex: none; width: 30px; height: 30px; padding: 6px; background: var(--surface-2); color: var(--ink); }
 .tks-msg p { margin: 0; font-size: 12.5px; color: var(--muted); }
+/* Dec 30 polish: the timer is a readout, not a button; the message cards get a quiet inner tone; the item list header is an inset, tappable card */
+.tks-timer .tks-head { background: color-mix(in srgb, var(--gold) 12%, var(--surface)); color: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); padding: 12px 14px; }
+.tks-timer .tks-head small { color: var(--gold-text, var(--muted)); }
+.tks-timer .tks-head b { font-weight: 500; color: var(--ink); }
+.tks-timer .tks-head strong { font-size: 22px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.tks-timer .tks-head.late { background: color-mix(in srgb, #E5B84F 22%, var(--surface)); border-bottom-color: color-mix(in srgb, #E5B84F 55%, var(--line)); } .tks-timer .tks-head.late small, .tks-timer .tks-head.late strong { color: var(--warn); }
+.tks-timer .tks-head.done { background: color-mix(in srgb, var(--ok, #2F6B34) 12%, var(--surface)); border-bottom-color: color-mix(in srgb, var(--ok, #2F6B34) 35%, var(--line)); } .tks-timer .tks-head.done small { color: var(--ok, #2F6B34); }
+.tks button.main { background: color-mix(in srgb, var(--gold) 18%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 70%, var(--line)); color: var(--ink); }
+.tks button.main:hover { background: color-mix(in srgb, var(--gold) 28%, var(--surface)); }
+.tks-msg { background: color-mix(in srgb, var(--surface-2) 75%, var(--surface)); border-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.tks-msg .tks-mh svg { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.tks-msg .tks-row button { background: var(--surface); border-color: var(--line); box-shadow: 0 1px 1px rgba(15, 23, 42, .04); }
+.tks-msg .tks-row button:hover { border-color: var(--line-dark, var(--muted)); }
+.olist { border-bottom: 0; padding: 14px 14px 0; }
+.olist:not(.open) { padding-bottom: 14px; }
+.olist .olh { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 1px 2px rgba(15, 23, 42, .06); transition: border-color .15s, box-shadow .15s, background .15s; }
+.olist .olh:hover { border-color: var(--line-dark, var(--muted)); box-shadow: 0 2px 6px rgba(15, 23, 42, .08); }
+.olist .olh:active { transform: scale(.995); }
+.olist .olh .chev { margin: 0 4px 0 6px; }
+.olist .olbar { margin: 0; border: 1px solid var(--line); border-top: 0; }
+.olist.open .olh { border-bottom-color: transparent; }
 </style>
 </head>
 <body>
