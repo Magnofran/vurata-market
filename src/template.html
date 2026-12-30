@@ -4346,9 +4346,9 @@ function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') 
   /* one strip: the order's three phases as headers, the customer's five tracker stages under them */
   const pi = Math.max(0, ['new', 'ordered', 'delivered'].indexOf(st));
   const ph = [['New', 1, 1], ['Ordered', 2, 3], ['Delivered', 5, 1]].map((x, i) => '<span class="tkph' + (i < pi ? ' done' : i === pi ? ' now' : '') + '" style="grid-column:' + x[1] + ' / span ' + x[2] + '"><b>' + (i < pi ? '✓' : i + 1) + '</b>' + x[0] + '</span>').join('');
-  const back = st === 'ordered' ? ['new', 'New'] : st === 'delivered' ? ['ordered', 'Ordered'] : null;
+  const back = cur === 4 ? ['tkundeliver', '', L[(c.trk || {}).o ? 3 : (c.trk || {}).p ? 2 : 1]] : cur === 3 || cur === 2 ? ['tkunpack', '', L[cur - 1]] : cur === 1 ? ['cstat', 'new', L[0]] : null;
   const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-  const backBtn = back ? '<button type="button" class="tktool tkback" data-act="cstat" data-id="' + id + '" data-v="' + back[0] + '" title="Change the order back to ' + back[1] + '" aria-label="Move back to ' + back[1] + '"' + ro + '>' + sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>') + '<span>Move back</span></button>' : '';
+  const backBtn = back ? '<button type="button" class="tktool tkback" data-act="' + back[0] + '" data-id="' + id + '"' + (back[1] ? ' data-v="' + back[1] + '"' : '') + ' title="Move back to ' + back[2] + '" aria-label="Move back to ' + back[2] + '"' + ro + '>' + sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>') + '<span>Back to ' + back[2] + '</span></button>' : '';
   const chip = cur < 0 ? '<span class="tkchipst neg">Not confirmed yet</span>' : '';
   return '<div class="tkstrip" role="group" aria-label="Order progress"><div class="tkl"><span class="tkeyebrow">Order progress</span>' + chip + '<span class="tkr">' + backBtn + '<button type="button" class="tktool tkseebtn" data-act="tkpvfull" data-id="' + id + '" title="See what ' + esc(firstName(c)) + ' sees" aria-label="See what ' + esc(firstName(c)) + ' sees">' + sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + '<span>What ' + esc(firstName(c)) + ' sees</span></button></span></div><div class="tkpills">' + ph + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
@@ -5132,6 +5132,8 @@ function openOrder(id) {
   if (!cust.some(c => c.id === id)) return;
   const at = listCard(id); oshAnchor = at ? { id, top: at.getBoundingClientRect().top } : null;
   ui.sheet = id; ui.sheetTop = 0; ui.keep = ui.keep || {}; ui.keep[id] = 1;
+  /* an order packed before the strip and the steps were joined: bring its tracker up to Packing once, on opening */
+  { const c = cust.find(x => x.id === id); if (canWrite && c.status === 'ordered' && !(c.trk && (+c.trk.p || +c.trk.o))) { const g = orderGuideNow(c, compute(custState(c), 'sell')); if (g === 'bill' || g === 'deliver') { const now = Date.now(); c.trk = tkT(c, { c: (c.trk && +c.trk.c) || +c.ak || now, p: now, o: 0, eta: 0, late: 0 }); updCust(id, { trk: c.trk }); } } }
   if (!oshPushed) { try { history.scrollRestoration = 'manual'; history.pushState({ osh: 1 }, ''); oshPushed = true; } catch (e) {} }
   renderCustomers();
 }
@@ -5288,6 +5290,8 @@ function updCust(id, p) { if (!cmode) { ui.keep = ui.keep || {}; ui.keep[id] = 1
   const c = cust.find(x => x.id === id); if (!c) return; if (!canWrite) { toast('This copy is view-only.'); return; }
   if (p.status === 'ordered' && (c.status || 'new') === 'new' && c.cf) p = Object.assign({ cf: 0, ak: c.ak || c.cf }, p);
   if (p.status !== undefined && p.trk === undefined && c.trk && p.status !== c.status && p.status !== 'delivered') p = Object.assign({}, p, { trk: tkT(c, { p: 0, o: 0, eta: 0, late: 0 }) });
+  /* one process: the first item that goes in the box moves the customer's tracker to Packing, so the steps and the strip never disagree */
+  if (p.pk !== undefined && p.trk === undefined && (p.status || c.status) === 'ordered' && !(c.trk && +c.trk.p) && Object.values(p.pk).some(Boolean)) { const now = Date.now(); p = Object.assign({}, p, { trk: tkT(c, { c: (c.trk && +c.trk.c) || +c.ak || now, p: now, o: 0, eta: 0, late: 0 }) }); }
   deepMerge(c, clone(p));
   if (db) { custChain = custChain.then(() => db.doc('customers/' + id).update(p)).catch(() => toast('Could not save that change.')); } else { LS.set('mumu-cust', JSON.stringify(cust)); }
   renderCustomers(); updateCBadge();
@@ -6722,7 +6726,9 @@ function tkStaffHtml(c, noGather) {
   const times = (act, main) => '<div class="tks-times">' + TK_MINS.map(n => btn(act, durTxt(n), ' data-m="' + n + '"', main)).join('') + '</div>';
   const soft = (act, label, extra) => btn(act, label, extra).replace('<button type="button"', '<button type="button" class="linkbtn"');
   const tell = kind => digitsOf(c.phone) ? btn('tktell', 'Message ' + first + ' the new time', ' data-k="' + kind + '"') : '';
-  const canLate = m.stage >= 1 ? m.stage < 4 : m.ok;
+  /* early on (confirmed, buying) staff only need the timer and the tracking link; lateness and the driver come in from packing */
+  const gNow = orderGuideNow(c, compute(custState(c), 'sell')); const packing = m.stage >= 2 || gNow === 'bill' || gNow === 'deliver';
+  const canLate = packing && m.stage < 4;
   const tab = !canLate ? 'go' : ((ui.tkTab || {})[c.id] || (m.late || (m.isLate && m.ok) ? 'late' : 'go'));
   const tabs = canLate ? '<div class="tks-tabs">' + [['go', m.stage === 2 ? 'Driver leaving' : m.stage === 3 ? 'Arrival time' : 'Next step'], ['late', 'Running late']].map(x => btn('tktab', x[1], ' data-v="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '"')).join('') + '</div>' : '';
   let body = '';
@@ -6736,9 +6742,9 @@ function tkStaffHtml(c, noGather) {
   if (m.stage === 3) body += btn('cstat', 'Mark delivered', ' data-v="delivered"', true);
   body = tabs + body;
   const link = m.stage === 4 ? '' : tkReady ? '<div class="tks-row">' + btn('tklink', 'Send tracking link') + btn('tkcopy', 'Copy link') + '</div>' : '<p>The customer tracker is not switched on yet: run supabase/track_get.sql once.</p>';
-  const d = m.stage < 4 ? oneDrv(c) : null;
+  const d = packing && m.stage < 4 ? oneDrv(c) : null;
   const ico = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
-  const forDrv = m.stage < 4 ? '<section class="tks tks-msg tks-drv"><div class="tks-mh">' + ico('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7H8M15 6h3l3 11"/>') + '<span><b>Message the driver</b><small>Pickup, address and time · ' + ((ui.dlang || 'id') === 'id' ? 'in Bahasa' : 'in English') + '</small></span></div><div class="tks-row">' + btn('tkdrvsend', d && d.wa ? 'Send to ' + esc(d.n) : 'Send to driver') + btn('tkdrvcopy', 'Copy message') + '</div></section>' : '';
+  const forDrv = packing && m.stage < 4 ? '<section class="tks tks-msg tks-drv"><div class="tks-mh">' + ico('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7H8M15 6h3l3 11"/>') + '<span><b>Message the driver</b><small>Pickup, address and time · ' + ((ui.dlang || 'id') === 'id' ? 'in Bahasa' : 'in English') + '</small></span></div><div class="tks-row">' + btn('tkdrvsend', d && d.wa ? 'Send to ' + esc(d.n) : 'Send to driver') + btn('tkdrvcopy', 'Copy message') + '</div></section>' : '';
   const forCust = link ? '<section class="tks tks-msg tks-link"><div class="tks-mh">' + ico('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>') + '<span><b>Tracking link for ' + first + '</b><small>The live page ' + first + ' follows</small></span></div>' + link + '</section>' : '';
   return '<div class="tkwrap"><section class="tks tks-timer">' + head + (body ? '<div class="tks-body">' + body + '</div>' : '') + '</section>' + (forDrv || forCust ? '<div class="tkpair">' + forDrv + forCust + '</div>' : '') + '</div>';
 }
@@ -6750,6 +6756,7 @@ function tkAct(act, b) {
   const c = cust.find(x => x.id === b.dataset.id); if (!c || !canWrite) return; const now = Date.now(); const first = (c.name || 'the customer').split(' ')[0];
   if (act === 'tkgather') updCust(c.id, { status: 'ordered', dat: 0 });
   else if (act === 'tkpack') updCust(c.id, { status: 'ordered', dat: 0, trk: tkT(c, { c: (c.trk && c.trk.c) || +c.ak || now, p: now, o: 0, eta: 0, late: 0 }) });
+  else if (act === 'tkundeliver') updCust(c.id, { status: 'ordered', dat: 0, trk: tkT(c, {}) }); /* back one stage: keeps packing and the ride as they were */
   else if (act === 'tkunpack') { const out = c.trk && c.trk.o; updCust(c.id, { trk: tkT(c, out ? { o: 0, eta: 0, late: 0 } : { p: 0, late: 0 }) }); }
   else if (act === 'tktab') { ui.tkTab = ui.tkTab || {}; ui.tkTab[c.id] = b.dataset.v; renderCustomers(); }
   else if (act === 'tkdrvsend') { const d = oneDrv(c); window.open('https://api.whatsapp.com/send?' + (d && d.wa ? 'phone=' + d.wa + '&' : '') + 'text=' + encodeURIComponent(oneDriverMsg(c)), '_blank', 'noopener'); }
