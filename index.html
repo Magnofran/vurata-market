@@ -4874,13 +4874,17 @@ function routineHtml() {
   /* done = there was work and it is finished; idle = nothing to do today (no tick, no strike) */
   const step = (i, done, label, detail, attrs, urgent) => { const idle = done === 'idle'; return '<button type="button" class="rstep' + (idle ? ' idle' : done ? ' done' : '') + (urgent ? ' urgent' : '') + '" ' + attrs + '><i>' + (idle ? '–' : done ? '✓' : i) + '</i><span><b>' + label + '</b><small>' + detail + '</small></span></button>'; };
   const live = cust.filter(c => c.status !== 'cancelled'), anyNew = live.some(c => c.status === 'new'), anyOrdered = live.some(c => c.status === 'ordered');
-  const firstOpen = [toConfirm, toOrder, stops.length - packed, drvLeft, collect].findIndex(x => x > 0);
+  /* the same order as each order's own steps: pack, send the final bill, then the driver, then the money */
+  const isPacked = c => { const ps = packState(c, compute(custState(c), 'sell')); return ps.n > 0 && ps.done === ps.n; };
+  const billable = live.filter(c => c.status === 'ordered' && isPacked(c)), toBill = billable.filter(c => !c.cf);
+  const firstOpen = [toConfirm, toOrder, stops.length - packed, toBill.length, drvLeft, collect].findIndex(x => x > 0);
   const rows = [
     step(1, !anyNew ? 'idle' : !toConfirm, 'Confirm new orders', toConfirm ? toConfirm + ' waiting for your message' : anyNew ? 'All confirmed' : 'No new orders', 'data-act="cfil" data-k="new"', firstOpen === 0),
     step(2, !toOrder && !anyOrdered ? 'idle' : !toOrder, 'Order from suppliers', toOrder ? toOrder + ' order' + (toOrder === 1 ? '' : 's') + (left ? ' · ' + left : '') : anyOrdered ? 'Suppliers have everything' : 'Nothing to order', 'data-act="goto" data-t="#combCard"', firstOpen === 1),
     step(3, !stops.length ? 'idle' : packed === stops.length, 'Pack today\'s orders', stops.length ? packed + ' of ' + stops.length + ' packed' : 'Nothing to deliver today', 'data-act="goto" data-t="#driverCard"', firstOpen === 2),
-    step(4, !groups.length ? 'idle' : !drvLeft, 'Send drivers their run', groups.length ? (drvLeft ? drvLeft + ' message' + (drvLeft === 1 ? '' : 's') + ' to send' : 'Sent') : 'No run today', 'data-act="goto" data-t="#driverCard"', firstOpen === 3),
-    step(5, !collect && !live.length ? 'idle' : !collect, 'Collect payments', collect ? fmtRp(collect) + ' open' : live.length ? 'All paid' : 'Nothing to collect', 'data-act="cunpaid"', firstOpen === 4)];
+    step(4, !billable.length ? 'idle' : !toBill.length, 'Send the final bills', toBill.length ? toBill.length + ' bill' + (toBill.length === 1 ? '' : 's') + ' to send · ' + esc(firstName(toBill[0])) + ' first' : billable.length ? 'All sent' : 'Nothing packed yet', toBill.length ? 'data-act="cexp" data-id="' + esc(toBill[0].id) + '"' : 'data-act="cfil" data-k="ordered"', firstOpen === 3),
+    step(5, !groups.length ? 'idle' : !drvLeft, 'Send drivers their run', groups.length ? (drvLeft ? drvLeft + ' message' + (drvLeft === 1 ? '' : 's') + ' to send' : 'Sent') : 'No run today', 'data-act="goto" data-t="#driverCard"', firstOpen === 4),
+    step(6, !collect && !live.length ? 'idle' : !collect, 'Collect payments', collect ? fmtRp(collect) + ' open' : live.length ? 'All paid' : 'Nothing to collect', 'data-act="cunpaid"', firstOpen === 5)];
   return '<div class="routine"><div class="cplab"><span>Today\'s routine</span><em>' + (firstOpen < 0 ? (s1done(rows) ? 'All done ✓' : 'Nothing today') : 'Next: step ' + (firstOpen + 1)) + '</em></div>' + rows.join('') + '</div>'; }
 
 /* Cancelling keeps the order on record (reason, note, date) but takes it out of buying, packing, delivery and money */
