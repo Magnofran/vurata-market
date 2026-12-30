@@ -2356,6 +2356,19 @@ body { margin: 0; padding-inline: 8px; }
 .tka-wag { animation: tka-wag .24s ease-in-out infinite alternate; } @keyframes tka-wag { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
 .tka-wagsit { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { .tk-ov *, .tk-ov *::before, .tk-ov *::after { animation: none !important; transition: none !important; } .tka-stamp, .tka-spark { opacity: 0; } .tka-puprun, .tka-heart { opacity: 0; } .tka-pupmove { transform: translateX(70px); } .tk-band i { animation: none; } }
+/* Customers tab: the day's steps. One row of buttons, the pressed one in ink; a gold dot says work is waiting there. */
+.cstepbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; border: 1px solid var(--line-dark); background: var(--surface); }
+.cstepb { appearance: none; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 58px; padding: 8px 12px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cstepb:last-child { border-right: 0; }
+.cstepb > i { flex: none; position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50% !important; border: 1.5px solid var(--line-dark); font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.cstepb.hot > i::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50% !important; background: var(--gold); box-shadow: 0 0 0 2px var(--surface); }
+.cstepb.ok > i { border-color: var(--ok); color: var(--ok); }
+.cstepb > span { display: grid; min-width: 0; line-height: 1.25; } .cstepb b { font-size: 14px; font-weight: 700; } .cstepb small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cstepb.all { padding-inline: 14px; } .cstepb.all b { font-weight: 600; color: var(--muted); }
+.cstepb:hover { background: var(--surface-2); }
+.cstepb[aria-pressed="true"] { background: var(--ink); color: var(--bg); } .cstepb[aria-pressed="true"] small, .cstepb[aria-pressed="true"].all b { color: inherit; opacity: .75; }
+.cstepb[aria-pressed="true"] > i { border-color: currentColor; color: inherit; } .cstepb.hot[aria-pressed="true"] > i::after { box-shadow: 0 0 0 2px var(--ink); }
+@media (max-width: 699px) { .cstepbar { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; } .cstepbar::-webkit-scrollbar { display: none; } .cstepb { flex: 0 0 auto; scroll-snap-align: start; min-height: 54px; } .cstepb small { overflow: visible; } }
 </style>
 </head>
 <body>
@@ -4706,6 +4719,21 @@ function compactCard(c, comp, date) { if (c.status === 'cancelled') return '<div
     '<div class="cmeta">' + flagsHtml(c, comp) + meta + '</div><div class="crow3"><span class="stpill st-' + st + '">' + L[cur] + '</span>' +
     (x && ph ? '<a class="stepmsg main sm" target="_blank" rel="noopener"' + sentAttr(k, c) + ' href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, k)) + '"><span class="ce">' + x[1] + '</span><span class="ct"><b>' + x[2] + '</b></span></a>' : '') +
     '<button type="button" class="cmore" data-act="cexp" data-id="' + esc(c.id) + '" aria-expanded="false">Details</button></div></div>'; }
+/* ===== The Customers tab as the day's steps: one job on screen at a time, the counts on each step say where work is waiting ===== */
+function custSteps() { const stops = runStops(runToday()); const live = cust.filter(c => c.status !== 'cancelled');
+  const toConfirm = live.filter(c => c.status === 'new' && !acked(c)).length, toOrder = live.filter(c => c.status === 'new' && c.inc !== false).length;
+  const packed = stops.filter(c => { const ps = packState(c, compute(custState(c), 'sell')); return ps.n > 0 && ps.done === ps.n; }).length;
+  return [
+    { k: 'orders', n: 1, t: 'Orders', d: toConfirm ? toConfirm + ' to confirm' : live.filter(c => c.status !== 'delivered').length + ' open', hot: toConfirm > 0 },
+    { k: 'buy', n: 2, t: 'Buy', d: toOrder ? toOrder + ' to order' : 'Nothing to order', hot: toOrder > 0, ok: !toOrder },
+    { k: 'deliver', n: 3, t: 'Pack & deliver', d: stops.length ? packed + ' of ' + stops.length + ' packed' : 'No stops today', hot: stops.length > packed, ok: !!stops.length && packed === stops.length },
+    { k: 'biz', n: 4, t: 'Business', d: 'Sales & invites' },
+    { k: 'all', t: 'Everything', d: 'One long page' }]; }
+function stepBarHtml(steps, cs) {
+  return '<nav class="cstepbar" aria-label="Steps of the day">' + steps.map(x => '<button type="button" class="cstepb' + (x.k === 'all' ? ' all' : '') + (x.hot ? ' hot' : '') + (x.ok ? ' ok' : '') + '" data-act="cstep" data-k="' + x.k + '" aria-pressed="' + (x.k === cs) + '">' +
+    (x.n ? '<i aria-hidden="true">' + (x.ok ? '✓' : x.n) + '</i>' : '') + '<span><b>' + x.t + '</b><small>' + esc(x.d) + '</small></span></button>').join('') + '</nav>'; }
+/* where a jump link lands: the step that holds its section */
+const stepOfTarget = t => /^#(combCard|sup-)/.test(t) ? 'buy' : /^#(driverCard|pickCard)/.test(t) ? 'deliver' : /^#(salesCard|inviteCard|payCard|bizCard)/.test(t) ? 'biz' : /^#(custList|importCard)/.test(t) ? 'orders' : '';
 function renderCustomers() {
   const host = document.getElementById('custBody'); if (!host) return;
   const prevTxt = (document.getElementById('importTxt') || {}).value || '';
@@ -4784,7 +4812,13 @@ function renderCustomers() {
     lbOpen('payCard', 'Payment details', bankTxt ? 'Added' : 'Not added yet') + (cardOpen('payCard') ? '<section class="lsec">' + invite.slice(pIx).replace('<div class="card"><h3>Payment details</h3>', '').slice(0, -6) + '</section>' : '') + lbClose('payCard') + '</div>';
   /* Daily order of work: import, the next action, Today, the orders, then buying and delivery. On a computer, Today stays in the side column. */
   const ready = !!(cust.length && myWA && ledger.dl), narrow = NARROW.matches, side = custSide();
-  const flow = imp + (ready ? nextBarHtml() : overviewHtml()) + (narrow && side ? '<div class="sidein">' + side + '</div>' : '') + list + (ready ? overviewHtml() : '') + comb + driverHtml() + inviteFinal;
+  /* With orders flowing, the tab is split into the day's steps so staff see one job at a time. Everything keeps the old single page. */
+  if (ui.cstep === undefined) ui.cstep = LS.get('mumu-cstep') || 'orders';
+  const steps = ready ? custSteps() : null; const cs = steps && steps.some(x => x.k === ui.cstep) ? ui.cstep : 'orders';
+  const sidein = narrow && side ? '<div class="sidein">' + side + '</div>' : '';
+  const flow = !steps || cs === 'all'
+    ? (steps ? nextBarHtml() + stepBarHtml(steps, 'all') : '') + imp + (ready ? '' : overviewHtml()) + sidein + list + (ready ? overviewHtml() : '') + comb + driverHtml() + inviteFinal
+    : nextBarHtml() + stepBarHtml(steps, cs) + ({ orders: imp + sidein + list, buy: comb, deliver: overviewHtml() + driverHtml(), biz: inviteFinal })[cs];
   host.innerHTML = narrow ? '<div class="stack">' + flow + '</div>' : sideWrap(flow, side); pinOpenRows(host);
   const sc = ui.sheet && cust.find(x => x.id === ui.sheet); syncSheet(sc ? rowHtml(sc, true) : '', sc);
   const ta = document.getElementById('importTxt'); if (ta && prevTxt) ta.value = prevTxt;
@@ -5550,7 +5584,7 @@ document.addEventListener('click', e => {
   else if (act === 'hltoggle') { LS.set('mumu-how', LS.get('mumu-how') === '0' ? '1' : '0'); renderFilters(); }
   else if (act === 'pasteorder') { pasteOrder(); }
   else if (act === 'imptog') { ui.impOpen = !(ui.impOpen === undefined ? !cust.length : ui.impOpen); renderCustomers(); }
-  else if (act === 'goto') { if (ui.sheet) closeOrder(true); if ((b.dataset.t === '#salesCard' || b.dataset.t === '#inviteCard') && !cardOpen(b.dataset.t.slice(1))) { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen[b.dataset.t.slice(1)] = true; renderCustomers(); } if (b.dataset.t === '#importCard' && (ui.impOpen === undefined ? !cust.length : ui.impOpen) === false) { ui.impOpen = true; renderCustomers(); } const el = document.querySelector(b.dataset.t); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => el.focus({ preventScroll: true }), 400); } }
+  else if (act === 'goto') { if (ui.sheet) closeOrder(true); if (ui.view === 'cust' && ui.cstep !== 'all') { const sk = stepOfTarget(b.dataset.t); if (sk && sk !== ui.cstep) { ui.cstep = sk; renderCustomers(); } } if ((b.dataset.t === '#salesCard' || b.dataset.t === '#inviteCard') && !cardOpen(b.dataset.t.slice(1))) { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen[b.dataset.t.slice(1)] = true; renderCustomers(); } if (b.dataset.t === '#importCard' && (ui.impOpen === undefined ? !cust.length : ui.impOpen) === false) { ui.impOpen = true; renderCustomers(); } const el = document.querySelector(b.dataset.t); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => el.focus({ preventScroll: true }), 400); } }
   else if (act === 'setdl') { ui.cardOpen = ui.cardOpen || {}; ui.cardOpen.dlCard = true; showView('ledger'); const el = document.getElementById('dlCard'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   else if (act === 'otype') { const v = b.dataset.v; if (v === '__other') { ui.titleOther = true; patch({ meta: { title: '' } }); renderOrder(compute(S)); const f = document.getElementById('m-title'); if (f) f.focus(); } else { ui.titleOther = false; patch({ meta: { title: v } }); renderOrder(compute(S)); } }
   else if (act === 'dettog') { ui.detOpen = ui.detOpen !== true; renderOrder(compute(S)); }
@@ -5647,7 +5681,8 @@ document.addEventListener('click', e => {
   else if (act === 'rmdemo') { if (!ui.demoAsk) { ui.demoAsk = true; renderCustomers(); } else { ui.demoAsk = false; cust.filter(c => c.demo).forEach(c => purgeCust(c.id)); toast('Demo orders removed.'); } }
   else if (act === 'unpaid') { ui.keep = {}; ui.cunpaid = true; ui.cfil = 'all'; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   else if (act === 'impopt') { ui.impOpt = b.dataset.k; renderCustomers(); }
-  else if (act === 'cfil') { ui.keep = {}; ui.cfil = b.dataset.k; renderCustomers(); }
+  else if (act === 'cstep') { ui.cstep = b.dataset.k; LS.set('mumu-cstep', ui.cstep); renderCustomers(); const bar = document.querySelector('#custBody .cstepbar'); if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' }); }
+  else if (act === 'cfil') { ui.keep = {}; ui.cfil = b.dataset.k; if (ui.cstep !== 'all') ui.cstep = 'orders'; renderCustomers(); }
   else if (act === 'srep') { ui.srep = b.dataset.k; renderCustomers(); }
   else if (act === 'csvsales') { exportSalesCsv(); }
   else if (act === 'csvledger') { exportLedgerCsv(); }
@@ -5725,7 +5760,7 @@ document.addEventListener('click', e => {
   else if (act === 'oshx') closeOrder();
   else if (act === 'todaytog') { if (NARROW.matches) { ui.todayOpen = !ui.todayOpen; renderCustomers(); } }
   else if (act === 'cfil' && b.closest('.sidep, .sidein')) { ui.keep = {}; ui.cfil = b.dataset.k; ui.cunpaid = false; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  else if (act === 'cunpaid') { ui.keep = {}; ui.cunpaid = true; ui.cfil = 'all'; ui.showDel = true; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (act === 'cunpaid') { ui.keep = {}; if (ui.cstep !== 'all') ui.cstep = 'orders'; ui.cunpaid = true; ui.cfil = 'all'; ui.showDel = true; renderCustomers(); const el = document.getElementById('custList'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'cmsgtog') { ui.cmsgOpen = ui.cmsgOpen || {}; ui.cmsgOpen[b.dataset.id] = !ui.cmsgOpen[b.dataset.id]; renderCustomers(); }
   else if (act === 'cview') { ui.custOpen[b.dataset.id] = !ui.custOpen[b.dataset.id]; renderCustomers(); }
   else if (act === 'cq') { const c = cust.find(x => x.id === b.dataset.id); const key = b.dataset.key; if (c && c.lines[key]) { const o = BY_ID[key.split('|')[0]].o[+key.split('|')[1]]; const L = c.lines[key]; let q = Math.round((L.q + (+b.dataset.d) * (o.st || 1)) * 100) / 100; if (o.mn && q > 0 && q < o.mn) q = +b.dataset.d < 0 ? 0 : o.mn; q = Math.max(0, q); const pl = { q }; if (L.oq == null) pl.oq = L.q; const q0 = L.q; updCust(c.id, { lines: { [key]: pl } });
