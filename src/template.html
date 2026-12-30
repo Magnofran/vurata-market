@@ -4439,10 +4439,9 @@ function orderListHtml(c) {
   if (total && done === total && st !== 'delivered') {
     const quiet = ask && !told;
     const bill = (cls, label) => '<a class="' + cls + '" target="_blank" rel="noopener" data-confsent="' + id + '" href="' + wa(custMsgTxt(c, 'bill')) + '">' + label + '</a>';
-    if (st === 'new' && acked(c)) { goBtn = true; foot += '<div class="oltell all"><b>All ' + total + ' picked. Next:</b><button type="button" class="' + (quiet ? 'osub ghost' : 'omain gonext') + '" data-act="tkgather" data-id="' + id + '"' + ro + '>Ordered from suppliers</button></div>'; }
-    else if (st === 'ordered' && ph) foot += '<div class="oltell all">' + (c.cf
-      ? '<b>Final bill already opened</b><span>If it never reached ' + esc(f) + ', send it now. Once delivered, tap Delivered at the top.</span>' + bill('osub ghost', 'Open final bill')
-      : '<b>All ' + total + ' picked. Next:</b>' + bill(quiet ? 'osub ghost' : 'omain gonext', 'Send final bill')) + '</div>';
+    /* the next step (mark as ordered, send the bill) lives in the guide at the top of the order, so the list repeats no button */
+    if (st === 'new' && acked(c)) goBtn = true;
+    else if (st === 'ordered' && ph && c.cf) foot += '<div class="oltell all"><b>Final bill already opened</b><span>If it never reached ' + esc(f) + ', send it again from the steps at the top. Once delivered, tap Delivered at the top.</span></div>';
   }
   const saveBlk = total && st !== 'delivered' && st !== 'cancelled' ? '<div class="olsave' + (done === total || st === 'new' ? ' ok' : '') + '"><span>' + (st === 'new' ? 'Checked what ' + esc(f) + ' ordered?' : done === total ? '✓ Every item is checked.' : (total - done) + ' item' + (total - done > 1 ? 's' : '') + ' left to check: tick it, or tap Not found.') + '</span><button type="button" class="og-main" data-act="olsave" data-id="' + id + '">' + (st === 'new' ? 'Save' : 'Save and continue') + '</button></div>' : '';
   const sub = [rule === 'refund' ? 'If unavailable: leave it out' : rule === 'swap' ? 'If unavailable: swap it' : '', st === 'new' && dlNow().cutoff ? 'changes until ' + cutLabel(dlNow().cutoff) : ''];
@@ -6634,7 +6633,7 @@ function tkStaffHtml(c, noGather) {
   let body = '';
   if (tab === 'late') body = '<span class="tks-k">New arrival time, counted from now</span>' + times('tklate', false) + (m.late ? '<p>Their tracker says late, arriving about <b>' + esc(tkTime(m.late, false)) + '</b>.</p>' + tell('late') + soft('tkunlate', 'Remove late notice') : '<p>Their tracker changes to “Running a little late” with this time.</p>');
   else if (m.stage === 0) body = !m.ok ? '<p>Send the acknowledgement. Their tracker then shows “Order confirmed”.</p><p><b>They were told:</b> usually within 1 hour, 3 at the latest (7 AM to 9 PM), counted from when they sent it.</p>'
-    : noGather ? '<p>Their tracker shows “Order confirmed”. It moves on when you tap “Ordered from suppliers” under the item list.</p>'
+    : noGather ? '<p>Their tracker shows “Order confirmed”. It moves on when you tap “Yes, mark as ordered” in the steps at the top.</p>'
     : '<p>Their tracker shows “Order confirmed”. Once you are buying from suppliers, tap below.</p>' + btn('tkgather', 'Ordered from suppliers', '', true);
   else if (m.stage === 1) body = btn('tkpack', 'Start packing', '', true);
   else if (m.stage === 2) body = '<span class="tks-k">Pick the ride, then time to the door</span><div class="tks-row veh">' + [['bike', 'Bike'], ['van', 'Truck']].map(v => btn('tkveh', v[1], ' data-v="' + v[0] + '" aria-pressed="' + (veh === v[0]) + '"')).join('') + '</div>' + times('tkgo', true) + soft('tkunpack', 'Undo packing');
