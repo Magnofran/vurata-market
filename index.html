@@ -2369,6 +2369,11 @@ body { margin: 0; padding-inline: 8px; }
 .cstepb[aria-pressed="true"] { background: var(--ink); color: var(--bg); } .cstepb[aria-pressed="true"] small, .cstepb[aria-pressed="true"].all b { color: inherit; opacity: .75; }
 .cstepb[aria-pressed="true"] > i { border-color: currentColor; color: inherit; } .cstepb.hot[aria-pressed="true"] > i::after { box-shadow: 0 0 0 2px var(--ink); }
 @media (max-width: 699px) { .cstepbar { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; } .cstepbar::-webkit-scrollbar { display: none; } .cstepb { flex: 0 0 auto; scroll-snap-align: start; min-height: 54px; } .cstepb small { overflow: visible; } }
+/* Deliveries: the day's windows at a glance, then the stops under their window */
+.runwins { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 14px 0 4px; }
+.runwins span { display: grid; gap: 1px; padding: 8px 10px; border: 1px dashed var(--line-dark); color: var(--muted); font-size: 12px; }
+.runwins span.on { border-style: solid; background: var(--surface-2); color: var(--ink); } .runwins b { font-size: 13px; } .runwins em { font-style: normal; font-weight: 700; margin-top: 2px; }
+.runwin { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 8px; font-size: 13px; } .runwin b { font-size: 14px; } .runwin span { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -3560,7 +3565,7 @@ const kband = (title, fig, sub, prog, extra, tog) => '<div class="kband' + (tog 
 const kmain = (inner, attrs, tag) => tag === 'a' ? '<a class="omain" ' + attrs + '>' + inner + '</a>' : '<button type="button" class="omain" ' + attrs + '>' + inner + '</button>';
 function custSide() { if (!cust.length) return ''; const n = x => cust.filter(c => c.status === x).length; const toCollect = cust.reduce((t, c) => t + dueOf(c), 0);
   const today = runStops(runToday()); const byDrv = drivers.map(d => [d, today.filter(c => drvOf(c) === d.id).length]).filter(x => x[1]); const noDrv = drivers.length ? today.filter(c => !drvOf(c)).length : 0;
-  const jumps = [['#custList', 'Orders'], ['#combCard', 'Combined order'], ['#driverCard', 'Delivery run'], ['#importCard', 'Import an order'], ['#salesCard', 'Sales'], ['#inviteCard', 'Invite customers']];
+  const jumps = [['#custList', 'Orders'], ['#combCard', 'Combined order'], ['#driverCard', 'Deliveries'], ['#importCard', 'Import an order'], ['#salesCard', 'Sales'], ['#inviteCard', 'Invite customers']];
   const lastBk = +(LS.get('mumu-lastbackup') || 0); const bkDue = Date.now() - lastBk > 30 * 864e5;
   const bkNudge = bkDue ? '<button type="button" class="bknudge" data-act="backup"><span><b>Download this month\'s backup</b><small>' + (lastBk ? 'Last one ' + Math.floor((Date.now() - lastBk) / 864e5) + ' days ago' : 'No backup yet on this device') + '. A file on your computer, on top of the nightly copies.</small></span><em>Download</em></button>' : '';
   return '<div class="card sidecard kcard todaycard' + (ui.todayOpen ? ' open' : '') + '" style="--sc:var(--gold)">' + kband('Today', new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }), cust.filter(c => c.status === 'new').length + ' to confirm · ' + fmtRp(toCollect) + ' to collect · ' + today.length + (today.length === 1 ? ' stop' : ' stops') + ' today', null, '', 'data-act="todaytog" aria-expanded="' + !!ui.todayOpen + '"') + bkNudge + moneyLine() + routineHtml() +
@@ -4306,7 +4311,7 @@ function overviewHtml() {
   const areaRows = Object.keys(by).sort((a, b) => by[b] - by[a] || a.localeCompare(b)).map(z => [z, by[z], false]);
   const brkCol = (title, rows) => rows.length ? '<div class="brk"><h4>' + title + '</h4><ul>' + rows.map(r => '<li' + (r[2] ? ' class="neg"' : '') + '><span>' + esc(r[0]) + '</span><b class="num">' + r[1] + '</b></li>').join('') + '</ul></div>' : '';
   const brkHtml = (d, a) => (d.length || a.length) ? '<div class="brkgrid">' + brkCol('Deliveries by day', d) + brkCol('Deliveries by area', a) + '</div>' : '';
-  return boardHtml() + pickupHtml(); /* the next action sits above everything; counts and Paste live in the Today panel */
+  return pickupHtml(); /* the day board now lives inside Deliveries (driverHtml); the next action sits above everything; counts and Paste live in the Today panel */
 }
 function packState(c, comp) { let n = 0, done = 0; comp.groups.forEach(g => g.lines.forEach(ln => { if (ln.st === 'x') return; n++; if (c.pk && c.pk[ln.key]) done++; })); return { n, done }; }
 const ID_SLOT = { 'Morning (10 AM to 2 PM)': 'Pagi (10.00-14.00)', 'Afternoon (2 to 6 PM)': 'Siang (14.00-18.00)', 'Evening (6 to 10 PM)': 'Malam (18.00-22.00)', 'Late morning (10:30 to 12)': 'Menjelang siang (10.30-12.00)', 'Afternoon (12 to 4)': 'Siang (12.00-16.00)', 'Evening (4 to 7)': 'Sore (16.00-19.00)' };
@@ -4351,21 +4356,27 @@ function driverHtml() {
   if (!cust.some(c => c.status !== 'delivered' && c.status !== 'cancelled')) return ''; ui.stopOpen = ui.stopOpen || {};
   const t0 = runToday(), tm = isoOf(new Date(Date.now() + 864e5)), day = runDayOf(); const dis = canWrite ? '' : ' disabled';
   const cnt = d => runStops(d).length; const chip = (d, lb) => '<button type="button" class="runchip" data-act="runday" data-d="' + d + '" aria-pressed="' + (day === d) + '">' + lb + ' <b>' + cnt(d) + '</b></button>';
-  const other = day !== t0 && day !== tm;
-  const days = '<div class="runday">' + chip(t0, 'Today') + chip(tm, 'Tomorrow') + '<label class="runchip rundate' + (other ? '" aria-pressed="true' : '') + '">' + (other ? esc(fmtDate(day)) + ' <b>' + cnt(day) + '</b>' : 'Other day') + '<input type="date" id="runDate" value="' + day + '"></label></div>';
+  const nextBooked = [...new Set(cust.filter(c => c.status !== 'delivered' && c.status !== 'cancelled' && c.need > tm).map(c => c.need))].sort()[0];
+  const nbLab = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const other = day !== t0 && day !== tm && day !== nextBooked;
+  const days = '<div class="runday">' + chip(t0, 'Today') + chip(tm, 'Tomorrow') + (nextBooked ? chip(nextBooked, esc(nbLab(nextBooked))) : '') + '<label class="runchip rundate' + (other ? '" aria-pressed="true' : '') + '">' + (other ? esc(fmtDate(day)) + ' <b>' + cnt(day) + '</b>' : 'Other day') + '<input type="date" id="runDate" value="' + day + '"></label></div>';
   const drvMgr = '<div class="drvmgr"><span class="lgl">Drivers</span><div class="drvlist">' + drivers.map(d => '<span class="drvtag">🛵 ' + esc(d.n) + ' <small>+' + esc(d.wa) + '</small><button type="button" class="x" data-act="drvdel" data-id="' + esc(d.id) + '" aria-label="Remove ' + esc(d.n) + '"' + dis + '>&times;</button></span>').join('') +
     (ui.drvAdd ? '<span class="drvform"><input id="drvName" placeholder="Name, e.g. Wayan" autocomplete="off"><input id="drvWa" inputmode="tel" placeholder="WhatsApp, e.g. 0812 3456 7890" autocomplete="off"><button type="button" class="btn sm" data-act="drvsave">Save</button><button type="button" class="btn ghost sm" data-act="drvadd">Cancel</button></span>' : '<button type="button" class="btn ghost sm" data-act="drvadd"' + dis + '>+ Add driver</button>') + '</div></div>';
   const stops = runStops(day);
   const pick = c => drivers.length > 1 ? '<div class="drvpick" role="group" aria-label="Driver for ' + orderNo(c) + '">' + drivers.map(d => '<button type="button" data-act="drvset" data-c="' + esc(c.id) + '" data-d="' + esc(d.id) + '" aria-pressed="' + (drvOf(c) === d.id) + '"' + dis + '>🛵 ' + esc(d.n) + '</button>').join('') + '</div>' : '';
-  const rows = stops.map(c => {
+  const stopHtml = c => {
     const comp = compute(custState(c), 'sell'); const ps = packState(c, comp); const due = dueOf(c); const open = !!ui.stopOpen[c.id]; const ready = ps.n > 0 && ps.done === ps.n;
     const body = open ? '<div class="stopbody">' + ((c.pin || c.addr) ? '<a class="maplink" target="_blank" rel="noopener" href="' + mapUrl(c) + '">Open map</a>' : '') + comp.groups.map(g => g.lines.filter(ln => ln.st !== 'x').map(ln => {
       const wt = ln.o.est || ln.o.u === 'kg'; const aq = (c.lines[ln.key] || {}).aq; const un = esc(UNIT_EN[ln.o.u] || ln.o.u);
       return '<div class="prow"><label class="check"><input type="checkbox" data-cpk="' + esc(c.id) + '|' + esc(ln.key) + '"' + (c.pk && c.pk[ln.key] ? ' checked' : '') + dis + '><span>' + esc(nmBoth(ln.it)) + ' <small>' + fmtQty(ln.q0) + ' ' + un + ' ordered</small></span></label>' +
         (wt ? '<span class="lpr">Weighed <input data-caq="' + esc(c.id) + '|' + esc(ln.key) + '" inputmode="decimal" value="' + (aq ? fmtQty(aq) : '') + '" placeholder="' + fmtQty(ln.q0) + '"' + dis + '> ' + un + '</span>' : '') + '</div>';
-    }).join('')).join('') + '<div class="actions full"><button type="button" class="btn ghost sm" data-act="packall" data-id="' + esc(c.id) + '"' + dis + '>Mark all packed</button></div></div>' : '';
-    return '<div class="stop' + (ready ? ' ready' : '') + '"><button type="button" class="stophead" data-act="stopopen" data-id="' + esc(c.id) + '" aria-expanded="' + open + '"><span class="sh1"><b><span class="ono sm">' + orderNo(c) + '</span> ' + esc(c.name || 'Customer') + '</b><span>' + esc([c.zone ? zoneLabel(c.zone) : '', c.slot || ''].filter(Boolean).join(' - ') || 'No area') + (c.need && c.need < t0 ? ' · overdue' : '') + '</span></span><span class="sh2"><em class="packpill' + (ready ? ' ok' : '') + '">' + (ready ? 'Packed' : ps.done + '/' + ps.n + ' packed') + '</em><span class="num">' + (due > 0 ? 'Collect ' + fmtRp(due) : 'Paid') + '</span></span></button>' + pick(c) + body + '</div>';
-  }).join('');
+    }).join('')).join('') + '<div class="actions duo"><button type="button" class="btn ghost sm" data-act="packall" data-id="' + esc(c.id) + '"' + dis + '>Mark all packed</button><button type="button" class="btn ghost sm" data-act="nxopen" data-id="' + esc(c.id) + '">Open order</button></div></div>' : '';
+    return '<div class="stop' + (ready ? ' ready' : '') + '"><button type="button" class="stophead" data-act="stopopen" data-id="' + esc(c.id) + '" aria-expanded="' + open + '"><span class="sh1"><b><span class="ono sm">' + orderNo(c) + '</span> ' + esc(c.name || 'Customer') + '</b><span>' + esc(c.zone ? zoneLabel(c.zone) : 'No area') + (c.need && c.need < t0 ? ' · overdue' : '') + '</span></span><span class="sh2"><em class="packpill' + (ready ? ' ok' : '') + '">' + (ready ? 'Packed' : ps.done + '/' + ps.n + ' packed') + '</em><span class="num">' + (due > 0 ? 'Collect ' + fmtRp(due) : 'Paid') + '</span></span></button>' + pick(c) + body + '</div>';
+  };
+  /* stops grouped by delivery window: the old day board and the run list in one place */
+  const wins = ['m', 'a', 'e', 'x'].filter(w => w !== 'x' || stops.some(c => winOf(c.slot) === 'x'));
+  const winSum = stops.length ? '<div class="runwins">' + wins.map(w => { const n = stops.filter(c => winOf(c.slot) === w).length; return '<span class="' + (n ? 'on' : '') + '"><b>' + WIN[w][0] + '</b><small>' + WIN[w][1] + '</small><em class="num">' + (n ? n + (n === 1 ? ' stop' : ' stops') : 'Free') + '</em></span>'; }).join('') + '</div>' : '';
+  const rows = wins.map(w => { const cs = stops.filter(c => winOf(c.slot) === w); return cs.length ? '<div class="runwin"><b>' + WIN[w][0] + '</b> <span>' + WIN[w][1] + '</span></div>' + cs.map(stopHtml).join('') : ''; }).join('');
   const lang = '<span class="seg" role="group" aria-label="Driver message language"><button type="button" data-act="dlang" data-l="id" aria-pressed="' + ((ui.dlang || 'id') === 'id') + '">Bahasa</button><button type="button" data-act="dlang" data-l="en" aria-pressed="' + (ui.dlang === 'en') + '">English</button></span>';
   const msgCard = (key, drv, list) => { const t = driverMsg(list, drv, day); const sum = list.reduce((s, c) => s + dueOf(c), 0); const tid = 'drvTxt-' + key; const wa = drv && drv.wa ? 'https://api.whatsapp.com/send?phone=' + drv.wa + '&text=' + encodeURIComponent(t) : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(t);
     return '<div class="drvmsg' + (drv ? '' : ' none') + '"><div class="drvmsg-h"><b>' + (drv ? '🛵 ' + esc(drv.n) : drivers.length ? '⚠️ No driver yet' : 'Driver message') + '</b><span>' + list.length + ' stop' + (list.length === 1 ? '' : 's') + (sum > 0 ? ' · collect ' + fmtRp(sum) : '') + '</span></div>' +
@@ -4378,7 +4389,7 @@ function driverHtml() {
       msgs = groups.map(g => msgCard(g[0].id, g[0], g[1])).join('') + (un.length ? msgCard('un', null, un) + '<p class="hint">Choose a driver on ' + (un.length === 1 ? 'this stop' : 'these ' + un.length + ' stops') + ' above, and their message updates.</p>' : ''); }
   }
   const packedN = stops.filter(c => { const ps = packState(c, compute(custState(c), 'sell')); return ps.n > 0 && ps.done === ps.n; }).length; const collectN = stops.reduce((t, c) => t + dueOf(c), 0);
-  return '<div class="card kcard" id="driverCard" style="--sc:var(--gr)">' + kband('Delivery run', stops.length + (stops.length === 1 ? ' stop' : ' stops'), stops.length ? packedN + ' of ' + stops.length + ' packed' + (collectN > 0 ? ' · collect <b>' + fmtRp(collectN) + '</b>' : '') : 'Nothing to deliver', stops.length ? Math.round(packedN / stops.length * 100) : null, days) + drvMgr +
+  return '<div class="card kcard" id="driverCard" style="--sc:var(--gr)">' + kband('Deliveries', stops.length + (stops.length === 1 ? ' stop' : ' stops'), stops.length ? packedN + ' of ' + stops.length + ' packed' + (collectN > 0 ? ' · collect <b>' + fmtRp(collectN) + '</b>' : '') : 'Nothing to deliver', stops.length ? Math.round(packedN / stops.length * 100) : null, days) + winSum + drvMgr +
     (stops.length ? '<p class="hint" style="margin:12px 0 10px">Tap a stop to pack it. Tick each item as it goes in the box, and type the weighed amount for fresh items.' + (drivers.length > 1 ? ' Pick a driver on each stop.' : '') + '</p>' + rows +
       '<div class="msg-head" style="margin-top:16px"><span class="lgl" style="margin:0">Driver messages</span>' + lang + '</div><div class="drvmsgs">' + msgs + '</div>' +
       (() => { const all = cust.filter(c => c.need === day && c.status !== 'cancelled'); const cur = all.find(c => c.dcs) ; return '<div class="runcost"><label><span class="lgl" style="margin:0">Run cost</span><span class="hint">One driver or Gojek for the whole run? Enter it once and it splits evenly over the ' + all.length + ' stop' + (all.length === 1 ? '' : 's') + '.</span></label><span class="lpr">Rp <input data-runcost="' + day + '" inputmode="numeric" placeholder="e.g. 80000" value="' + (cur ? String(cur.dcs) : '') + '"' + dis + '></span></div>'; })()
@@ -4818,7 +4829,7 @@ function renderCustomers() {
   const sidein = narrow && side ? '<div class="sidein">' + side + '</div>' : '';
   const flow = !steps || cs === 'all'
     ? (steps ? nextBarHtml() + stepBarHtml(steps, 'all') : '') + imp + (ready ? '' : overviewHtml()) + sidein + list + (ready ? overviewHtml() : '') + comb + driverHtml() + inviteFinal
-    : nextBarHtml() + stepBarHtml(steps, cs) + ({ orders: imp + sidein + list, buy: comb, deliver: overviewHtml() + driverHtml(), biz: inviteFinal })[cs];
+    : nextBarHtml() + stepBarHtml(steps, cs) + ({ orders: imp + sidein + list, buy: comb, deliver: driverHtml() + overviewHtml(), biz: inviteFinal })[cs];
   host.innerHTML = narrow ? '<div class="stack">' + flow + '</div>' : sideWrap(flow, side); pinOpenRows(host);
   const sc = ui.sheet && cust.find(x => x.id === ui.sheet); syncSheet(sc ? rowHtml(sc, true) : '', sc);
   const ta = document.getElementById('importTxt'); if (ta && prevTxt) ta.value = prevTxt;
@@ -5629,7 +5640,7 @@ document.addEventListener('click', e => {
   else if (act === 'dzstarter') { const dl = dlNow(); const have = dl.zones.map(z => z.n); const add = DL_STARTER.filter(x => !have.includes(x[0])).map(x => ({ n: x[0], fee: x[1] })); dlSave({ zones: dl.zones.concat(add) }); renderLedger(); toast(add.length + ' area' + (add.length > 1 ? 's' : '') + ' added. Set the fees to yours.'); }
   else if (act === 'dlang') { ui.dlang = b.dataset.l; renderCustomers(); }
   else if (act === 'drvset') { const c = cust.find(x => x.id === b.dataset.c); if (c) updCust(c.id, { drv: c.drv === b.dataset.d ? '' : b.dataset.d }); }
-  else if (act === 'runday') { ui.runDay = b.dataset.d; renderCustomers(); }
+  else if (act === 'runday') { ui.runDay = ui.bday = b.dataset.d; renderCustomers(); }
   else if (act === 'drvadd') { ui.drvAdd = !ui.drvAdd; renderCustomers(); if (ui.drvAdd) { const n = document.getElementById('drvName'); if (n) n.focus(); } }
   else if (act === 'drvsave') { const n = (document.getElementById('drvName') || {}).value || '', w = digitsOf((document.getElementById('drvWa') || {}).value || ''); if (!n.trim()) { toast('Give the driver a name first.'); return; } if (w.length < 9) { toast('Type the driver\'s WhatsApp number.'); return; } drivers.push({ id: 'd' + Date.now().toString(36), n: n.trim().slice(0, 30), wa: w }); ui.drvAdd = false; saveDrivers(); toast('Driver saved.'); }
   else if (act === 'drvdel') { const d = drivers.find(x => x.id === b.dataset.id); drivers = drivers.filter(x => x.id !== b.dataset.id); saveDrivers(); if (d) toast('Removed ' + d.n + '.'); }
@@ -5799,7 +5810,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'importFile') { importFiles(t.files); t.value = ''; }
   else if (t.id === 'unpaidOnly') { ui.keep = {}; ui.cunpaid = t.checked; renderCustomers(); }
   else if (t.dataset && t.dataset.ced) { const i = t.dataset.ced.indexOf('|'); custEdit(t.dataset.ced.slice(0, i), t.dataset.ced.slice(i + 1), t.value); }
-  else if (t.id === 'runDate') { if (t.value) { ui.runDay = t.value; renderCustomers(); } }
+  else if (t.id === 'runDate') { if (t.value) { ui.runDay = ui.bday = t.value; renderCustomers(); } }
   else if (t.matches && t.matches('select[data-drvfor]')) { updCust(t.dataset.drvfor, { drv: t.value }); }
   else if (t.id === 'bankTxt') { bankTxt = t.value.slice(0, 400); LS.set('mumu-bank', bankTxt); if (db) { custChain = custChain.then(() => db.doc('settings/host').set({ wa: myWA, bank: bankTxt })).catch(() => {}); } toast('Payment details saved.'); renderCustomers(); }
   else if (t.matches('input[data-cfee]')) { const raw = String(t.value).replace(/\D/g, ''); updCust(t.dataset.cfee, { fee: raw === '' ? null : parseInt(raw, 10) }); }
