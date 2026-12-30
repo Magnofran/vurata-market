@@ -2666,6 +2666,29 @@ html.pc-lock, html.pc-lock body { overflow: hidden; }
 .pclg-r { display: flex; justify-content: space-between; gap: 12px; } .pclg-r > span:first-child { min-width: 0; overflow-wrap: break-word; } .pclg-r .num { white-space: nowrap; }
 .pclg-r em { font-style: normal; font-weight: 700; margin-left: 4px; } .pclg-r.up em, .pclg-r.up b { color: var(--danger); } .pclg-r.down em, .pclg-r.down b { color: var(--ok); }
 .pclg-same { font-size: 12px; color: var(--muted); }
+/* agreed price changes on the bill */
+.adjs { display: grid; gap: 8px; margin: 12px 0 4px; padding: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); }
+.adjh { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .adjh > span { display: grid; gap: 1px; } .adjh b { font-size: 13.5px; } .adjh small { font-size: 12px; color: var(--muted); }
+.adjnew { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; } .adjnew:hover { background: var(--surface-2); border-color: var(--line-dark, var(--muted)); }
+.adjr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 9px 10px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--muted); }
+.adjr.up { border-left-color: var(--danger); } .adjr.down { border-left-color: var(--ok); }
+.adjt { display: grid; gap: 1px; min-width: 0; } .adjt b { font-size: 13.5px; overflow-wrap: break-word; } .adjt small { font-size: 11.5px; color: var(--muted); }
+.adja { font-weight: 700; white-space: nowrap; } .adjr.up .adja { color: var(--danger); } .adjr.down .adja { color: var(--ok); }
+.adjx { width: 28px; height: 28px; border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; } .adjx:hover { color: var(--danger); }
+.adjform { display: grid; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); animation: pcfade .18s ease-out; }
+.adjgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.adjgrid .lf { display: grid; gap: 4px; } .adjgrid .lf > span:first-child { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.adjgrid select, .adjgrid .adjnote input { height: 40px; width: 100%; }
+.adjnote { grid-column: 1 / -1; }
+.adjseg { display: inline-grid; grid-template-columns: 1fr 1fr; height: 40px; border: 1px solid var(--line); background: var(--surface-2); padding: 2px; }
+.adjseg button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.adjseg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(11, 18, 32, .12), 0 0 0 1px var(--line); }
+.adjseg button[data-v="up"][aria-checked="true"] { color: var(--danger); } .adjseg button[data-v="down"][aria-checked="true"] { color: var(--ok); }
+.adjamt { height: 40px; } .adjamt.up { color: var(--danger); } .adjamt.down { color: var(--ok); } .adjamt input { font-weight: 700; }
+.adjacts { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.adjhint { margin: 0; font-size: 12px; color: var(--muted); }
+.pseen { display: inline-block; margin-left: 6px; font-style: normal; color: var(--warn); font-weight: 600; }
+.pseenfix { margin-left: 6px; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -3347,6 +3370,7 @@ function compute(state, mode) {
   }
   if (out) warnings.push({ sid: '', text: out + ' line' + (out > 1 ? 's are' : ' is') + ' marked out of stock and not counted in the total.' });
   const list = SUP_ORDER.filter(s => groups[s]).map(s => groups[s]);
+  const adjL = mode === 'sell' && state.adj ? Object.keys(state.adj).map(k => state.adj[k]).filter(a => a && +a.a).sort((x, y) => (x.at || 0) - (y.at || 0)) : []; const adjSum = adjL.reduce((t, a) => t + (+a.a || 0), 0);
   let fee = 0, feeKnown = true, free = false, toFree = 0, codeUsed = '', codeSaved = 0, codeText = ''; const m = state.meta || {}; const zone = m.zone || '';
   if (mode === 'sell' && (zone || +m.fee > 0)) {
     const dl = dlNow();
@@ -3354,7 +3378,7 @@ function compute(state, mode) {
     else { const z = zone === '__other' ? null : dl.zones.find(x => x.n === zone); if (!z || z.fee == null) feeKnown = false; else { fee = z.fee; const lo = zoneLo(z); if (lo && total < lo.u) fee = lo.f; const fa = freeAt(zone); if (fa > 0 && total >= fa) { fee = 0; free = true; } else if (fa > 0 && fee > 0) toFree = fa - total; } }
     if (feeKnown && !free && fee > 0 && m.fee === undefined && m.dcode && !codeWhy(m.dcode, total)) { const cd = codeFind(m.dcode); const nf = codeFee(cd, fee); codeSaved = fee - nf; fee = nf; codeUsed = cd.c; codeText = codeWhat(cd); toFree = 0; if (fee === 0) free = true; }
   }
-  return { groups: list, total, unpriced, w, v, noMeasure, kgQty, unitQty, count, warnings, out, fee, feeKnown, free, toFree, zone, codeUsed, codeSaved, codeText, grand: total + fee };
+  return { groups: list, total, unpriced, w, v, noMeasure, kgQty, unitQty, count, warnings, out, fee, feeKnown, free, toFree, zone, codeUsed, codeSaved, codeText, adj: adjSum, adjs: adjL, grand: total + fee + adjSum };
 }
 /* A product's name in one language: English, or Indonesian for customers who ordered in Bahasa */
 function nameIn(it, lang) { const e = (it.e || '').trim(), n = it.n.trim(), ni = (it.ni || '').trim(); const f = x => nmCase(x).replace(/^[a-z]/, c => c.toUpperCase());
@@ -3474,6 +3498,7 @@ function isEdited(it) { const o = (ledger.ov || {})[it.id]; if (!o) return false
 /* ================= state + persistence ================= */
 let S = blankState();
 let pending = {}; let flushTimer = null; let writeChain = Promise.resolve();
+let pcPrivReady = false; /* set once the private supplier prices are loaded, so order prices are never locked from an incomplete list */
 let db = null, ref = null, docExists = false, userCap = null, dlCap = null, assetsCap = null, myId = null, canWrite = true, profiles = {};
 const ui = { view: 'pick', sup: 'all', cat: 'all', q: '', picked: false, open: {}, limit: 80, lang: 'id', orderDirty: true, shareDirty: true, confirmClear: false, noteOpen: {}, priceEdit: {}, fav: false, histOpen: {}, delConfirm: {} };
 let favs = {}, hist = [], favRef = null, favChain = Promise.resolve();
@@ -4426,6 +4451,45 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   return '<section class="oguide' + (now === 'done' ? ' ok' : '') + '" aria-label="What to do now"><div class="og-top"><span class="og-k">' + (now === 'done' ? 'Finished' : 'Step ' + (ix + 1) + ' of ' + steps.length) + '</span><span class="og-bar" aria-hidden="true">' + bar + '</span></div>' +
     '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts' + (now !== 'done' && !calm ? ' needin' : '') + '">' + acts + '</div>' : '') +
     '<p class="og-next">' + (now === 'done' ? '' : next ? 'Next: ' + esc(next[1]) : 'This is the last step') + '</p></section>'; }
+/* ===== Prices locked at order time, and agreed price changes as their own bill lines =====
+   An order keeps the price its customer saw on every line (ps), whatever later happens in the Ledger or a price check.
+   A change agreed with the customer is added as its own line (up or down), tied to an item or with a short note. */
+const adjList = c => Object.keys((c && c.adj) || {}).map(k => Object.assign({ id: k }, c.adj[k])).filter(a => a && +a.a).sort((x, y) => (x.at || 0) - (y.at || 0));
+const lockedOnce = new Set();
+function lockOpenOrders() { if (cmode || !canWrite || !db) return;
+  cust.forEach(c => { if ((c.status !== 'new' && c.status !== 'ordered') || lockedOnce.has(c.id)) return; lockedOnce.add(c.id); const patch = {};
+    Object.keys(c.lines || {}).forEach(k => { const L = c.lines[k]; if (!L || !(+L.q > 0) || +L.ps > 0 || +L.p > 0) return; const it = BY_ID[k.split('|')[0]]; const o = it && it.o[+k.split('|')[1]]; if (o && +o.sp > 0) patch[k] = { ps: o.sp }; });
+    if (!Object.keys(patch).length) return; Object.keys(patch).forEach(k => { c.lines[k].ps = patch[k].ps; });
+    custChain = custChain.then(() => db.doc('customers/' + c.id).update({ lines: patch })).catch(() => {}); }); }
+/* the price on each line as the order arrives: today's list price, with what the customer's phone showed kept beside it */
+function lockLines(lines) { Object.keys(lines || {}).forEach(k => { const L = lines[k]; const it = BY_ID[k.split('|')[0]]; const o = it && it.o[+k.split('|')[1]]; if (L && o && +o.sp > 0 && !(+L.ps > 0)) L.ps = o.sp; if (L && +L.pseen > 0 && L.pseen === L.ps) delete L.pseen; }); return lines; }
+function adjHtml(c) { if (c.status === 'cancelled') return ''; const id = esc(c.id), ro = canWrite ? '' : ' disabled', f = esc(firstName(c)); const list = adjList(c); const fm = (ui.adjF || {})[c.id];
+  const comp = compute(custState(c), 'sell'); const items = [].concat(...comp.groups.map(g => g.lines));
+  const rows = list.map(a => { const it = a.k && BY_ID[a.k.split('|')[0]]; return '<div class="adjr ' + (a.a > 0 ? 'up' : 'down') + '"><span class="adjt"><b>' + esc(a.t || (it ? nmBoth(it) : 'Price change')) + '</b><small>' + esc([it && a.t !== nmBoth(it) ? nmBoth(it) : '', a.by || '', a.at ? pcDayWord(a.at) : ''].filter(Boolean).join(' · ')) + '</small></span><span class="num adja">' + (a.a > 0 ? '+' : '−') + fmtRp(Math.abs(a.a)).replace(' ', '\u00a0') + '</span><button type="button" class="adjx" data-act="adjdel" data-id="' + id + '" data-a="' + esc(a.id) + '" aria-label="Remove this line"' + ro + '>&times;</button></div>'; }).join('');
+  let form = '';
+  if (fm) { const dir = fm.dir === 'up' ? 'up' : 'down';
+    form = '<div class="adjform"><div class="adjgrid"><label class="lf"><span>About</span><select data-adjf="k" data-id="' + id + '"><option value="">Not one item (write a note)</option>' + items.map(ln => '<option value="' + esc(ln.key) + '"' + (fm.k === ln.key ? ' selected' : '') + '>' + esc(nmBoth(ln.it)) + '</option>').join('') + '</select></label>' +
+      '<div class="lf"><span>Change</span><div class="adjseg" role="radiogroup"><button type="button" role="radio" data-act="adjdir" data-id="' + id + '" data-v="down" aria-checked="' + (dir === 'down') + '">Lower</button><button type="button" role="radio" data-act="adjdir" data-id="' + id + '" data-v="up" aria-checked="' + (dir === 'up') + '">Higher</button></div></div>' +
+      '<label class="lf"><span>Amount</span><span class="lpr adjamt ' + dir + '">' + (dir === 'up' ? '+' : '−') + ' Rp <input data-adjf="a" data-id="' + id + '" inputmode="numeric" value="' + esc(fm.a ? Number(fm.a).toLocaleString('id-ID') : '') + '" placeholder="0" autocomplete="off"></span></label>' +
+      '<label class="lf adjnote"><span>Note for the bill' + (fm.k ? ' (optional)' : '') + '</span><input data-adjf="t" data-id="' + id + '" value="' + esc(fm.t || '') + '" maxlength="70" placeholder="' + (dir === 'up' ? 'e.g. Bigger pumpkin, agreed on WhatsApp' : 'e.g. Price you saw when ordering') + '"></label></div>' +
+      '<div class="adjacts"><button type="button" class="og-main" data-act="adjadd" data-id="' + id + '"' + ro + '>Add to the bill</button><button type="button" class="og-alt" data-act="adjcancel" data-id="' + id + '">Cancel</button></div>' +
+      '<p class="adjhint">Agree it with ' + f + ' first. It shows on the bill as its own line, and the prices on the order stay as ' + f + ' saw them.</p></div>'; }
+  return '<div class="adjs"><div class="adjh"><span><b>Agreed price changes</b><small>' + (list.length ? list.length + ' on this bill' : 'Order prices stay as ' + f + ' saw them') + '</small></span>' + (fm ? '' : '<button type="button" class="adjnew" data-act="adjnew" data-id="' + id + '"' + ro + '>+ Add a line</button>') + '</div>' + rows + form + '</div>'; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act^="adj"]'); if (!b) return; const a = b.dataset.act, id = b.dataset.id; const c = cust.find(x => x.id === id); if (!c) return; ui.adjF = ui.adjF || {};
+  if (a === 'adjnew') { ui.adjF[id] = { k: b.dataset.k || '', dir: b.dataset.dir || 'down', a: b.dataset.amt || '', t: b.dataset.t || '' }; renderCustomers(); requestAnimationFrame(() => { const el = document.querySelector('#ordSheet [data-adjf="a"][data-id="' + CSS.escape(id) + '"]') || document.querySelector('[data-adjf="a"][data-id="' + CSS.escape(id) + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } }); return; }
+  if (a === 'adjcancel') { delete ui.adjF[id]; renderCustomers(); return; }
+  if (a === 'adjdir') { const f = ui.adjF[id]; if (f) { f.dir = b.dataset.v; renderCustomers(); } return; }
+  if (a === 'adjdel') { const x = (c.adj || {})[b.dataset.a]; if (!x) return; updCust(id, { adj: { [b.dataset.a]: Object.assign({}, x, { a: 0, rm: Date.now() }) } }); toast('Line removed from the bill.', { label: 'Undo', fn: () => updCust(id, { adj: { [b.dataset.a]: x } }) }); return; }
+  if (a === 'adjadd') { const f = ui.adjF[id]; if (!f) return; const amt = +f.a; const t = (f.t || '').trim(); const it = f.k && BY_ID[f.k.split('|')[0]];
+    if (!(amt > 0)) { toast('Type the amount.'); return; } if (!it && !t) { toast('Pick the item or write a short note.'); return; }
+    const aid = 'a' + Date.now().toString(36); updCust(id, { adj: { [aid]: { t: t || nmBoth(it), k: f.k || '', a: f.dir === 'up' ? amt : -amt, by: pcName(), at: Date.now() } } }); delete ui.adjF[id];
+    toast((f.dir === 'up' ? 'Added +' : 'Added −') + fmtRp(amt) + ' to ' + firstName(c) + '\u2019s bill.'); return; }
+});
+document.addEventListener('input', e => { const t = e.target; if (!t.dataset || t.dataset.adjf === undefined) return; const f = (ui.adjF || {})[t.dataset.id]; if (!f) return;
+  if (t.dataset.adjf === 'a') { const raw = t.value.replace(/[^\d]/g, ''); f.a = raw ? parseInt(raw, 10) : ''; const v = f.a === '' ? '' : Number(f.a).toLocaleString('id-ID'); if (t.value !== v) { t.value = v; t.setSelectionRange(v.length, v.length); } }
+  else if (t.dataset.adjf === 't') f.t = t.value; });
+document.addEventListener('change', e => { const t = e.target; if (!t.dataset || t.dataset.adjf !== 'k') return; const f = (ui.adjF || {})[t.dataset.id]; if (f) f.k = t.value; });
+
 /* ===== Supplier price checks =====
    Each time we buy, staff confirm what each supplier charged, once per product (not per order line). Most prices stay the same,
    so every product starts on "Same". A changed price updates the cost (the markup stays), and orders already placed keep the
@@ -5020,7 +5084,7 @@ async function repeatOrder(id) { if (!canWrite) { toast('This copy is view-only.
   const lines = {}; let gone = 0; Object.keys(L.lines || {}).forEach(k => { const x = L.lines[k], it = BY_ID[k.split('|')[0]]; if (!(x.q > 0)) return; if (it && !it.hidden && !it.so && it.o[+k.split('|')[1]]) lines[k] = { q: x.q }; else gone++; });
   if (!Object.keys(lines).length) { toast('Nothing to repeat: those items are no longer available.'); return; }
   const at = Date.now(); const nid = 'c_' + at + Math.random().toString(36).slice(2, 5);
-  const rec = { lines, status: 'new', paid: false, inc: true, at, need: minNeed(), title: L.title || 'Order', rep: L.id, tk: tkNew(), no: Math.max(cust.length, ...cust.map(x => x.no || 0)) + 1 };
+  lockLines(lines); const rec = { lines, status: 'new', paid: false, inc: true, at, need: minNeed(), title: L.title || 'Order', rep: L.id, tk: tkNew(), no: Math.max(cust.length, ...cust.map(x => x.no || 0)) + 1 };
   ['name', 'phone', 'addr', 'pay', 'lang', 'zone', 'slot', 'pin', 'hn', 'fee'].forEach(k => { if (L[k] !== undefined && L[k] !== '') rec[k] = L[k]; });
   ui.cview = 'orders'; ui.person = ''; ui.cfil = 'all'; ui.cq = ''; ui.keep = ui.keep || {}; ui.keep[nid] = 1;
   try { if (db) await db.doc('customers/' + nid).set(rec); else { cust.unshift(Object.assign({ id: nid }, rec)); LS.set('mumu-cust', JSON.stringify(cust)); } } catch (e) { toast('Could not make the order. Try again.'); return; }
@@ -5051,13 +5115,13 @@ const b64u = str => { const bytes = new TextEncoder().encode(str); let bin = '';
 const unb64u = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0))); };
 const digitsOf = p => { let d = String(p || '').replace(/\D/g, ''); if (d.indexOf('0') === 0) d = '62' + d.slice(1); return d; };
 function makeCode(state) {
-  const l = []; Object.keys(state.lines).forEach(k => { const L = state.lines[k]; if (L && L.q > 0 && L.s !== 'x' && BY_ID[k.split('|')[0]]) l.push(L.ns ? [k, L.q, L.n || '', 1] : [k, L.q, L.n || '']); });
+  const l = []; Object.keys(state.lines).forEach(k => { const L = state.lines[k]; if (L && L.q > 0 && L.s !== 'x' && BY_ID[k.split('|')[0]]) { const o = BY_ID[k.split('|')[0]].o[+k.split('|')[1]]; const sp = o && +o.sp > 0 ? o.sp : 0; l.push(sp ? [k, L.q, L.n || '', L.ns ? 1 : 0, sp] : L.ns ? [k, L.q, L.n || '', 1] : [k, L.q, L.n || '']); } });
   const m = state.meta; const cp = compute(state, 'sell'); const dz = cp.zone ? { z: m.zone, f: cp.feeKnown ? cp.fee : null } : {}; return 'VM1:' + b64u(JSON.stringify(Object.assign({ v: 1, t: m.title, n: m.who, p: m.phone || '', a: m.addr, y: m.pay, d: m.need, x: m.notes, s: m.slot || '', l }, (cmode && typeof LANG !== 'undefined' && LANG === 'id') ? { lg: 'id' } : {}, dz, m.pin ? { pn: m.pin } : {}, m.dcode ? { dc: codeKey(m.dcode) } : {}, m.swap === 'refund' ? { w: 'r' } : {}, cmode ? { k: tkPending() } : {})));
 }
 function decodeCode(code) {
   try {
     const j = JSON.parse(unb64u(code.slice(code.indexOf(':') + 1))); if (!j || j.v !== 1 || !Array.isArray(j.l)) return null;
-    const lines = {}; j.l.slice(0, 300).forEach(a => { if (!Array.isArray(a)) return; const k = String(a[0]), q = +a[1]; const id = k.split('|')[0], ix = +k.split('|')[1]; if (BY_ID[id] && BY_ID[id].o[ix] && q > 0 && q < 1000) { lines[k] = { q: Math.round(q * 100) / 100, n: String(a[2] || '').slice(0, 120) }; if (a[3] === 1) lines[k].ns = true; } });
+    const lines = {}; j.l.slice(0, 300).forEach(a => { if (!Array.isArray(a)) return; const k = String(a[0]), q = +a[1]; const id = k.split('|')[0], ix = +k.split('|')[1]; if (BY_ID[id] && BY_ID[id].o[ix] && q > 0 && q < 1000) { lines[k] = { q: Math.round(q * 100) / 100, n: String(a[2] || '').slice(0, 120) }; if (a[3] === 1) lines[k].ns = true; if (+a[4] > 0 && +a[4] < 1e9) lines[k].pseen = Math.round(+a[4]); } });
     if (!Object.keys(lines).length) return null; const c = (x, n) => String(x || '').slice(0, n);
     const rec = { name: c(j.n, 60), phone: c(j.p, 24), addr: c(j.a, 200), pay: c(j.y, 60), need: c(j.d, 10), notes: c(j.x, 300), title: c(j.t, 60) || 'Order', lines, zone: c(j.z, 60), slot: c(j.s, 30), lang: j.lg === 'id' ? 'id' : 'en' }; if (/^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$/.test(String(j.pn || ''))) rec.pin = String(j.pn);
     if (TK_OK(j.k)) rec.tk = j.k; if (j.dc) rec.dcode = codeKey(j.dc); rec.swap = j.w === 'r' ? 'refund' : 'swap'; if (j.z) rec.fee = j.f === null || j.f === undefined ? null : Math.max(0, Math.min(1e7, Math.round(+j.f) || 0));
@@ -5129,7 +5193,7 @@ function renderShareC(comp) {
     '<aside class="sidecol side"><div class="card"><div class="msg-head"><h3>Order summary</h3></div>' + recapHtml + '</div></aside></div>';
 }
 function updateCBadge() { const n = cust.filter(c => c.status === 'new').length; const b = document.getElementById('cBadge'); if (b) { b.textContent = n; b.dataset.n = n; } }
-function custState(c) { return { meta: { title: c.title, who: c.name, phone: c.phone, addr: c.addr, pay: c.pay, need: c.need, notes: c.notes, zone: c.zone || '', slot: c.slot || '', pin: c.pin || '', fee: c.fee, dcode: c.dcode || '' }, lines: c.lines || {}, sup: {} }; }
+function custState(c) { return { meta: { title: c.title, who: c.name, phone: c.phone, addr: c.addr, pay: c.pay, need: c.need, notes: c.notes, zone: c.zone || '', slot: c.slot || '', pin: c.pin || '', fee: c.fee, dcode: c.dcode || '' }, lines: c.lines || {}, sup: {}, adj: c.adj || null }; }
 /* The confirmed bill IS the confirmation message: one message, sent once stock is checked. Customers see sections, never supplier names. */
 function payLines(c, comp) { const p = c.pay || '';
   if (/qris/i.test(p)) return ['💳 Payment: QRIS. Scan or save our QR code, then enter the total above:', QRIS_URL];
@@ -5183,6 +5247,7 @@ function billText(c, comp) {
   /* swaps and removed items: plain sentences that follow the choice the customer made when ordering, no new question */
   if (swd.size) { const pr = swapPairs(c).map(x => nameIn(BY_ID[x.from.split('|')[0]], id ? 'id' : 'en') + ' → ' + nameIn(BY_ID[x.k.split('|')[0]], id ? 'id' : 'en'));
     out.push('', id ? '_Barang yang kami ganti, sesuai pilihan Anda: ' + pr.join(', ') + '. Kualitas sama, dan Anda tidak membayar lebih._' : '_Swapped, as you asked: ' + pr.join(', ') + '. Same quality, and you don\'t pay more._'); }
+  if ((comp.adjs || []).length) { out.push('', id ? '*Penyesuaian harga*' : '*Price changes we agreed*'); comp.adjs.forEach(a => out.push('- ' + (a.t || '') + ': ' + (a.a > 0 ? '+' : '−') + fmtRp(Math.abs(a.a)))); }
   out.push('');
   if (hasDel(comp)) out.push('🚚 ' + (id ? 'Ongkir' : 'Delivery') + (c.zone && c.zone !== '__other' ? ' (' + zoneLabel(c.zone) + ')' : '') + ': ' + tr(delLine(comp)) + (c.dcode ? ' (' + (id ? 'kode ' : 'code ') + c.dcode + ')' : ''));
   out.push('*TOTAL: ' + fmtRp(comp.grand) + '*' + (hasDel(comp) && !comp.feeKnown ? (id ? ' + ongkir' : ' + delivery') : '') + (comp.unpriced ? (id ? ' (+ ' + comp.unpriced + ' barang belum ada harga)' : ' (+ ' + comp.unpriced + ' item(s) still to be priced)') : ''));
@@ -5280,7 +5345,7 @@ function stepBarHtml(steps, cs) {
     (x.n ? '<i aria-hidden="true">' + (x.ok ? '✓' : x.n) + '</i>' : '') + '<span><b>' + x.t + '</b><small>' + esc(x.d) + '</small></span></button>').join('') + '</nav>'; }
 /* where a jump link lands: the step that holds its section */
 const stepOfTarget = t => /^#(combCard|sup-)/.test(t) ? 'buy' : /^#(driverCard|pickCard)/.test(t) ? 'deliver' : /^#(salesCard|inviteCard|payCard|bizCard)/.test(t) ? 'biz' : /^#(custList|importCard)/.test(t) ? 'orders' : '';
-function renderCustomers() {
+function renderCustomers() { if (pcPrivReady) lockOpenOrders();
   const host = document.getElementById('custBody'); if (!host) return;
   const prevTxt = (document.getElementById('importTxt') || {}).value || '';
   const link = ARTIFACT_URL + (myWA ? '#f-' + myWA : '#f');
@@ -5316,9 +5381,10 @@ function renderCustomers() {
       const gone = removedLines(c); const shown = new Set();
       const goneHtml = list => list.map(r => { shown.add(r.key); return '<div class="cline2 gone th">' + clThumb(r.it) + '<div class="cl-top"><span class="cl-name">' + esc(nmBoth(r.it)) + '</span><span class="num cl-t">' + fmtRp(0) + '</span></div><div class="cl-sub"><span class="cl-meta">Removed · was ' + fmtQty(r.oq) + ' ' + esc(UNIT_EN[r.o.u] || r.o.u) + (swapPairs(c).some(x => x.from === r.key) ? ' · swapped' : '') + '</span>' + (swapRule(c) !== 'refund' && !(c.lines[r.key] || {}).ns && !swapPairs(c).some(x => x.from === r.key) && canWrite ? '<button type="button" class="backbtn" data-act="swapfor" data-id="' + esc(c.id) + '" data-key="' + esc(r.key) + '">⇄ Swap for…</button>' : '') + '<button type="button" class="backbtn" data-act="cqback" data-id="' + esc(c.id) + '" data-key="' + esc(r.key) + '"' + (canWrite ? '' : ' disabled') + '>↺ Bring back</button></div></div>'; }).join('');
       const rule = swapRule(c); det = '<div class="cdet">' + (rule ? '<p class="swaprule ' + rule + '"><b>If unavailable:</b> ' + (rule === 'refund' ? 'leave it out and refund it' : 'swap for the closest match. They never pay more; refund any difference.') + '</p>' : '') + comp.groups.map(g => '<div class="hsup sup-' + g.sid + '">' + SUPS[g.sid].name + '</div>' + g.lines.map(ln => ({ k: ln.key, h:
-        '<div class="cline2 th' + (lineNotes(ln.it, c.need, false).length ? ' nt' : '') + '">' + clThumb(ln.it) + '<div class="cl-top"><span class="cl-name">' + esc(nmBoth(ln.it)) + '</span><span class="num cl-t">' + (ln.total != null ? fmtRp(ln.total) : 'ask') + '</span></div><div class="cl-sub"><span class="cl-meta">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + (ln.price ? ' &times; ' + fmtRp(ln.price) : '') + (ln.q0 != null && ln.q0 !== ln.q ? ' (ordered ' + fmtQty(ln.q0) + ')' : '') + (ln.note ? '<em>' + esc(ln.note) + '</em>' : '') + (c.lines[ln.key] && c.lines[ln.key].ns ? '<em class="exact">Exact item only, no swap</em>' : '') + (c.lines[ln.key] && c.lines[ln.key].sw && BY_ID[c.lines[ln.key].sw.split('|')[0]] ? '<em class="swapped">Swapped for ' + esc(nm(BY_ID[c.lines[ln.key].sw.split('|')[0]]).m) + '</em>' : '') + '</span><div class="qmini"><button type="button" data-act="cq" data-d="-1" data-id="' + esc(c.id) + '" data-key="' + esc(ln.key) + '" aria-label="Less">&minus;</button><span class="cq">' + fmtQty(ln.q0 != null ? ln.q0 : ln.q) + '</span><button type="button" data-act="cq" data-d="1" data-id="' + esc(c.id) + '" data-key="' + esc(ln.key) + '" aria-label="More">+</button></div></div>' + (lineNotes(ln.it, c.need, false).length ? '<div class="cl-nt">' + lineNotes(ln.it, c.need, false).map(t => '<p>' + esc(t) + '</p>').join('') + '</div>' : '') + '</div>' })).concat(gone.filter(r => r.sid === g.sid).map(r => ({ k: r.key, h: goneHtml([r]) }))).sort((a, b) => (ORDER_IX[a.k.split('|')[0]] - ORDER_IX[b.k.split('|')[0]]) || a.k.localeCompare(b.k)).map(x => x.h).join('')).join('') +
+        '<div class="cline2 th' + (lineNotes(ln.it, c.need, false).length ? ' nt' : '') + '">' + clThumb(ln.it) + '<div class="cl-top"><span class="cl-name">' + esc(nmBoth(ln.it)) + '</span><span class="num cl-t">' + (ln.total != null ? fmtRp(ln.total) : 'ask') + '</span></div><div class="cl-sub"><span class="cl-meta">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + (ln.price ? ' &times; ' + fmtRp(ln.price) : '') + (() => { const L0 = c.lines[ln.key] || {}; const sn = +L0.pseen; if (!(sn > 0) || !ln.price || sn === ln.price) return ''; const d = Math.round((sn - ln.price) * ln.q); return '<em class="pseen">' + esc(firstName(c)) + '&rsquo;s phone showed ' + fmtRp(sn) + '</em><button type="button" class="pseenfix" data-act="adjnew" data-id="' + esc(c.id) + '" data-k="' + esc(ln.key) + '" data-dir="' + (d > 0 ? 'up' : 'down') + '" data-amt="' + Math.abs(d) + '" data-t="Price shown when ordering">Match it</button>'; })() + (ln.q0 != null && ln.q0 !== ln.q ? ' (ordered ' + fmtQty(ln.q0) + ')' : '') + (ln.note ? '<em>' + esc(ln.note) + '</em>' : '') + (c.lines[ln.key] && c.lines[ln.key].ns ? '<em class="exact">Exact item only, no swap</em>' : '') + (c.lines[ln.key] && c.lines[ln.key].sw && BY_ID[c.lines[ln.key].sw.split('|')[0]] ? '<em class="swapped">Swapped for ' + esc(nm(BY_ID[c.lines[ln.key].sw.split('|')[0]]).m) + '</em>' : '') + '</span><div class="qmini"><button type="button" data-act="cq" data-d="-1" data-id="' + esc(c.id) + '" data-key="' + esc(ln.key) + '" aria-label="Less">&minus;</button><span class="cq">' + fmtQty(ln.q0 != null ? ln.q0 : ln.q) + '</span><button type="button" data-act="cq" data-d="1" data-id="' + esc(c.id) + '" data-key="' + esc(ln.key) + '" aria-label="More">+</button></div></div>' + (lineNotes(ln.it, c.need, false).length ? '<div class="cl-nt">' + lineNotes(ln.it, c.need, false).map(t => '<p>' + esc(t) + '</p>').join('') + '</div>' : '') + '</div>' })).concat(gone.filter(r => r.sid === g.sid).map(r => ({ k: r.key, h: goneHtml([r]) }))).sort((a, b) => (ORDER_IX[a.k.split('|')[0]] - ORDER_IX[b.k.split('|')[0]]) || a.k.localeCompare(b.k)).map(x => x.h).join('')).join('') +
         (gone.some(r => !shown.has(r.key)) ? '<div class="hsup">Removed items</div>' + goneHtml(gone.filter(r => !shown.has(r.key))) : '') +
         addItemHtml(c) +
+        adjHtml(c) +
         '<div class="sumrow"><span>Delivery' + (c.zone ? ' <span class="hint">(' + esc(zoneLabel(c.zone)) + ')</span>' : '') + '</span><span class="lpr">Rp <input data-cfee="' + esc(c.id) + '" inputmode="numeric" value="' + (comp.feeKnown ? (comp.fee || '') : '') + '" placeholder="' + (comp.feeKnown ? 'none' : 'to confirm') + '" aria-label="Delivery fee"' + (canWrite ? '' : ' disabled') + '></span></div>' +
         '<div class="grand"><span>Total</span><b class="num">' + fmtRp(comp.grand) + '</b></div>' + (() => { const p = profitOf(custState(c)); return '<p class="hint" style="margin-top:6px">Your cost ' + fmtRp(p.cost) + ' - profit <b class="' + (p.profit > 0 ? 'pos' : 'neg') + '">' + fmtRp(p.profit) + '</b></p>'; })() +
         '<textarea class="pre sm" id="bill-' + esc(c.id) + '" readonly>' + esc(custMsgTxt(c, 'bill')) + '</textarea>' +
@@ -5446,6 +5512,7 @@ async function importCodes(text) {
     if (rec.zone) { const tmp = Object.assign({}, rec); delete tmp.fee; const cc0 = compute(custState(tmp), 'sell'); rec.fee = cc0.feeKnown ? cc0.fee : null; }
     const at = Date.now() + ok; const id = 'c_' + at + Math.random().toString(36).slice(2, 5); if (!ok) newId = id;
     const prevSame = rec.phone ? cust.filter(x => digitsOf(x.phone) === digitsOf(rec.phone)).sort((x, y) => (y.at || 0) - (x.at || 0)) : []; if (prevSame.length && prevSame[0].hn && !rec.hn) rec.hn = prevSame[0].hn;
+    lockLines(rec.lines);
     const full = Object.assign(rec, { at, status: 'new', paid: false, inc: true, code, no: nextNo++, tk: rec.tk && !cust.concat(custBin).some(x => x.tk === rec.tk) ? rec.tk : tkNew() }); if (!ok) newRec = full;
     try { if (db) { await db.doc('customers/' + id).set(full); } else { cust.unshift(Object.assign({ id }, full)); LS.set('mumu-cust', JSON.stringify(cust)); } ok++; } catch (e) { bad++; }
   }
@@ -5638,7 +5705,7 @@ function applyPrivate(d) {
 let privSeen = '';
 async function loadPrivate(dbc) {
   try {
-    const sn = await dbc.doc('settings/catalog').get(); if (!sn.exists) return; const d = sn.data() || {}; privSeen = JSON.stringify(d.items || {}); applyPrivate(d);
+    const sn = await dbc.doc('settings/catalog').get(); pcPrivReady = true; if (!sn.exists) return; const d = sn.data() || {}; privSeen = JSON.stringify(d.items || {}); applyPrivate(d);
     dbc.doc('settings/catalog').onSnapshot(s2 => { if (!s2.exists) return; const d2 = s2.data() || {}, k = JSON.stringify(d2.items || {}); if (k === privSeen) return; privSeen = k; applyPrivate(d2); applyLedger(); schedulePublish(); afterLedger(); if (ui.view === 'ledger') renderLedger(); }, () => {});
   } catch (e) {}
 }
@@ -5728,7 +5795,7 @@ function feeCheckHtml() { const by = {}; cust.filter(c => c.status !== 'cancelle
   const waiting = Object.keys(by).filter(k => by[k].length < 3).length;
   if (!rows.length) return Object.keys(by).length ? '<p class="hint fcwait">Fee check: enter delivery costs on orders. Each area shows here after 3 deliveries' + (waiting ? ' (' + waiting + ' area' + (waiting > 1 ? 's' : '') + ' on the way)' : '') + '.</p>' : '';
   return '<div class="feecheck"><div class="fcrow fch"><span>Fee check</span><span>Fee</span><span>Avg cost</span><span></span></div>' + rows.join('') + '</div>'; }
-function profitOf(state) { const sl = compute(state, 'sell'), co = compute(state, 'cost'); return { rev: sl.total, cost: co.total, profit: sl.total - co.total }; }
+function profitOf(state) { const sl = compute(state, 'sell'), co = compute(state, 'cost'); const rev = sl.total + (sl.adj || 0); return { rev, cost: co.total, profit: rev - co.total }; }
 const supHue = id => { const sx = (ledger.supx || {})[id], d = (ledger.sups || {})[id]; return sx && sx.h != null ? sx.h : d && d.h != null ? d.h : id === 'ot' ? 4 : d ? Object.keys(ledger.sups || {}).indexOf(id) % SUP_HUES.length : null; };
 const SUP_ORIG = { fv: [75, 107, 61], mt: [156, 75, 62], gr: [47, 74, 107] };
 const nextHue = () => { const used = SUP_ORDER.map(supHue).filter(h => h != null); return [0, 2, 3, 4, 7, 1, 5, 6].find(h => !used.includes(h)) ?? SUP_ORDER.length % SUP_HUES.length; };
