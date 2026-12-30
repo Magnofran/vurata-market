@@ -2508,6 +2508,18 @@ body { margin: 0; padding-inline: 8px; }
 .olist .olh .chev { margin: 0 4px 0 6px; }
 .olist .olbar { margin: 0; border: 1px solid var(--line); border-top: 0; }
 .olist.open .olh { border-bottom-color: transparent; }
+/* merged strip: phase headers span their stages */
+.tkpills { row-gap: 0; }
+.tkph { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 2px 6px; padding-bottom: 5px; border-bottom: 2px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tkph b { display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 50% !important; border: 1.5px solid currentColor; font-size: 10px; letter-spacing: 0; }
+.tkph.done { color: var(--ok); border-bottom-color: color-mix(in srgb, var(--ok) 55%, var(--line)); } .tkph.done b { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.tkph.now { color: var(--ink); border-bottom-color: var(--gold); } .tkph.now b { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tkr { display: flex; align-items: center; gap: 10px; flex: none; }
+.tkback { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tkback:hover { color: var(--ink); } .tkback:disabled { opacity: .5; cursor: default; }
+/* stages carry no numbers of their own: the phase headers count 1 to 3 */
+.tkp.now i:empty::after { content: ''; width: 8px; height: 8px; border-radius: 50% !important; background: var(--ink); }
+@media (max-width: 520px) { .tkph { font-size: 9.5px; letter-spacing: 0; gap: 4px; min-width: 0; overflow: hidden; } .tkph b { display: none; } .tkl { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
@@ -4292,10 +4304,15 @@ function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') 
   const want = { confirm: -1, deposit: 0, buy: 0, pack: 2, bill: 2, deliver: 3, pay: 4, done: 4 }[orderGuideNow(c, compute(custState(c), 'sell'))]; const behind = cur < want;
   const go = [['gack', 'Tap when you have told them'], ['tkgather', 'Tap when buying starts'], ['tkpack', 'Tap when packing starts'], ['gtrk', 'Tap to send it out'], ['cstat', 'Tap when it arrives']];
   const pills = L.map((t, i) => { if (i < cur || (i === cur && i === 4)) return '<span class="tkp done"><i>✓</i>' + t + '</span>';
-    if (i === cur) return '<span class="tkp now here" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
-    if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
-    return '<span class="tkp"><i>' + (i + 1) + '</i>' + t + '</span>'; }).join('');
-  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>' + (behind ? ' <em class="tkbehind">· update it</em>' : '')) + '</span><button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></div><div class="tkpills">' + pills + '</div></div>'; }
+    if (i === cur) return '<span class="tkp now here" aria-current="step"><i></i>' + t + '</span>';
+    if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i></i>' + t + '<em>' + go[i][1] + '</em></button>';
+    return '<span class="tkp"><i></i>' + t + '</span>'; }).join('');
+  /* one strip: the order's three phases as headers, the customer's five tracker stages under them */
+  const pi = Math.max(0, ['new', 'ordered', 'delivered'].indexOf(st));
+  const ph = [['New', 1, 1], ['Ordered', 2, 3], ['Delivered', 5, 1]].map((x, i) => '<span class="tkph' + (i < pi ? ' done' : i === pi ? ' now' : '') + '" style="grid-column:' + x[1] + ' / span ' + x[2] + '"><b>' + (i < pi ? '✓' : i + 1) + '</b>' + x[0] + '</span>').join('');
+  const back = st === 'ordered' ? ['new', 'New'] : st === 'delivered' ? ['ordered', 'Ordered'] : null;
+  const backBtn = back ? '<button type="button" class="tkback" data-act="cstat" data-id="' + id + '" data-v="' + back[0] + '" title="Change the order back to ' + back[1] + '"' + ro + '>Move back to ' + back[1] + '</button>' : '';
+  return '<div class="tkstrip" role="group" aria-label="Order progress"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>' + (behind ? ' <em class="tkbehind">· update it</em>' : '')) + '</span><span class="tkr">' + backBtn + '<button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></span></div><div class="tkpills">' + ph + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
@@ -4304,7 +4321,7 @@ function fullCard(c, comp, date, open, det) {
   const band = '<div class="cband"><div class="cb1"><span class="ono" title="Order number">' + orderNo(c) + '</span>' + (c.ed ? '<span class="edpill" title="Details changed after the order arrived">Edited</span>' : '') + (c.lang === 'id' ? '<em class="langtag">ID</em>' : '') + '<span class="cbst">' + esc(when) + '</span></div>' +
     '<div class="cb2"><b class="cname">' + esc(c.name || 'Customer') + '</b><span class="num ctot">' + fmtRp(comp.grand) + '</span></div></div>';
   /* status: the stepper is the one place to see and change the step */
-  const steps = '<div class="ostps"><div class="cstps" role="group" aria-label="Order status">' + order.map((o, i) => '<button type="button" class="cstp s-' + o + (i < cur ? ' done' : i === cur ? ' now' : '') + '" data-act="cstat" data-id="' + id + '" data-v="' + o + '" aria-pressed="' + (i === cur) + '"' + ro + '><i>' + (i < cur ? '✓' : i + 1) + '</i><span>' + ['New', 'Ordered', 'Delivered'][i] + '</span></button>').join('') + '</div></div>';
+  const steps = ''; /* the New / Ordered / Delivered row now lives in the tracker strip as phase headers */
   /* contact icons */
   const hasPin = hasLoc(c); const noteOn = !!(String(c.notes || '').trim() || String(c.hn || '').trim());
   const icons = '<div class="cicons">' + (ph ? '<a href="tel:+' + ph + '">' + ICO_PHONE + '<span>Call</span></a><a target="_blank" rel="noopener" href="https://wa.me/' + ph + '">' + ICO_CHAT + '<span>Chat</span></a>' : '<button type="button" class="bad" data-act="cedit" data-id="' + id + '">' + ICO_PHONE + '<span>No phone</span></button><span class="off">' + ICO_CHAT + '<span>Chat</span></span>') +
