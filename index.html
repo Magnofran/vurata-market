@@ -2471,8 +2471,11 @@ body { margin: 0; padding-inline: 8px; }
 .buymsg { margin: 4px 0 2px; } .buymsg summary { cursor: pointer; font-size: 13px; font-weight: 700; padding: 6px 0; color: var(--ink); } .buymsg textarea { margin-top: 6px; }
 .og-alt.quiet { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); font-weight: 600; }
 /* Buy: every supplier's list is the same height and scrolls after about six items */
-.buylist { height: 452px; overflow-y: auto; overscroll-behavior: contain; }
-@media (max-width: 699px) { .buylist { height: auto; max-height: 452px; } }
+/* every supplier list matches the tallest list beside it (cards in a row stretch together), and only scrolls past about six items */
+.buylist { height: auto; max-height: 452px; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+.supgrid { align-items: stretch; }
+/* where the browser can, the cards share one set of rows: headers, lists, previews and buttons line up across the row */
+@media (min-width: 640px) { @supports (grid-template-rows: subgrid) { .supgrid > .supcard { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 10px; align-content: stretch; } .supgrid > .supcard > .buylist { align-self: stretch; margin: 0; } .supgrid > .supcard > .kfoot { align-self: end; } } }
 /* the list's outcome, inside the list, just above its Save: centred, with a small mark */
 .olgone { display: flex; justify-content: center; align-items: flex-start; gap: 10px; margin: 12px 14px 0; padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 6%, var(--surface)); text-align: center; }
 .olgone > div { display: grid; gap: 2px; } .olgone b { font-size: 13.5px; } .olgone span { font-size: 12.5px; color: var(--muted); }
