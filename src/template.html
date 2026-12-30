@@ -2436,10 +2436,11 @@ body { margin: 0; padding-inline: 8px; }
 /* where the order needs a choice: the buttons pulse until one is pressed */
 .og-acts.needin .og-main, .og-acts.needin .og-alt:not(.quiet) { animation: needin 2.2s ease-in-out infinite; }
 .og-acts.needin .og-alt { animation-delay: .25s; }
-.tkp.next { animation: none; } .tkp.next.needin { animation: needin 2.2s ease-in-out infinite; }
+.tkp.next { animation: none; } /* the pulse marks where the customer's tracker is now, never the step after it */
+.tkp.now.here { animation: needin 2.2s ease-in-out infinite; }
 @keyframes needin { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent); } }
 .tkbehind { font-style: normal; font-weight: 700; color: var(--gold-text, var(--warn)); }
-@media (prefers-reduced-motion: reduce) { .og-acts.needin .og-main, .og-acts.needin .og-alt, .tkp.next.needin { animation: none; outline: 2px solid var(--gold); outline-offset: 1px; } }
+@media (prefers-reduced-motion: reduce) { .og-acts.needin .og-main, .og-acts.needin .og-alt, .tkp.now.here { animation: none; outline: 2px solid var(--gold); outline-offset: 1px; } }
 /* before the bill: unticked items */
 .billcheck { margin: 12px 14px 4px; padding: 14px 16px; border: 1.5px solid var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); display: grid; gap: 8px; }
 .billcheck.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--surface)); }
@@ -4256,8 +4257,8 @@ function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') 
   const want = { confirm: -1, deposit: 0, buy: 0, pack: 2, bill: 2, deliver: 3, pay: 4, done: 4 }[orderGuideNow(c, compute(custState(c), 'sell'))]; const behind = cur < want;
   const go = [['gack', 'Tap when you have told them'], ['tkgather', 'Tap when buying starts'], ['tkpack', 'Tap when packing starts'], ['gtrk', 'Tap to send it out'], ['cstat', 'Tap when it arrives']];
   const pills = L.map((t, i) => { if (i < cur || (i === cur && i === 4)) return '<span class="tkp done"><i>✓</i>' + t + '</span>';
-    if (i === cur) return '<span class="tkp now" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
-    if (i === cur + 1) return '<button type="button" class="tkp next' + (behind ? ' needin' : '') + '" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
+    if (i === cur) return '<span class="tkp now here" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
+    if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
     return '<span class="tkp"><i>' + (i + 1) + '</i>' + t + '</span>'; }).join('');
   return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>' + (behind ? ' <em class="tkbehind">· update it</em>' : '')) + '</span><button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></div><div class="tkpills">' + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
