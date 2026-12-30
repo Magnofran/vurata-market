@@ -2404,6 +2404,35 @@ body { margin: 0; padding-inline: 8px; }
 @keyframes tknext { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); } }
 @media (max-width: 440px) { .tkp.next em { display: none; } .tkp { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .tkp.next { animation: none; } }
+/* What the customer sees: the tracker strip's button opens it full screen; on wide screens it sits beside the order */
+.tkl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tkseebtn { flex: none; border: 1px solid var(--line-dark); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; cursor: pointer; } .tkseebtn:hover { background: var(--surface-2); }
+.tkpane { display: none; }
+.tk-staffpv .tkpv-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: var(--ink); color: var(--bg); font-size: 13px; }
+.tk-staffpv .tkpv-bar button { border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 700; padding: 6px 14px; cursor: pointer; }
+.tk-staffpv .tk-top .tk-x, .tk-staffpv .tk-acts { pointer-events: none; opacity: .55; }
+/* Wide screens only (1280px and up): the open order becomes a workspace, the work on the left and the customer's live view on the right */
+@media (min-width: 1280px) {
+  .osheet { align-items: center; padding: 24px; }
+  .osh-box { max-width: 1240px !important; height: calc(100vh - 48px) !important; max-height: 900px !important; }
+  .ccard.cfull.haspv { display: grid; grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+  .ccard.cfull.haspv > .cmain { min-width: 0; border-right: 1px solid var(--line); }
+  .tkpane { display: grid; gap: 10px; position: sticky; top: 0; padding: 16px 22px 18px; background: var(--surface-2); }
+  .tkpane-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .tkpane-h b { font-size: 15px; }
+  .tkpane-h span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .tkpane-h span i { width: 8px; height: 8px; border-radius: 50% !important; background: var(--ok); animation: tkpvlive 2s ease-in-out infinite; }
+  .tkphone { margin: 0 auto; width: 100%; max-width: 376px; height: min(680px, calc(100vh - 210px)); border: 10px solid #0d1210; border-radius: 34px !important; overflow: hidden; background: var(--bg); box-shadow: 0 18px 40px -18px rgba(8, 13, 26, .45); }
+  .tk-pv { position: relative !important; inset: auto !important; z-index: auto !important; height: 100%; overflow-y: auto; scrollbar-width: none; } .tk-pv::-webkit-scrollbar { display: none; }
+  .tk-pv .tk-x, .tk-pv .tk-acts { pointer-events: none; } .tk-pv .tk-x { visibility: hidden; }
+  .tkpane-f { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); text-align: center; }
+  .tkseebtn { display: none; }
+}
+@keyframes tkpvlive { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .tkpane-h span i { animation: none; } }
+/* Wide screens: the pages use the extra width (the side panel keeps its size, the work area grows) */
+@media (min-width: 1400px) {
+  .wrap { max-width: 1400px; } .bar-in, .tabs { max-width: calc(1400px - 2 * var(--g, 16px)) !important; }
+  .supgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -4169,7 +4198,7 @@ function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') 
     if (i === cur) return '<span class="tkp now" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
     if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
     return '<span class="tkp"><i>' + (i + 1) + '</i>' + t + '</span>'; }).join('');
-  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><span class="tkl">' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>') + '</span><div class="tkpills">' + pills + '</div></div>'; }
+  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>') + '</span><button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></div><div class="tkpills">' + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
@@ -4207,7 +4236,8 @@ function fullCard(c, comp, date, open, det) {
     (sec === 'cust' ? '<div class="obody cdx">' + custDetails(c, date) + repeatInfo(c) + '</div>' : '') +
     '</div>';
   const ol = orderListHtml(c); const olTop = !!(ol && ol.first); const keepNow = !olTop || (st === 'new' && depAsk(c, comp.grand));
-  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + tkStripHtml(c) + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
+  const tkpv = st === 'cancelled' ? '' : '<aside class="tkpane" aria-label="What ' + esc(firstName(c)) + ' sees"><div class="tkpane-h"><b>What ' + esc(firstName(c)) + ' sees</b><span><i></i>Live preview</span></div><div class="tkphone"><div id="tkPrev" class="tk-ov tk-pv"></div></div><p class="tkpane-f">' + (c.lang === 'id' ? 'Shown in Bahasa, as ' + esc(firstName(c)) + ' reads it. ' : '') + 'It changes as soon as you tap a stage. Nothing is sent from here.</p></aside>';
+  return '<div class="ccard cfull r2' + (tkpv ? ' haspv' : '') + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '"><div class="cmain">' + band + tkStripHtml(c) + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>' + tkpv + '</div>';
 }
 function payRow(c) {
   const due = dueOf(c); const ro = canWrite ? '' : ' disabled';
@@ -4929,12 +4959,12 @@ function sheetEl() { let el = document.getElementById('ordSheet'); if (el) retur
   const ob = el.querySelector('.osh-body'); ob.addEventListener('scroll', () => el.classList.toggle('scrolled', ob.scrollTop > 70), { passive: true });
   document.body.appendChild(el); return el; }
 function syncSheet(html, c) {
-  if (!html) { const el = document.getElementById('ordSheet'); if (el && !el.hidden) { el.hidden = true; syncLock(); } if (ui.sheet && cust.length) { ui.sheet = ''; oshForget(); } return; }
+  if (!html) { if (tkS && tkS.root === '#tkPrev') tkS = null; const el = document.getElementById('ordSheet'); if (el && !el.hidden) { el.hidden = true; syncLock(); } if (ui.sheet && cust.length) { ui.sheet = ''; oshForget(); } return; }
   const el = sheetEl(), body = el.querySelector('.osh-body'), was = !el.hidden, same = el.dataset.cid === c.id, top = was && same ? body.scrollTop : (ui.sheetTop || 0);
   /* after a reload on the way back from WhatsApp: put the list back first, then freeze it */
   if (!was && ui.spot && Date.now() < ui.spot.until) { const at = listCard(ui.spot.cid); if (at) window.scrollTo(0, window.scrollY + at.getBoundingClientRect().top - ui.spot.off); ui.spot = null; }
   el.dataset.cid = c.id; el.querySelector('#oshTitle').textContent = orderNo(c) + ' · ' + (c.name || 'Customer');
-  body.innerHTML = html; pinOpenRows(body); el.hidden = false; body.scrollTop = top; ui.sheetTop = 0;
+  body.innerHTML = html; pinOpenRows(body); el.hidden = false; body.scrollTop = top; ui.sheetTop = 0; tkPrevMount(c);
   el.classList.toggle('scrolled', body.scrollTop > 70); if (!was) { syncLock(); body.focus({ preventScroll: true }); }
 }
 function openOrder(id) {
@@ -6402,18 +6432,29 @@ const tkWa = () => hostWA || myWA || LS.get('mumu-hostwa') || '';
 /* the safe summary, or what this phone already knows while staff have not picked the order up yet */
 function tkData() { if (!tkS) return null; if (tkS.row) return tkS.row; const r = tkS.rec; if (!r || !r.meta) return null; return { name: r.name, status: 'new', need: r.meta.need, slot: r.meta.slot }; }
 const tkBox = () => { let el = document.getElementById('trackWrap'); if (el) return el; el = document.createElement('div'); el.id = 'trackWrap'; el.className = 'tk-ov'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); return el; };
+/* the customer's tracker page; also drawn inside an open order on the staff side, as a live preview */
+const tkShell = id => '<div class="tk-in"><div class="tk-top"><span class="wm"><img class="wm-l" src="assets/wordmark-light.svg" alt="Vurata" height="18"><img class="wm-d" src="assets/wordmark-dark.svg" alt="" height="18"></span><span class="tk-no" data-tk="no"></span><button type="button" class="tk-x" data-act="tkclose" aria-label="' + (id ? 'Tutup' : 'Close') + '">&times;</button></div>' +
+    '<section class="tk-card"><div class="tk-scene"><svg viewBox="0 0 360 210" role="img" aria-label="' + (id ? 'Perjalanan pesanan Anda' : 'Your order moving along our line') + '"><g class="tk-world" data-tk="world"></g></svg><div class="tk-live" data-tk="live"><i></i><span></span></div></div><div class="tk-say" aria-live="polite"><div class="tk-who" data-tk="who" hidden></div><h2 data-tk="head"></h2><p data-tk="sub"></p><div class="tk-ack" data-tk="ack" hidden></div></div></section>' +
+    '<section class="tk-timer" data-tk="timer"><div class="tk-lab"><span data-tk="lab"></span><span data-tk="date"></span></div><div class="tk-clock" data-tk="clock"></div><div class="tk-by" data-tk="by"></div><div class="tk-bar"><i data-tk="bar"></i></div></section>' +
+    '<section class="tk-card" data-tk="tlcard"><ol class="tk-tl" data-tk="tl"></ol></section><section class="tk-card tk-extra" data-tk="extra"></section><div class="tk-acts" data-tk="acts"></div><p class="tk-foot" data-tk="foot"></p></div>';
 function tkOpen(k) {
   if (!TK_OK(k)) return; const saved = tkRec(); const rec = saved && saved.k === k ? saved : { k, at: Date.now() };
   LS.set('vm-track', JSON.stringify(rec));
   tkS = { k, rec, row: undefined, err: false, seen: 0, station: -1, veh: '', sig: '' };
   const el = tkBox(); const id = LID(); el.setAttribute('aria-label', id ? 'Lacak pesanan' : 'Order tracker');
-  el.innerHTML = '<div class="tk-in"><div class="tk-top"><span class="wm"><img class="wm-l" src="assets/wordmark-light.svg" alt="Vurata" height="18"><img class="wm-d" src="assets/wordmark-dark.svg" alt="" height="18"></span><span class="tk-no" data-tk="no"></span><button type="button" class="tk-x" data-act="tkclose" aria-label="' + (id ? 'Tutup' : 'Close') + '">&times;</button></div>' +
-    '<section class="tk-card"><div class="tk-scene"><svg viewBox="0 0 360 210" role="img" aria-label="' + (id ? 'Perjalanan pesanan Anda' : 'Your order moving along our line') + '"><g class="tk-world" data-tk="world"></g></svg><div class="tk-live" data-tk="live"><i></i><span></span></div></div><div class="tk-say" aria-live="polite"><div class="tk-who" data-tk="who" hidden></div><h2 data-tk="head"></h2><p data-tk="sub"></p><div class="tk-ack" data-tk="ack" hidden></div></div></section>' +
-    '<section class="tk-timer" data-tk="timer"><div class="tk-lab"><span data-tk="lab"></span><span data-tk="date"></span></div><div class="tk-clock" data-tk="clock"></div><div class="tk-by" data-tk="by"></div><div class="tk-bar"><i data-tk="bar"></i></div></section>' +
-    '<section class="tk-card" data-tk="tlcard"><ol class="tk-tl" data-tk="tl"></ol></section><section class="tk-card tk-extra" data-tk="extra"></section><div class="tk-acts" data-tk="acts"></div><p class="tk-foot" data-tk="foot"></p></div>';
+  el.innerHTML = tkShell(id);
   el.hidden = false; el.scrollTop = 0; syncLock(); tkPaint(); tkPoll(); tkStart();
 }
+/* Staff preview: the same page, drawn from the order itself, so it changes the moment staff tap a stage. Nothing is fetched or stored. */
+const tkPv = (c, root) => ({ k: c.tk || 'preview', rec: { k: c.tk || '', at: c.at || 0 }, row: c, err: false, seen: Date.now(), station: -1, veh: '', sig: '', root, preview: true, lang: c.lang === 'id' ? 'id' : 'en', cid: c.id });
+function tkPrevMount(c) { if (tkS && !tkS.preview) return; if (tkS && tkS.root === '#trackWrap') { if (c && tkS.cid === c.id) { tkS.row = c; tkPaint(); } return; } const el = c && document.getElementById('tkPrev'); if (!el) { if (tkS && tkS.root === '#tkPrev') tkS = null; return; }
+  if (el.dataset.cid !== c.id || !el.firstChild) { el.innerHTML = tkShell(c.lang === 'id'); el.dataset.cid = c.id; }
+  tkS = tkPv(c, '#tkPrev'); tkPaint(); tkStart(); }
+function tkPrevFull(id) { const c = cust.find(x => x.id === id); if (!c || (tkS && !tkS.preview)) return; const el = tkBox(); el.setAttribute('aria-label', 'What the customer sees'); el.classList.add('tk-staffpv');
+  el.innerHTML = '<div class="tkpv-bar"><span><b>What ' + esc(firstName(c)) + ' sees</b> · live preview, nothing is sent</span><button type="button" data-act="tkclose">Close</button></div>' + tkShell(c.lang === 'id');
+  tkS = tkPv(c, '#trackWrap'); el.hidden = false; el.scrollTop = 0; syncLock(); tkPaint(); tkStart(); }
 function tkClose() {
+  { const ov = document.getElementById('trackWrap'); if (tkS && tkS.preview && ov && !ov.hidden) { ov.hidden = true; ov.innerHTML = ''; ov.classList.remove('tk-staffpv'); tkS = null; syncLock(); const sc = ui.sheet && cust.find(x => x.id === ui.sheet); if (sc) tkPrevMount(sc); return; } }
   const el = document.getElementById('trackWrap'); if (!el || el.hidden) return; el.hidden = true; el.innerHTML = ''; const fresh = tkS && tkS.fresh; tkS = null; syncLock();
   if (/^#t=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (fresh) { showView('pick'); window.scrollTo(0, 0); } tkBandPaint(); tkBandPoll();
@@ -6423,10 +6464,10 @@ function tkPoll() { if (!tkS) return; const k = tkS.k; clearTimeout(tkS.next);
     .catch(() => { if (!tkS || tkS.k !== k) return; tkS.err = true; if (tkS.row === undefined && tkS.rec.last) tkS.row = tkS.rec.last; })
     .then(() => { if (!tkS || tkS.k !== k) return; tkPaint(); tkS.next = setTimeout(() => { if (document.visibilityState === 'visible') tkPoll(); }, 20000); });
 }
-const tkEl = n => document.querySelector('#trackWrap [data-tk="' + n + '"]');
+const tkEl = n => document.querySelector(((tkS && tkS.root) || '#trackWrap') + ' [data-tk="' + n + '"]');
 const tkSet = (n, html) => { const e = tkEl(n); if (e && e._h !== html) { e.innerHTML = html; e._h = html; } };
 function tkPaint() {
-  if (!tkS || !tkEl('world')) return; const id = LID(), L = (en, ix) => id ? ix : en; const now = Date.now(); const d = tkData();
+  if (!tkS || !tkEl('world')) return; const id = tkS.preview ? tkS.lang === 'id' : LID(), L = (en, ix) => id ? ix : en; const now = Date.now(); const d = tkData();
   const m = tkModel(d || {}, now); const unknown = !d; const first = String((d && d.name) || '').trim().split(/\s+/)[0];
   const no = tkS.row && tkS.row.no ? 'VM-' + (1000 + (+tkS.row.no || 0)) : ''; tkSet('no', no ? L('Order ', 'Pesanan ') + no : '');
   const live = tkEl('live'); const lc = tkS.err ? 'off' : tkS.row ? '' : 'wait';
@@ -6467,7 +6508,7 @@ function tkPaint() {
   tkTickView();
 }
 function tkTickView() {
-  if (!tkS || !tkEl('clock')) return; const id = LID(); const now = Date.now(); const d = tkData(); if (!d) return; const m = tkModel(d, now);
+  if (!tkS || !tkEl('clock')) return; const id = tkS.preview ? tkS.lang === 'id' : LID(); const now = Date.now(); const d = tkData(); if (!d) return; const m = tkModel(d, now);
   if (tkS.mode && tkS.mode !== m.mode) { tkS.mode = m.mode; tkPaint(); return; } tkS.mode = m.mode;
   const ack = tkEl('ack'); if (ack) { const show = m.stage === 0 && !m.ok; ack.hidden = !show; if (show) { const a = tkAckLine(tkS.rec.meta ? tkS.rec.at : 0, now, id); tkSet('ack', '<i aria-hidden="true"></i><span>' + a.text + '</span>'); ack.classList.toggle('over', a.over); } }
   const c = tkClock(m, now, id); tkSet('lab', c.lab); tkSet('clock', c.html); tkSet('by', c.by);
@@ -6539,6 +6580,7 @@ const tkChip = c => { if (c.status === 'delivered' || c.status === 'cancelled' |
 function tkAct(act, b) {
   if (act === 'tkclose') { tkClose(); return; }
   if (act === 'tkopen') { const r = tkRec(); if (r) tkOpen(r.k); return; }
+  if (act === 'tkpvfull') { tkPrevFull(b.dataset.id); return; }
   const c = cust.find(x => x.id === b.dataset.id); if (!c || !canWrite) return; const now = Date.now(); const first = (c.name || 'the customer').split(' ')[0];
   if (act === 'tkgather') updCust(c.id, { status: 'ordered', dat: 0 });
   else if (act === 'tkpack') updCust(c.id, { status: 'ordered', dat: 0, trk: tkT(c, { c: (c.trk && c.trk.c) || +c.ak || now, p: now, o: 0, eta: 0, late: 0 }) });
