@@ -2473,6 +2473,20 @@ body { margin: 0; padding-inline: 8px; }
 /* Buy: every supplier's list is the same height and scrolls after about six items */
 .buylist { height: 452px; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 699px) { .buylist { height: auto; max-height: 452px; } }
+/* the list's outcome, inside the list, just above its Save: centred, with a small mark */
+.olgone { display: flex; justify-content: center; align-items: flex-start; gap: 10px; margin: 12px 14px 0; padding: 12px 14px; border: 1px dashed color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 6%, var(--surface)); text-align: center; }
+.olgone > div { display: grid; gap: 2px; } .olgone b { font-size: 13.5px; } .olgone span { font-size: 12.5px; color: var(--muted); }
+.olgone > i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50% !important; background: var(--warn); color: #fff; font-style: normal; font-weight: 800; font-size: 13px; }
+.olgone.told { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok) 6%, var(--surface)); } .olgone.told > i { background: var(--ok); }
+/* timer, driver message and tracking link: three separate cards, none the parent of another */
+.tkwrap { display: grid; gap: 12px; margin: 16px 14px; }
+.tkwrap .tks { margin: 0; }
+.tkpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.tks-msg { display: grid; gap: 10px; padding: 12px; }
+.tks-mh { display: flex; align-items: flex-start; gap: 10px; } .tks-mh > span { display: grid; gap: 1px; min-width: 0; }
+.tks-mh b { font-size: 14px; } .tks-mh small { font-size: 12px; color: var(--muted); }
+.tks-mh svg { flex: none; width: 30px; height: 30px; padding: 6px; background: var(--surface-2); color: var(--ink); }
+.tks-msg p { margin: 0; font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -4424,7 +4438,7 @@ function orderListHtml(c) {
   const groups = sids.map(sid => { const S1 = SUPS[sid] || { name: sid }; const ls = lines.filter(l => l.sid === sid).sort((a, b) => has(a.key) - has(b.key)); const n = ls.filter(l => has(l.key)).length;
     return '<div class="olsup" style="--sc:' + (S1.rgb ? 'rgb(' + S1.rgb.join(',') + ')' : 'var(--gold)') + '"><span class="pkdot"></span><b>' + esc(S1.name) + '</b><span>' + (ls.length ? n + ' of ' + ls.length : 'nothing to pick') + '</span></div>' + gone.filter(r => r.sid === sid).map(goneRow).join('') + ls.map(row).join(''); }).join('');
   /* what to do next, right under the list */
-  let foot = ''; const sig = gone.map(r => r.key + (swapped.has(r.key) ? '>' : '')).sort().join(','); const told = !!sig && c.oosk === sig; const ph = digitsOf(c.phone);
+  let foot = '', gone_ = ''; const sig = gone.map(r => r.key + (swapped.has(r.key) ? '>' : '')).sort().join(','); const told = !!sig && c.oosk === sig; const ph = digitsOf(c.phone);
   const wa = t => 'https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(t);
   const ask = false; /* the final bill tells them what is missing and asks if they want something else, so no separate message */
   if (gone.length && st !== 'delivered' && !(c.cf && st === 'ordered')) {
@@ -4432,8 +4446,8 @@ function orderListHtml(c) {
     const head = [na.length ? na.length + ' item' + (na.length > 1 ? 's' : '') + ' unavailable' : '', pairs.length ? pairs.length + ' swapped' : ''].filter(Boolean).join(' · ');
     const hint = ask ? '' : noMatch ? 'Pick a swap above if you can. If not, the final bill tells ' + f + '.' : 'No need to send this now. The final bill tells ' + f + '.';
     const link = (cls, label) => ph ? '<a class="' + cls + '" target="_blank" rel="noopener" data-oossent="' + id + '" data-sig="' + esc(sig) + '" href="' + wa(custMsgTxt(c, 'oos')) + '">' + label + '</a>' : '<span class="neg">Add a WhatsApp number to message ' + esc(f) + '.</span>';
-    foot += '<div class="oltell' + (told ? ' told' : ask ? '' : ' opt') + '"><b>' + (told ? '✓ Update opened in WhatsApp' : head) + '</b>' + (!told && hint ? '<span>' + esc(hint) + '</span>' : '') +
-      (told ? link('linkbtn', 'Open it again') : ask ? link('omain gonext', 'Ask ' + esc(f) + ' what to do') : '') + '</div>';
+    gone_ = '<div class="olgone' + (told ? ' told' : '') + '" role="note"><i aria-hidden="true">' + (told ? '✓' : '!') + '</i><div><b>' + (told ? 'Update opened in WhatsApp' : head) + '</b>' + (!told && hint ? '<span>' + esc(hint) + '</span>' : '') +
+      (told ? link('linkbtn', 'Open it again') : '') + '</div></div>';
   }
   /* the last block is always the next tap; goBtn tells the timer card not to repeat it */
   let goBtn = false;
@@ -4447,7 +4461,7 @@ function orderListHtml(c) {
   const saveBlk = total && st !== 'delivered' && st !== 'cancelled' ? '<div class="olsave' + (done === total || st === 'new' ? ' ok' : '') + '"><span>' + (st === 'new' ? 'Checked what ' + esc(f) + ' ordered?' : done === total ? '✓ Every item is checked.' : (total - done) + ' item' + (total - done > 1 ? 's' : '') + ' left to check: tick it, or tap Not found.') + '</span><button type="button" class="og-main" data-act="olsave" data-id="' + id + '">' + (st === 'new' ? 'Save' : 'Save and continue') + '</button></div>' : '';
   const sub = [rule === 'refund' ? 'If unavailable: leave it out' : rule === 'swap' ? 'If unavailable: swap it' : '', st === 'new' && dlNow().cutoff ? 'changes until ' + cutLabel(dlNow().cutoff) : ''];
   const html = '<div class="olist' + (open ? ' open' : '') + (total && done === total ? ' all' : '') + '"><button type="button" class="olh" data-act="oltog" data-id="' + id + '" aria-expanded="' + open + '"><span class="olt"><b>' + esc(f) + '&rsquo;s items</b>' + sub.filter(Boolean).map(t => '<span>' + esc(t) + '</span>').join('') + '</span><span class="olc num">' + done + ' of ' + total + '<small>picked</small></span><i class="chev" aria-hidden="true"></i></button><div class="olbar"><i style="width:' + (total ? Math.round(done / total * 100) : 100) + '%"></i></div>' +
-    (open ? (total - done > 1 && st !== 'delivered' ? '<div class="oltools"><span>Got the rest?</span><button type="button" data-act="olall" data-id="' + id + '"' + ro + '>Tick all ' + (total - done) + '</button></div>' : '') + groups + saveBlk + foot : foot) + '</div>';
+    (open ? (total - done > 1 && st !== 'delivered' ? '<div class="oltools"><span>Got the rest?</span><button type="button" data-act="olall" data-id="' + id + '"' + ro + '>Tick all ' + (total - done) + '</button></div>' : '') + groups + gone_ + saveBlk + foot : foot) + '</div>';
   return { html, first, goBtn };
 }
 function pickupHtml() {
@@ -5941,7 +5955,7 @@ document.addEventListener('click', e => {
     if (!two) { const iid = b.dataset.key.split('|')[0]; saveLedger({ ov: { [iid]: { s: id } } }); toast(supName(BY_ID[iid]) + ' is now bought from ' + nmv + '. Update its price in Ledger if it differs.'); } else toast('Added ' + nmv + '.');
     ui.pkAddSup = false; ui.pkNew = ''; ui.pkMenu = ''; renderCustomers(); }
   else if (act === 'osec') { ui.osec = ui.osec || {}; const k = b.dataset.k; if (k === 'more') { const c = cust.find(x => x.id === b.dataset.id); ui.msgSeen = ui.msgSeen || {}; ui.msgSeen[b.dataset.id] = (c && c.status) || 'new'; } ui.osec[b.dataset.id] = ui.osec[b.dataset.id] === k ? '' : k; renderCustomers(); if (ui.osec[b.dataset.id] === k) reveal('.orow[data-k="' + k + '"][aria-expanded="true"]'); }
-  else if (act === 'gtrk') { const sh = document.querySelector('#ordSheet .tks'); if (sh) reveal('.tks', 'center'); }
+  else if (act === 'gtrk') { const sh = document.querySelector('#ordSheet .tks-drv') || document.querySelector('#ordSheet .tks'); if (sh) reveal(sh.classList.contains('tks-drv') ? '.tks-drv' : '.tks', 'center'); }
   else if (act === 'gack') { if (!canWrite) return; updCust(b.dataset.id, { ak: Date.now() }); toast('Marked as told. Next: buy the items.'); }
   else if (act === 'gcf') { if (!canWrite) return; updCust(b.dataset.id, { cf: Date.now() }); toast('Marked the bill as sent. Next: deliver.'); }
   else if (act === 'gitems') { ui.olOpen = ui.olOpen || {}; const was = ui.olOpen[b.dataset.id] !== false; ui.olOpen[b.dataset.id] = true; renderCustomers(); reveal(was && document.querySelector('#ordSheet .pkrow.needin') ? '.pkrow.needin' : '.olist', was ? 'center' : 'start'); }
@@ -6647,9 +6661,10 @@ function tkStaffHtml(c, noGather) {
   body = tabs + body;
   const link = m.stage === 4 ? '' : tkReady ? '<div class="tks-row">' + btn('tklink', 'Send tracking link') + btn('tkcopy', 'Copy link') + '</div>' : '<p>The customer tracker is not switched on yet: run supabase/track_get.sql once.</p>';
   const d = m.stage < 4 ? oneDrv(c) : null;
-  const forDrv = m.stage < 4 ? '<div class="tks-for"><span class="tks-k">For the driver · ' + ((ui.dlang || 'id') === 'id' ? 'in Bahasa' : 'in English') + '</span><div class="tks-row">' + btn('tkdrvsend', d && d.wa ? 'Send to ' + esc(d.n) : 'Send to driver') + btn('tkdrvcopy', 'Copy message') + '</div></div>' : '';
-  const forCust = link ? '<div class="tks-for"><span class="tks-k">For ' + first + ' · tracking</span>' + link + '</div>' : '';
-  return '<div class="tks">' + head + (body || forDrv || forCust ? '<div class="tks-body">' + body + forDrv + forCust + '</div>' : '') + '</div>';
+  const ico = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  const forDrv = m.stage < 4 ? '<section class="tks tks-msg tks-drv"><div class="tks-mh">' + ico('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7H8M15 6h3l3 11"/>') + '<span><b>Message the driver</b><small>Pickup, address and time · ' + ((ui.dlang || 'id') === 'id' ? 'in Bahasa' : 'in English') + '</small></span></div><div class="tks-row">' + btn('tkdrvsend', d && d.wa ? 'Send to ' + esc(d.n) : 'Send to driver') + btn('tkdrvcopy', 'Copy message') + '</div></section>' : '';
+  const forCust = link ? '<section class="tks tks-msg tks-link"><div class="tks-mh">' + ico('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>') + '<span><b>Tracking link for ' + first + '</b><small>The live page ' + first + ' follows</small></span></div>' + link + '</section>' : '';
+  return '<div class="tkwrap"><section class="tks tks-timer">' + head + (body ? '<div class="tks-body">' + body + '</div>' : '') + '</section>' + (forDrv || forCust ? '<div class="tkpair">' + forDrv + forCust + '</div>' : '') + '</div>';
 }
 const tkChip = c => { if (c.status === 'delivered' || c.status === 'cancelled' || !c.need) return ''; const now = Date.now(); const m = tkModel(c, now), k = tkClock(m, now, false); return '<span class="tkchip ' + k.cls + '" data-tkcd="' + esc(c.id) + '" title="Time left on the customer’s timer">' + esc(k.chip) + '</span>'; };
 function tkAct(act, b) {
