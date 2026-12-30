@@ -2538,6 +2538,24 @@ body { margin: 0; padding-inline: 8px; }
   .crow3 .stepmsg { grid-column: 1 / -1; grid-row: auto; order: -1; }
   .crow3 .stpill, .crow3 .cmore { grid-row: auto; display: flex; align-items: center; justify-content: center; min-height: 40px; width: 100%; }
 }
+/* strip header: a quiet eyebrow, an optional status chip, and two matching small tools on the right */
+.tkstrip .tkl { display: flex; align-items: center; gap: 10px; min-height: 30px; flex-wrap: nowrap; }
+.tkeyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tkchipst { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tkchipst.warn { color: var(--warn); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); }
+.tkchipst.neg { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+.tkstrip .tkr { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+.tktool { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s; }
+.tktool svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
+.tktool:hover { border-color: var(--line-dark, var(--muted)); background: var(--surface-2); } .tktool:hover svg { color: var(--ink); }
+.tktool:disabled { opacity: .5; cursor: default; }
+.tkstrip .tkback { padding: 0 10px; color: var(--ink); text-decoration: none; }
+/* the strip lays out by its own width: under 640px the two tools show their icons only */
+.tkstrip { container-type: inline-size; container-name: tkstrip; }
+.tkstrip .tkl { min-width: 0; } .tkchipst { flex: 0 1 auto; }
+@container tkstrip (max-width: 640px) { .tktool { padding: 0 8px; } .tktool span { display: none; } .tktool svg { width: 16px; height: 16px; } }
+@container tkstrip (max-width: 360px) { .tkeyebrow { display: none; } }
+@media (min-width: 1280px) { .ccard.cfull.haspv .tkseebtn { display: none; } }
 </style>
 </head>
 <body>
@@ -4329,8 +4347,10 @@ function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') 
   const pi = Math.max(0, ['new', 'ordered', 'delivered'].indexOf(st));
   const ph = [['New', 1, 1], ['Ordered', 2, 3], ['Delivered', 5, 1]].map((x, i) => '<span class="tkph' + (i < pi ? ' done' : i === pi ? ' now' : '') + '" style="grid-column:' + x[1] + ' / span ' + x[2] + '"><b>' + (i < pi ? '✓' : i + 1) + '</b>' + x[0] + '</span>').join('');
   const back = st === 'ordered' ? ['new', 'New'] : st === 'delivered' ? ['ordered', 'Ordered'] : null;
-  const backBtn = back ? '<button type="button" class="tkback" data-act="cstat" data-id="' + id + '" data-v="' + back[0] + '" title="Change the order back to ' + back[1] + '"' + ro + '>Move back to ' + back[1] + '</button>' : '';
-  return '<div class="tkstrip" role="group" aria-label="Order progress"><div class="tkl"><span>' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>' + (behind ? ' <em class="tkbehind">· update it</em>' : '')) + '</span><span class="tkr">' + backBtn + '<button type="button" class="tkseebtn" data-act="tkpvfull" data-id="' + id + '">See what ' + esc(firstName(c)) + ' sees</button></span></div><div class="tkpills">' + ph + pills + '</div></div>'; }
+  const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const backBtn = back ? '<button type="button" class="tktool tkback" data-act="cstat" data-id="' + id + '" data-v="' + back[0] + '" title="Change the order back to ' + back[1] + '" aria-label="Move back to ' + back[1] + '"' + ro + '>' + sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>') + '<span>Move back</span></button>' : '';
+  const chip = cur < 0 ? '<span class="tkchipst neg">Not confirmed yet</span>' : behind ? '<span class="tkchipst warn">Customer still sees ' + L[cur] + '</span>' : '';
+  return '<div class="tkstrip" role="group" aria-label="Order progress"><div class="tkl"><span class="tkeyebrow">Order progress</span>' + chip + '<span class="tkr">' + backBtn + '<button type="button" class="tktool tkseebtn" data-act="tkpvfull" data-id="' + id + '" title="See what ' + esc(firstName(c)) + ' sees" aria-label="See what ' + esc(firstName(c)) + ' sees">' + sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + '<span>Customer view</span></button></span></div><div class="tkpills">' + ph + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
