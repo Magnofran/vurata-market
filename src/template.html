@@ -2391,6 +2391,19 @@ body { margin: 0; padding-inline: 8px; }
 .osheet button:not([disabled]):active, .osheet a:active, .ccard button:not([disabled]):active, .ccard a:active, .cstepb:active { transform: scale(.97); }
 .flashin { animation: flashin 1.3s ease-out; } @keyframes flashin { 0% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .flashin { animation: none; outline: 2px solid var(--gold); } }
+/* the customer's tracker, pinned at the top of an open order */
+.tkstrip { position: sticky; top: 0; z-index: 3; display: grid; gap: 6px; padding: 8px 14px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.tkl { font-size: 12px; color: var(--muted); } .tkl b { color: var(--ink); } .tkl b.neg { color: var(--danger); }
+.tkpills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.tkp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 6px 2px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.2; }
+.tkp i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50% !important; border: 1.5px solid currentColor; font-style: normal; font-size: 11px; }
+.tkp.done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); } .tkp.done i { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.tkp.now { background: var(--ink); color: var(--bg); border-color: var(--ink); } .tkp.now i { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+.tkp.next { color: var(--ink); border: 1.5px dashed var(--gold); cursor: pointer; animation: tknext 2.4s ease-in-out infinite; } .tkp.next:hover { background: var(--surface-2); }
+.tkp.next em { font-style: normal; font-size: 10.5px; font-weight: 500; color: var(--muted); } .tkp.next[disabled] { animation: none; opacity: .5; }
+@keyframes tknext { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); } }
+@media (max-width: 440px) { .tkp.next em { display: none; } .tkp { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .tkp.next { animation: none; } }
 </style>
 </head>
 <body>
@@ -4144,6 +4157,16 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
 /* show what a press opened: scroll it into view and flash it, so a press never looks like nothing happened */
 function reveal(sel, block) { requestAnimationFrame(() => { const sh = document.getElementById('ordSheet'); const root = sh && !sh.hidden ? sh.querySelector('.osh-body') : document; const el = root && root.querySelector(sel); if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: block || 'start' }); el.classList.remove('flashin'); void el.offsetWidth; el.classList.add('flashin'); setTimeout(() => el.classList.remove('flashin'), 1400); }); }
+/* The customer's live tracker, pinned under the order's name: five stages, the current one filled, the next one a button.
+   Each button is the same action the tracker panel already uses, so the customer's screen moves exactly as before. */
+function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') return ''; const m = tkModel(c, Date.now()); const ro = canWrite ? '' : ' disabled', id = esc(c.id);
+  const L = ['Confirmed', 'Buying', 'Packing', 'On the way', 'Delivered']; const cur = m.stage === 0 && !m.ok ? -1 : m.stage;
+  const go = [['gack', 'Tap when you have told them'], ['tkgather', 'Tap when buying starts'], ['tkpack', 'Tap when packing starts'], ['gtrk', 'Tap to send it out'], ['cstat', 'Tap when it arrives']];
+  const pills = L.map((t, i) => { if (i < cur || (i === cur && i === 4)) return '<span class="tkp done"><i>✓</i>' + t + '</span>';
+    if (i === cur) return '<span class="tkp now" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
+    if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
+    return '<span class="tkp"><i>' + (i + 1) + '</i>' + t + '</span>'; }).join('');
+  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><span class="tkl">' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>') + '</span><div class="tkpills">' + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
@@ -4181,7 +4204,7 @@ function fullCard(c, comp, date, open, det) {
     (sec === 'cust' ? '<div class="obody cdx">' + custDetails(c, date) + repeatInfo(c) + '</div>' : '') +
     '</div>';
   const ol = orderListHtml(c); const olTop = !!(ol && ol.first); const keepNow = !olTop || (st === 'new' && depAsk(c, comp.grand));
-  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
+  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + tkStripHtml(c) + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
 }
 function payRow(c) {
   const due = dueOf(c); const ro = canWrite ? '' : ' disabled';
@@ -5812,6 +5835,7 @@ document.addEventListener('click', e => {
     if (!two) { const iid = b.dataset.key.split('|')[0]; saveLedger({ ov: { [iid]: { s: id } } }); toast(supName(BY_ID[iid]) + ' is now bought from ' + nmv + '. Update its price in Ledger if it differs.'); } else toast('Added ' + nmv + '.');
     ui.pkAddSup = false; ui.pkNew = ''; ui.pkMenu = ''; renderCustomers(); }
   else if (act === 'osec') { ui.osec = ui.osec || {}; const k = b.dataset.k; if (k === 'more') { const c = cust.find(x => x.id === b.dataset.id); ui.msgSeen = ui.msgSeen || {}; ui.msgSeen[b.dataset.id] = (c && c.status) || 'new'; } ui.osec[b.dataset.id] = ui.osec[b.dataset.id] === k ? '' : k; renderCustomers(); if (ui.osec[b.dataset.id] === k) reveal('.orow[data-k="' + k + '"][aria-expanded="true"]'); }
+  else if (act === 'gtrk') { const sh = document.querySelector('#ordSheet .tks'); if (sh) reveal('.tks', 'center'); }
   else if (act === 'gack') { if (!canWrite) return; updCust(b.dataset.id, { ak: Date.now() }); toast('Marked as told. Next: buy the items.'); }
   else if (act === 'gcf') { if (!canWrite) return; updCust(b.dataset.id, { cf: Date.now() }); toast('Marked the bill as sent. Next: deliver.'); }
   else if (act === 'gitems') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = true; renderCustomers(); reveal('.olist'); }
