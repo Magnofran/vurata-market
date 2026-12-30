@@ -2559,6 +2559,113 @@ body { margin: 0; padding-inline: 8px; }
 @container tkstrip (max-width: 430px) { .tkback { padding: 0 8px; } .tkback span { display: none; } }
 @container tkstrip (max-width: 330px) { .tkeyebrow { display: none; } }
 @media (min-width: 1280px) { .ccard.cfull.haspv .tkseebtn { display: none; } }
+/* ===== price check: a calm sheet over the page ===== */
+html.pc-lock, html.pc-lock body { overflow: hidden; }
+.pcback { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px 16px; background: color-mix(in srgb, #0B1220 46%, transparent); -webkit-backdrop-filter: blur(6px) saturate(120%); backdrop-filter: blur(6px) saturate(120%); animation: pcfade .18s ease-out; }
+@keyframes pcfade { from { opacity: 0; } }
+.pcdlg { position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; width: min(640px, 100%); max-height: min(860px, calc(100dvh - 48px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 64px rgba(11, 18, 32, .28), 0 2px 6px rgba(11, 18, 32, .08); outline: 0; animation: pcrise .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pcrise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+.pch { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 6px; }
+.pceye { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.pceye i { width: 8px; height: 8px; border-radius: 50% !important; background: var(--sc); }
+.pch h2 { margin: 6px 0 4px; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
+.pcwhen { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 9px 4px 7px; font-size: 12.5px; font-weight: 500; color: var(--ink); background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.pcwhen svg { width: 14px; height: 14px; color: var(--muted); }
+.pcx { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; } .pcx:hover { color: var(--ink); background: var(--surface-2); }
+.pcintro { margin: 0; padding: 8px 24px 14px; font-size: 13.5px; line-height: 1.45; color: var(--muted); border-bottom: 1px solid var(--line); }
+.pcintro b { color: var(--ink); }
+.pclist { overflow-y: auto; overscroll-behavior: contain; padding: 6px 24px; }
+.pcrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); transition: background .2s; }
+.pcrow:last-child { border-bottom: 0; }
+.pcrow > .thumb { margin-top: 2px; }
+.pcmain { display: grid; gap: 4px; min-width: 0; }
+.pcname { display: grid; gap: 1px; } .pcname b { font-size: 14.5px; line-height: 1.25; } .pcname .pken { font-size: 12.5px; color: var(--muted); }
+.pcfor { font-size: 12px; color: var(--muted); }
+.pclast { font-size: 12.5px; color: var(--muted); } .pclast b { color: var(--ink); font-weight: 600; } .pclast span { white-space: nowrap; }
+.pcseg { display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); background: var(--surface-2); padding: 2px; align-self: start; }
+.pcseg button { min-width: 74px; height: 34px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.pcseg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(11, 18, 32, .12), 0 0 0 1px var(--line); }
+.pcrow.chg .pcseg button[data-act="pcchg"] { color: var(--ink); }
+.pcnew { display: grid; gap: 6px; margin-top: 6px; animation: pcfade .2s ease-out; }
+.pcin { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1.5px solid var(--line-dark, var(--line)); background: var(--surface); max-width: 260px; transition: border-color .15s, background .15s, box-shadow .15s; }
+.pcin span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.pcin input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0 !important; background: transparent !important; padding: 0 !important; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; box-shadow: none !important; }
+.pcin:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); }
+.pcrow.up .pcin { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--surface)); } .pcrow.up .pcin:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent); }
+.pcrow.down .pcin { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--surface)); } .pcrow.down .pcin:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 14%, transparent); }
+.pcdelta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 22px; font-size: 12.5px; }
+.pchint { color: var(--muted); }
+.pcchip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pcchip svg { width: 13px; height: 13px; } .pcchip small { font-weight: 600; opacity: .8; }
+.pcchip.up { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+.pcchip.down { color: var(--ok); background: color-mix(in srgb, var(--ok) 11%, var(--surface)); }
+.pcsell { color: var(--muted); } .pcsell b { color: var(--ink); } .pcsell s { margin-left: 2px; opacity: .7; } .pcsell em { font-style: normal; font-size: 11px; padding: 1px 6px; background: var(--surface-2); margin-left: 4px; white-space: nowrap; display: inline-block; }
+.pcf { display: grid; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+.pcsum { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); } .pcsum b { color: var(--ink); font-size: 13px; } .pcsum .up b { color: var(--danger); } .pcsum .down b { color: var(--ok); }
+.pcwho { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13.5px; } .pcwho svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.pcwho.edit { padding: 0 12px; height: 44px; border: 1.5px solid var(--line-dark, var(--line)); background: var(--surface); } .pcwho.edit:focus-within { border-color: var(--ink); }
+.pcwho.edit input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0 !important; background: transparent !important; padding: 0 !important; font: inherit; font-size: 15px; box-shadow: none !important; }
+.pclink { margin-left: auto; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .pclink:hover { color: var(--ink); }
+.pcph { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1.5px dashed color-mix(in srgb, var(--danger) 45%, var(--line)); background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
+.pcph:hover { background: var(--surface-2); } .pcph svg { width: 24px; height: 24px; flex: none; color: var(--ink); }
+.pcph span { display: grid; gap: 1px; } .pcph b { font-size: 13.5px; } .pcph small { font-size: 12px; color: var(--muted); }
+.pcph.busy { opacity: .7; cursor: progress; }
+.pcph.ok { border-style: solid; border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); cursor: default; } .pcph.ok img { width: 44px; height: 44px; object-fit: cover; flex: none; border: 1px solid var(--line); }
+.pcgo { height: 50px; border: 0; background: var(--ink); color: var(--surface); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .01em; cursor: pointer; transition: transform .12s, filter .15s, opacity .15s; }
+.pcgo:hover { filter: brightness(1.15); } .pcgo:active { transform: scale(.99); }
+.pcgo[aria-disabled="true"] { opacity: .45; cursor: not-allowed; animation: none !important; }
+.pcgo.needin { animation: needin 2.2s ease-in-out infinite; }
+.pcwhy { margin: -2px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; } .pcwhy.shake { color: var(--danger); animation: pcshake .35s; }
+@keyframes pcshake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+/* the moment it is saved */
+.pcdone { grid-template-rows: none; justify-items: center; gap: 0; padding: 34px 28px 26px; text-align: center; }
+.pcdone h2 { margin: 16px 0 6px; font-size: 24px; letter-spacing: -.01em; } .pcdone > p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.pcdone .pcnote { margin: 14px 0 20px; max-width: 420px; line-height: 1.45; }
+.pcdone .pcgo { width: 100%; max-width: 320px; }
+.pcburst { position: relative; width: 76px; height: 76px; }
+.pcburst svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pcburst circle { stroke: var(--ok); stroke-width: 3; stroke-dasharray: 176; stroke-dashoffset: 176; animation: pcdraw .55s ease-out forwards; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.pcburst path { stroke: var(--ok); stroke-width: 4; stroke-dasharray: 40; stroke-dashoffset: 40; animation: pcdraw .35s .45s ease-out forwards; }
+@keyframes pcdraw { to { stroke-dashoffset: 0; } }
+.pcburst i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50% !important; background: var(--gold); opacity: 0; transform: rotate(var(--a)) translateY(0); animation: pcspark .7s calc(.5s + var(--d)) ease-out forwards; }
+.pcburst i:nth-child(3n) { background: var(--ok); } .pcburst i:nth-child(3n+1) { width: 4px; height: 4px; margin: -2px; }
+@keyframes pcspark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-30px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-58px); } }
+.pcpills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.pcpill { padding: 5px 10px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); color: var(--ink); animation: pcrise .3s .7s both; }
+.pcpill.gold { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); color: var(--gold-text, var(--ink)); }
+.pcpill.up { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); } .pcpill.down { color: var(--ok); background: color-mix(in srgb, var(--ok) 11%, var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .pcback, .pcdlg, .pcnew, .pcpill { animation: none; } .pcburst circle, .pcburst path { animation: none; stroke-dashoffset: 0; } .pcburst i { display: none; } }
+@media (max-width: 560px) {
+  .pcback { padding: 0; place-items: end stretch; }
+  .pcdlg { width: 100%; max-height: calc(100dvh - 20px); border-left: 0; border-right: 0; border-bottom: 0; animation: pcsheet .28s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes pcsheet { from { transform: translateY(40px); opacity: 0; } }
+  .pch, .pcintro, .pclist, .pcf { padding-left: 18px; padding-right: 18px; }
+  .pch h2 { font-size: 20px; }
+  .pcrow { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; } .pcmain { display: contents; }
+  .pcrow > .thumb { grid-row: 1 / span 4; order: 0; } .pcname, .pclast, .pcseg, .pcnew { grid-column: 2; }
+  .pcname { order: 1; } .pclast { order: 2; } .pcseg { order: 3; justify-self: start; margin-top: 2px; } .pcnew { order: 4; margin-top: 2px; }
+  .pcf { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+/* the price check on each supplier card in Buy */
+.pcstat { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); }
+.pcstat.empty { padding: 0; border: 0; min-height: 0; }
+.pcs-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--gold) 20%, var(--surface)); color: var(--gold-text, var(--ink)); }
+.pcstat.ok .pcs-ic { background: color-mix(in srgb, var(--ok) 13%, var(--surface)); color: var(--ok); font-size: 14px; }
+.pcs-t { flex: 1; min-width: 0; display: grid; gap: 1px; } .pcs-t b { font-size: 13px; } .pcs-t small { font-size: 12px; color: var(--muted); }
+.pcs-go, .pcs-again { flex: none; height: 34px; padding: 0 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.pcs-again { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 600; } .pcs-again:hover { background: var(--surface-2); }
+.pcs-go.needin { animation: needin 2.2s ease-in-out infinite; }
+@media (min-width: 640px) { @supports (grid-template-rows: subgrid) { .supgrid:has(.pcstat) > .supcard { grid-row: span 5; } } }
+/* the log in the Ledger */
+.pclog { display: grid; gap: 10px; }
+.pclg { border: 1px solid var(--line); background: var(--surface); }
+.pclg-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); font-size: 12.5px; } .pclg-h b { font-size: 13.5px; } .pclg-h > span:not(.pclg-dot) { color: var(--muted); }
+.pclg-dot { width: 8px; height: 8px; border-radius: 50% !important; flex: none; }
+.pclg-ph { margin-left: auto; font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
+.pclg-b { display: grid; gap: 6px; padding: 10px 12px; font-size: 13px; }
+.pclg-r { display: flex; justify-content: space-between; gap: 12px; } .pclg-r > span:first-child { min-width: 0; overflow-wrap: break-word; } .pclg-r .num { white-space: nowrap; }
+.pclg-r em { font-style: normal; font-weight: 700; margin-left: 4px; } .pclg-r.up em, .pclg-r.up b { color: var(--danger); } .pclg-r.down em, .pclg-r.down b { color: var(--ok); }
+.pclg-same { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -3225,7 +3332,7 @@ function compute(state, mode) {
     const [id, ix] = key.split('|'); const it = BY_ID[id]; if (!it) continue;
     const o = it.o[+ix]; if (!o) continue;
     const L = state.lines[key]; const q0 = +L.q; const q = (mode === 'sell' && +L.aq > 0) ? +L.aq : q0; const st = ((L.s || '') === 'x' || (it.so && mode === 'sell')) ? 'x' : (L.s || ''); const skip = st === 'x';
-    const ov = +L.p > 0 ? +L.p : 0; const base = mode === 'sell' ? o.sp : o.pr; const price = ov || base; const tot = price && !skip ? q * price : null;
+    const ov = +L.p > 0 ? +L.p : (mode === 'sell' && +L.ps > 0 ? +L.ps : 0); /* ps: the sell price the customer saw, kept when a supplier price changes later */ const base = mode === 'sell' ? o.sp : o.pr; const price = ov || base; const tot = price && !skip ? q * price : null;
     const gk = gs(it); const g = groups[gk] || (groups[gk] = { sid: gk, lines: [], subtotal: 0, unpriced: 0, est: 0, w: 0, v: 0, noMeasure: 0, ordered: 0, out: 0 });
     const ln = { key, it, o, q, q0, note: L.n || '', price, listPrice: base, total: tot, st, w: o.w && !skip ? o.w * q : 0, v: o.v && !skip ? o.v * q : 0 };
     g.lines.push(ln); count++;
@@ -4281,10 +4388,10 @@ function pinOpenRows(root) { root.querySelectorAll('.orows .orow[aria-expanded="
    It says where the order is, what to do now, asks one yes-or-no question, and names the next step.
    Every button here is an existing action (the same WhatsApp messages, status and payment changes), so nothing new is stored. ===== */
 function orderGuideSteps(c, comp) { const st = c.status || 'new'; const dep = st === 'new' && (depAsk(c, comp.grand) > 0 || +c.dep > 0);
-  return [['confirm', 'Confirm the order']].concat(dep ? [['deposit', 'Get the deposit']] : []).concat([['buy', 'Buy from suppliers'], ['pack', 'Pack the items'], ['bill', 'Send the final bill'], ['deliver', 'Deliver'], ['pay', 'Get paid']]); }
+  return [['confirm', 'Confirm the order']].concat(dep ? [['deposit', 'Get the deposit']] : []).concat([['buy', 'Buy from suppliers'], ['pack', 'Pack the items']].concat(pcOn() ? [['prices', 'Confirm supplier prices']] : []).concat([['bill', 'Send the final bill'], ['deliver', 'Deliver'], ['pay', 'Get paid']])); }
 function orderGuideNow(c, comp) { const st = c.status || 'new'; const ps = packState(c, comp); const due = dueOf(c);
   if (st === 'new') return !acked(c) ? 'confirm' : depAsk(c, comp.grand) > 0 ? 'deposit' : 'buy';
-  if (st === 'ordered') return c.cf ? 'deliver' : ps.n && ps.done < ps.n ? 'pack' : 'bill';
+  if (st === 'ordered') return c.cf ? 'deliver' : ps.n && ps.done < ps.n ? 'pack' : pcGaps(c).length ? 'prices' : 'bill';
   return due > 0 ? 'pay' : 'done'; }
 function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'cancelled') return '';
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', f = esc(firstName(c)), ph = digitsOf(c.phone); const steps = orderGuideSteps(c, comp); const now = orderGuideNow(c, comp);
@@ -4305,6 +4412,9 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   else if (now === 'pack') { const lo = (ui.olOpen || {})[c.id] !== undefined ? ui.olOpen[c.id] : true; const left = ps.n - ps.done; t = 'Pack the items';
     if (lo) { what = 'Check each item in the list below: tick it when it is in the box, or tap <b>Not found</b>. <b>' + left + ' of ' + ps.n + '</b> left. Then tap <b>Save and continue</b> at the end of the list.'; acts = btn('data-act="gitems" data-id="' + id + '"', 'Go to the ' + (left === 1 ? 'item' : left + ' items') + ' left', S); calm = true; }
     else { what = 'Tick each item when it goes in the box: <b>' + ps.done + ' of ' + ps.n + '</b> done. For fresh food, type the real weight.'; q = 'Is everything in the box?'; acts = btn('data-act="gitems" data-id="' + id + '"', 'Show the item list', P) + btn('data-act="packall" data-id="' + id + '"', 'Yes, everything is packed', S); } }
+  else if (now === 'prices') { const gp = pcGaps(c); const s0 = SUPS[gp[0]] || { name: 'the supplier' }; t = 'Confirm what you paid';
+    what = 'Before the bill, check today&rsquo;s prices from <b>' + esc(s0.name) + '</b>' + (gp.length > 1 ? ' and ' + (gp.length - 1) + ' more supplier' + (gp.length > 2 ? 's' : '') : '') + '. A changed price is used for new orders. ' + f + ' still pays the price shown when ordering.';
+    q = 'Did any of ' + esc(s0.short || s0.name) + '&rsquo;s prices change?'; acts = btn('data-act="pcopen" data-s="' + esc(gp[0]) + '"', 'Check ' + esc(s0.short || s0.name) + '&rsquo;s prices', P); }
   else if (now === 'bill') { t = 'Send the final bill'; what = 'Everything is packed. Now send ' + f + ' the exact total (<b>' + fmtRp(comp.grand) + '</b>) and how to pay.';
     q = 'Have you sent ' + f + ' the final bill?'; acts = wa('bill', 'Send the bill on WhatsApp', P) + btn('data-act="gcf" data-id="' + id + '"', 'Yes, I already sent it', S); }
   else if (now === 'deliver') { t = 'Deliver the order'; what = 'Send the order to a driver (the driver message is in the tracker panel below). When ' + f + ' has the order, mark it delivered.';
@@ -4316,12 +4426,160 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   return '<section class="oguide' + (now === 'done' ? ' ok' : '') + '" aria-label="What to do now"><div class="og-top"><span class="og-k">' + (now === 'done' ? 'Finished' : 'Step ' + (ix + 1) + ' of ' + steps.length) + '</span><span class="og-bar" aria-hidden="true">' + bar + '</span></div>' +
     '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts' + (now !== 'done' && !calm ? ' needin' : '') + '">' + acts + '</div>' : '') +
     '<p class="og-next">' + (now === 'done' ? '' : next ? 'Next: ' + esc(next[1]) : 'This is the last step') + '</p></section>'; }
+/* ===== Supplier price checks =====
+   Each time we buy, staff confirm what each supplier charged, once per product (not per order line). Most prices stay the same,
+   so every product starts on "Same". A changed price updates the cost (the markup stays), and orders already placed keep the
+   price their customer saw. Every check is logged with who, when and a photo of the receipt when anything changed. */
+let priceLog = { checks: {} }, pcRef = null, pcSeen = '';
+const PC_TZ = 'Asia/Makassar';
+const pcChecks = () => Object.keys((priceLog && priceLog.checks) || {}).map(k => Object.assign({ id: k }, priceLog.checks[k])).filter(x => x && +x.at > 0).sort((a, b) => b.at - a.at);
+const pcLast = sid => pcChecks().find(x => x.sup === sid);
+const pcOn = () => !!db && !cmode;
+const pcOpenOrders = () => cust.filter(c => c.status === 'new' || c.status === 'ordered');
+const pcSupsOf = c => compute(custState(c), 'cost').groups.filter(g => g.lines.some(l => l.st !== 'x' && l.q > 0)).map(g => g.sid);
+/* a supplier still needs its prices checked for an order when no check for that supplier happened after the order came in */
+const pcGaps = c => { if (!pcOn() || !c || (c.status !== 'new' && c.status !== 'ordered')) return []; return pcSupsOf(c).filter(s => { const l = pcLast(s); return !(l && +l.at >= (+c.at || 0)); }); };
+const pcWhen = (t, withDay) => { const d = new Date(t); const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: PC_TZ }).replace(',', '');
+  const tm = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: PC_TZ }); return withDay === false ? tm : day + ' · ' + tm; };
+const pcDayWord = t => { const iso = x => new Date(x).toLocaleDateString('en-CA', { timeZone: PC_TZ }); const a = iso(t), n = iso(Date.now()), y = iso(Date.now() - 864e5);
+  return a === n ? 'Today' : a === y ? 'Yesterday' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: PC_TZ }); };
+/* the new customer price keeps this product's own markup: the same ratio of sell price to cost as before */
+const pcRatio = o => (o.spx && +o.pr > 0 && +o.sp > 0) ? o.sp / o.pr : 1 + cfgNow().pct / 100;
+const pcSell = (o, cost) => { const c = cfgNow(); const step = cost < 5000 ? Math.min(c.round, 100) : c.round; return Math.ceil(cost * pcRatio(o) / step) * step; };
+const pcFmt = v => (v === '' || v == null) ? '' : Number(v).toLocaleString('id-ID');
+const pcKeyLast = key => pcChecks().find(x => (x.keys || []).includes(key) || (x.ch || []).some(y => y.k === key));
+function pcItems(sid) {
+  const need = pcOpenOrders().filter(c => pcGaps(c).includes(sid)); const src = need.length ? need : pcOpenOrders(); const m = {};
+  src.forEach(c => { const g = compute(custState(c), 'cost').groups.find(x => x.sid === sid); if (!g) return;
+    g.lines.forEach(l => { if (l.st === 'x' || !(l.q > 0)) return; const e = m[l.key] || (m[l.key] = { key: l.key, it: l.it, o: l.o, i: +l.key.split('|')[1], q: 0, who: [] }); e.q += l.q; if (!e.who.includes(firstName(c))) e.who.push(firstName(c)); }); });
+  return Object.keys(m).map(k => m[k]).sort((a, b) => (ORDER_IX[a.it.id] - ORDER_IX[b.it.id]) || a.key.localeCompare(b.key)); }
+const pcName = () => (LS.get('mumu-staffname') || '').trim();
+function pcRoot() { let r = document.getElementById('pcRoot'); if (!r) { r = document.createElement('div'); r.id = 'pcRoot'; document.body.appendChild(r); } return r; }
+function pcOpen(sid) {
+  if (!pcOn()) { toast('Price checks need you to be signed in.'); return; } if (!canWrite) { toast('This copy is view-only.'); return; }
+  const items = pcItems(sid); if (!items.length) { toast('No open orders have items from ' + (SUPS[sid] ? SUPS[sid].name : 'this supplier') + '.'); return; }
+  const rows = {}; items.forEach(x => { rows[x.key] = { chg: false, v: '' }; });
+  ui.pc = { sid, at: Date.now(), keys: items.map(x => x.key), rows, ph: '', phBusy: false, name: pcName(), editName: !pcName(), done: null };
+  document.documentElement.classList.add('pc-lock'); pcRender(); clearInterval(pcClock); pcClock = setInterval(pcTick, 20000);
+  requestAnimationFrame(() => { const d = document.querySelector('#pcRoot .pcdlg'); if (d) d.focus(); });
+}
+let pcClock = null;
+function pcTick() { if (!ui.pc || ui.pc.done) return; ui.pc.at = Date.now(); const w = document.getElementById('pcWhen'); if (w) w.textContent = pcWhen(ui.pc.at) + ' · Bali time (WITA)'; }
+function pcClose() { ui.pc = null; clearInterval(pcClock); document.documentElement.classList.remove('pc-lock'); const r = document.getElementById('pcRoot'); if (r) r.innerHTML = ''; }
+function pcSummary() { const p = ui.pc; let same = 0, up = 0, down = 0, bad = 0;
+  p.keys.forEach(k => { const r = p.rows[k]; const it = BY_ID[k.split('|')[0]]; const o = it && it.o[+k.split('|')[1]]; const cur = o && o.pr;
+    if (!r.chg) { same++; return; } const v = +r.v; if (!(v > 0)) { bad++; return; } if (cur && v > cur) up++; else if (cur && v < cur) down++; else same++; });
+  return { n: p.keys.length, same, up, down, bad, changed: up + down }; }
+const pcIco = { clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>' };
+function pcRowHtml(x) { const p = ui.pc, r = p.rows[x.key], cur = x.o.pr || 0, last = pcKeyLast(x.key), unit = UNIT_EN[x.o.u] || x.o.u;
+  const since = last ? ((last.ch || []).some(y => y.k === x.key) ? 'changed ' : 'confirmed ') + pcDayWord(last.at).replace(/^T/, 't').replace(/^Y/, 'y') : 'from the supplier list';
+  return '<div class="pcrow' + (r.chg ? ' chg' : '') + '" data-pckey="' + esc(x.key) + '">' + pickPhoto(x.it) +
+    '<div class="pcmain"><div class="pcname">' + pickName(x.it, x.key) + '<span class="pcfor">' + esc(fmtQty(x.q) + ' ' + unit + ' for ' + x.who.join(', ')) + '</span></div>' +
+    '<div class="pclast">Last paid <b class="num">' + (cur ? fmtRp(cur) : 'no price') + '</b> per ' + esc(unit) + ' <span>· ' + esc(since) + '</span></div>' +
+    (r.chg ? '<div class="pcnew"><label class="pcin"><span>Rp</span><input inputmode="numeric" autocomplete="off" enterkeyhint="next" data-pcv="' + esc(x.key) + '" value="' + esc(pcFmt(r.v)) + '" placeholder="New price per ' + esc(unit) + '" aria-label="New price for ' + esc(nmBoth(x.it)) + '"></label><div class="pcdelta" data-pcd="' + esc(x.key) + '">' + pcDeltaHtml(x.key) + '</div></div>' : '') + '</div>' +
+    '<div class="pcseg" role="radiogroup" aria-label="Did the price change?"><button type="button" role="radio" data-act="pcsame" data-k="' + esc(x.key) + '" aria-checked="' + !r.chg + '">Same</button><button type="button" role="radio" data-act="pcchg" data-k="' + esc(x.key) + '" aria-checked="' + r.chg + '">Changed</button></div></div>'; }
+function pcDeltaHtml(key) { const r = ui.pc.rows[key], it = BY_ID[key.split('|')[0]], o = it && it.o[+key.split('|')[1]]; if (!o) return ''; const cur = o.pr || 0, v = +r.v;
+  if (!(v > 0)) return '<span class="pchint">Type what ' + esc(SUPS[ui.pc.sid] ? SUPS[ui.pc.sid].short || SUPS[ui.pc.sid].name : 'the supplier') + ' charged.</span>';
+  if (cur && v === cur) return '<span class="pchint">Same as before. It will count as unchanged.</span>';
+  const d = v - cur, pct = cur ? Math.round(d / cur * 100) : 0, ns = pcSell(o, v), os = o.sp || 0, cls = d > 0 ? 'up' : 'down';
+  return '<span class="pcchip ' + cls + '">' + (d > 0 ? pcIco.up : pcIco.down) + (d > 0 ? '+' : '−') + fmtRp(Math.abs(d)).replace(' ', '\u00a0') + (cur ? ' <small>' + (d > 0 ? '+' : '−') + Math.abs(pct) + '%</small>' : '') + '</span><span class="pcsell">New orders pay <b class="num">' + fmtRp(ns) + '</b>' + (os && os !== ns ? ' <s class="num">' + fmtRp(os) + '</s>' : '') + ' <em>+' + Math.round((pcRatio(o) - 1) * 100) + '% markup kept</em></span>'; }
+function pcFootHtml() { const p = ui.pc, s = pcSummary(); const needPh = s.changed > 0; const nameOk = !!(p.name || '').trim();
+  const why = s.bad ? 'Type the new price for ' + (s.bad === 1 ? 'the changed product' : 'the ' + s.bad + ' changed products') + '.' : !nameOk ? 'Add your name to confirm.' : needPh && !p.ph ? 'Add a photo of the receipt, because a price changed.' : p.phBusy ? 'Saving the photo...' : '';
+  const who = p.editName || !nameOk ? '<label class="pcwho edit">' + pcIco.user + '<input id="pcName" value="' + esc(p.name || '') + '" placeholder="Your name" autocomplete="name" aria-label="Your name" maxlength="40"></label>'
+    : '<div class="pcwho">' + pcIco.user + '<span>Confirming as <b>' + esc(p.name) + '</b></span><button type="button" class="pclink" data-act="pcwho">Not you?</button></div>';
+  const ph = needPh ? (p.ph ? '<div class="pcph ok"><img src="' + esc(SB.imgUrl(p.ph)) + '" alt="Receipt photo"><span><b>Receipt added</b><small>Saved with this check</small></span><label class="pclink">Retake<input type="file" accept="image/*" capture="environment" data-pcph hidden></label></div>'
+    : '<label class="pcph' + (p.phBusy ? ' busy' : '') + '">' + pcIco.cam + '<span><b>' + (p.phBusy ? 'Saving the photo...' : 'Photo of the receipt') + '</b><small>Needed because a price changed</small></span><input type="file" accept="image/*" capture="environment" data-pcph hidden></label>') : '';
+  const ok = !why;
+  return '<div class="pcsum" aria-live="polite"><span><b class="num">' + s.same + '</b> same</span>' + (s.up ? '<span class="up"><b class="num">' + s.up + '</b> up</span>' : '') + (s.down ? '<span class="down"><b class="num">' + s.down + '</b> down</span>' : '') + '</div>' + who + ph +
+    '<button type="button" class="pcgo' + (ok ? ' needin' : '') + '" data-act="pcsave"' + (ok ? '' : ' aria-disabled="true"') + '>Confirm ' + s.n + ' price' + (s.n === 1 ? '' : 's') + '</button>' + (why ? '<p class="pcwhy">' + esc(why) + '</p>' : ''); }
+function pcRender() { const p = ui.pc; const root = pcRoot(); if (!p) { root.innerHTML = ''; return; } const s = SUPS[p.sid] || { name: 'Supplier' };
+  if (p.done) { const d = p.done; root.innerHTML = '<div class="pcback" data-act="pcbg"><div class="pcdlg pcdone" role="dialog" aria-modal="true" aria-label="Prices confirmed" tabindex="-1">' +
+      '<div class="pcburst" aria-hidden="true">' + Array.from({ length: 12 }, (_, i) => '<i style="--a:' + (i * 30) + 'deg;--d:' + (i % 3) * 40 + 'ms"></i>').join('') + '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg></div>' +
+      '<h2><span class="num pccount" data-to="' + d.n + '">0</span> price' + (d.n === 1 ? '' : 's') + ' up to date</h2>' +
+      '<p>' + esc(s.name) + ' · ' + esc(pcWhen(d.at)) + ' · ' + esc(d.by) + '</p>' +
+      '<div class="pcpills"><span class="pcpill gold">+' + d.n + ' checked</span>' + (d.up ? '<span class="pcpill up">' + d.up + ' went up</span>' : '') + (d.down ? '<span class="pcpill down">' + d.down + ' went down</span>' : '') + (d.nth > 1 ? '<span class="pcpill">Your ' + ordinal(d.nth) + ' price check</span>' : '<span class="pcpill">Your first price check</span>') + '</div>' +
+      (d.up || d.down ? '<p class="pcnote">New orders use the new prices with your usual markup. Orders already placed keep the price the customer saw.</p>' : '<p class="pcnote">Nothing changed, so every price stays as it is.</p>') +
+      '<button type="button" class="pcgo" data-act="pcclose">Done</button></div></div>';
+    const el = root.querySelector('.pccount'); if (el) { const to = +el.dataset.to; const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    return; }
+  const items = p.keys.map(k => { const [id, ix] = k.split('|'); const it = BY_ID[id]; const x = pcItems(p.sid).find(y => y.key === k); return x || (it ? { key: k, it, o: it.o[+ix], i: +ix, q: 0, who: [] } : null); }).filter(Boolean);
+  const last = pcLast(p.sid);
+  root.innerHTML = '<div class="pcback" data-act="pcbg"><div class="pcdlg" role="dialog" aria-modal="true" aria-labelledby="pcT" tabindex="-1" style="--sc:var(--' + esc(p.sid) + ', var(--ink))">' +
+    '<header class="pch"><div><span class="pceye"><i></i>Price check · ' + esc(s.name) + '</span><h2 id="pcT">Did any prices change?</h2><p class="pcwhen">' + pcIco.clock + '<span id="pcWhen">' + esc(pcWhen(p.at)) + ' · Bali time (WITA)</span></p></div><button type="button" class="pcx" data-act="pcclose" aria-label="Close">&times;</button></header>' +
+    '<p class="pcintro">Tap <b>Changed</b> only for the products ' + esc(s.short || s.name) + ' charged differently. ' + (last ? 'Last check: ' + esc(pcDayWord(last.at)) + ' by ' + esc(last.by) + '.' : 'This is the first check for this supplier.') + '</p>' +
+    '<div class="pclist">' + items.map(pcRowHtml).join('') + '</div><footer class="pcf" id="pcFoot">' + pcFootHtml() + '</footer></div></div>'; }
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function pcPatch(key) { const d = document.querySelector('#pcRoot [data-pcd="' + CSS.escape(key) + '"]'); if (d) d.innerHTML = pcDeltaHtml(key); const row = document.querySelector('#pcRoot [data-pckey="' + CSS.escape(key) + '"]');
+  if (row) { const it = BY_ID[key.split('|')[0]], o = it && it.o[+key.split('|')[1]], v = +ui.pc.rows[key].v, cur = o && o.pr; row.classList.toggle('up', !!(v > 0 && cur && v > cur)); row.classList.toggle('down', !!(v > 0 && cur && v < cur)); }
+  const f = document.getElementById('pcFoot'); if (f) { const keep = document.activeElement && document.activeElement.id === 'pcName'; f.innerHTML = pcFootHtml(); if (keep) { const n = document.getElementById('pcName'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } } }
+async function pcReceipt(file) { const url = URL.createObjectURL(file);
+  try { const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('image')); im.src = url; });
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, 1600 / Math.max(w0, h0)); const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+  } finally { URL.revokeObjectURL(url); } }
+async function pcPhoto(file) { const p = ui.pc; if (!p || !file) return; if (!assetsCap) { toast('Photos need you to be signed in as staff.'); return; }
+  p.phBusy = true; pcPatch(p.keys[0]);
+  try { const blob = await pcReceipt(file); const r = await assetsCap.upload(blob, { type: 'image/jpeg' }); if (ui.pc !== p) return; p.ph = r.id; toast('Receipt photo added.'); }
+  catch (e) { toast(e && e.code === 'too_large' ? 'That picture is too large.' : 'Could not add the photo. Try again.'); }
+  finally { if (ui.pc === p) { p.phBusy = false; pcPatch(p.keys[0]); } } }
+async function pcSave() { const p = ui.pc; if (!p || p.saving) return; const s = pcSummary(); const name = (p.name || '').trim();
+  if (s.bad || !name || (s.changed && !p.ph) || p.phBusy) { const w = document.querySelector('#pcRoot .pcwhy'); if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); } return; }
+  p.saving = true; const b = document.querySelector('#pcRoot [data-act="pcsave"]'); if (b) { b.textContent = 'Saving...'; b.setAttribute('aria-disabled', 'true'); }
+  const now = Date.now(); const ch = []; const ov = {}, spv = {};
+  p.keys.forEach(k => { const r = p.rows[k]; if (!r.chg) return; const v = +r.v; const [id, ix] = k.split('|'); const it = BY_ID[id]; const o = it && it.o[+ix]; if (!o || !(v > 0) || v === o.pr) return;
+    ch.push({ k, from: o.pr || 0, to: v, sp0: o.sp || 0, sp1: pcSell(o, v), fix: !!o.spx });
+    const cur = ov[id] || (((ledger.ov || {})[id] || {}).pr || []).slice(); const arr = it.o.map((_, j) => (cur[j] === undefined ? null : cur[j])); arr[+ix] = v; ov[id] = arr;
+    if (o.spx) { const cs = spv[id] || (((ledger.ov || {})[id] || {}).sp || []).slice(); const sa = it.o.map((_, j) => (cs[j] === undefined ? null : cs[j])); sa[+ix] = pcSell(o, v); spv[id] = sa; } });
+  /* orders already placed keep the price their customer saw */
+  ch.forEach(x => { cust.filter(c => (c.status === 'new' || c.status === 'ordered') && c.lines && c.lines[x.k] && +c.lines[x.k].q > 0 && !(+c.lines[x.k].p > 0) && !(+c.lines[x.k].ps > 0) && x.sp0 > 0)
+    .forEach(c => updCust(c.id, { lines: { [x.k]: { ps: x.sp0 } } })); });
+  if (Object.keys(ov).length) { const patch = {}; Object.keys(ov).forEach(id => { patch[id] = { pr: ov[id] }; if (spv[id]) patch[id].sp = spv[id]; }); saveLedger({ ov: patch }); }
+  const cid = 'c' + now.toString(36) + Math.random().toString(36).slice(2, 6); const entry = { at: now, by: name, sup: p.sid, keys: p.keys.slice(), ch: ch.map(x => ({ k: x.k, from: x.from, to: x.to, s0: x.sp0, s1: x.sp1 })), ph: p.ph || '' };
+  try { const sn = await pcRef.get(); if (sn.exists) await pcRef.update({ checks: { [cid]: entry } }); else await pcRef.set({ checks: { [cid]: entry } });
+    priceLog = priceLog || { checks: {} }; priceLog.checks = priceLog.checks || {}; priceLog.checks[cid] = entry; pcSeen = JSON.stringify(priceLog);
+  } catch (e) { p.saving = false; toast('Could not save the price check. Check your connection and try again.'); pcPatch(p.keys[0]); return; }
+  LS.set('mumu-staffname', name); const nth = pcChecks().filter(x => (x.by || '').toLowerCase() === name.toLowerCase()).length;
+  p.done = { n: p.keys.length, up: ch.filter(x => x.to > x.from).length, down: ch.filter(x => x.to < x.from).length, at: now, by: name, nth };
+  clearInterval(pcClock); pcRender(); renderCustomers(); if (ui.view === 'ledger') renderLedger(); }
+function pcStatHtml(sid) { if (!pcOn()) return ''; const need = pcOpenOrders().filter(c => pcGaps(c).includes(sid)); const last = pcLast(sid); const ro = canWrite ? '' : ' disabled';
+  if (need.length) { const n = pcItems(sid).length; return '<div class="pcstat need"><span class="pcs-ic" aria-hidden="true">Rp</span><span class="pcs-t"><b>Confirm the prices</b><small>' + n + ' product' + (n === 1 ? '' : 's') + (last ? ' · last checked ' + esc(pcDayWord(last.at)) : ' · not checked yet') + '</small></span><button type="button" class="pcs-go needin" data-act="pcopen" data-s="' + esc(sid) + '"' + ro + '>Check prices</button></div>'; }
+  if (!last) return '<div class="pcstat empty" aria-hidden="true"></div>'; const nc = (last.ch || []).length;
+  return '<div class="pcstat ok"><span class="pcs-ic" aria-hidden="true">✓</span><span class="pcs-t"><b>Prices confirmed</b><small>' + esc(pcDayWord(last.at)) + ', ' + esc(pcWhen(last.at, false)) + ' · ' + esc(last.by) + (nc ? ' · ' + nc + ' changed' : ' · no changes') + '</small></span><button type="button" class="pcs-again" data-act="pcopen" data-s="' + esc(sid) + '"' + ro + '>Check again</button></div>'; }
+function pcLedgerHtml() { const list = pcChecks(); if (!list.length) return '<section class="lsec"><p class="hint" style="margin:0">No price checks yet. They are made in Buy, on each supplier card, and before every final bill.</p></section>';
+  return '<section class="lsec pclog">' + list.slice(0, 40).map(x => { const s = SUPS[x.sup] || { name: x.sup }; const chg = (x.ch || []);
+    return '<div class="pclg"><div class="pclg-h"><span class="pclg-dot" style="background:var(--' + esc(x.sup) + ', var(--ink))"></span><b>' + esc(s.name) + '</b><span>' + esc(pcWhen(x.at)) + ' · ' + esc(x.by || '') + '</span>' + (x.ph ? '<a class="pclg-ph" href="' + esc(SB.imgUrl(x.ph)) + '" target="_blank" rel="noopener">Receipt</a>' : '') + '</div>' +
+      '<div class="pclg-b">' + (chg.length ? chg.map(y => { const it = BY_ID[y.k.split('|')[0]]; const up = y.to > y.from; const pct = y.from ? Math.round((y.to - y.from) / y.from * 100) : 0;
+        return '<div class="pclg-r ' + (up ? 'up' : 'down') + '"><span>' + esc(it ? nmBoth(it) : y.k) + '</span><span class="num">' + fmtRp(y.from) + ' → <b>' + fmtRp(y.to) + '</b> <em>' + (up ? '+' : '−') + Math.abs(pct) + '%</em></span></div>'; }).join('') : '') +
+      '<div class="pclg-same">' + ((x.keys || []).length - chg.length) + ' unchanged' + (chg.length ? ' · ' + chg.length + ' changed' : '') + '</div></div></div>'; }).join('') + '</section>'; }
+async function pcLoad(dbc) { try { pcRef = dbc.doc('settings/pricelog'); pcRef.onSnapshot(s => { const d = (s && s.exists && s.data()) || { checks: {} }; const k = JSON.stringify(d); if (k === pcSeen) return; pcSeen = k; priceLog = d;
+    if (ui.pc) return; if (ui.view === 'cust') renderCustomers(); if (ui.view === 'ledger') renderLedger(); }, () => {}); } catch (e) {} }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act^="pc"]'); if (!b) return; const a = b.dataset.act; const p = ui.pc;
+  if (a === 'pcopen') { e.preventDefault(); pcOpen(b.dataset.s); return; }
+  if (!p) return;
+  if (a === 'pcbg') { if (e.target === b) { if (p.done) pcClose(); else if (!pcSummary().changed && !p.ph) pcClose(); } return; }
+  if (a === 'pcclose') { pcClose(); return; }
+  if (a === 'pcsame' || a === 'pcchg') { const r = p.rows[b.dataset.k]; if (!r) return; r.chg = a === 'pcchg'; const row = b.closest('.pcrow'); const x = { key: b.dataset.k }; const [id, ix] = x.key.split('|'); const it = BY_ID[id]; const full = pcItems(p.sid).find(y => y.key === x.key) || { key: x.key, it, o: it.o[+ix], i: +ix, q: 0, who: [] };
+    const tmp = document.createElement('div'); tmp.innerHTML = pcRowHtml(full); const nr = tmp.firstChild; row.replaceWith(nr); pcPatch(x.key); if (r.chg) { const inp = nr.querySelector('input'); if (inp) inp.focus(); } return; }
+  if (a === 'pcwho') { p.editName = true; pcPatch(p.keys[0]); const n = document.getElementById('pcName'); if (n) { n.focus(); n.select(); } return; }
+  if (a === 'pcsave') { pcSave(); return; }
+});
+document.addEventListener('input', e => { const p = ui.pc; if (!p) return; const t = e.target;
+  if (t.dataset && t.dataset.pcv !== undefined) { const k = t.dataset.pcv; const raw = t.value.replace(/[^\d]/g, ''); const v = raw ? parseInt(raw, 10) : ''; const f = pcFmt(v); if (t.value !== f) { t.value = f; t.setSelectionRange(f.length, f.length); } p.rows[k].v = v; pcPatch(k); return; }
+  if (t.id === 'pcName') { p.name = t.value; const f = document.getElementById('pcFoot'); if (f) { const s0 = t.selectionStart; f.innerHTML = pcFootHtml(); const n = document.getElementById('pcName'); if (n) { n.focus(); n.setSelectionRange(s0, s0); } } }
+});
+document.addEventListener('change', e => { const t = e.target; if (ui.pc && t.matches && t.matches('[data-pcph]') && t.files && t.files[0]) pcPhoto(t.files[0]); });
+document.addEventListener('keydown', e => { if (!ui.pc) return; if (e.key === 'Escape') { e.preventDefault(); if (ui.pc.done || (!pcSummary().changed && !ui.pc.ph)) pcClose(); } if (e.key === 'Enter' && e.target.dataset && e.target.dataset.pcv !== undefined) { e.preventDefault(); const all = [...document.querySelectorAll('#pcRoot [data-pcv]')]; const i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus(); else e.target.blur(); } });
+
 /* show what a press opened: scroll it into view and flash it, so a press never looks like nothing happened */
 /* Before any final bill: an item that is not ticked is not known to be missing, so the bill would charge for it.
    Every way of sending the bill stops here first and asks, item by item: in the box, or not available? */
 const unpickedLines = c => compute(custState(c), 'sell').groups.reduce((a, g) => a.concat(g.lines.filter(ln => ln.st !== 'x' && ln.q > 0 && !(c.pk && c.pk[ln.key]))), []);
 document.addEventListener('click', e => { const a = e.target.closest('[data-confsent]'); if (!a) return; const c = cust.find(x => x.id === a.dataset.confsent); if (!c || c.status === 'delivered') return;
-  const ul = unpickedLines(c); if (!ul.length) { if (ui.billCheck === c.id) ui.billCheck = ''; return; }
+  const ul = unpickedLines(c); if (!ul.length) { if (ui.billCheck === c.id) ui.billCheck = ''; const gp = pcGaps(c); if (gp.length) { e.preventDefault(); e.stopImmediatePropagation(); pcOpen(gp[0]); toast('Confirm ' + ((SUPS[gp[0]] || {}).name || 'the supplier') + '\u2019s prices first. Then send the bill.'); } return; }
   e.preventDefault(); e.stopImmediatePropagation(); ui.billCheck = c.id; ui.olOpen = ui.olOpen || {}; ui.olOpen[c.id] = true;
   if (ui.sheet !== c.id) openOrder(c.id); else renderCustomers(); reveal('.billcheck', 'center');
   toast(ul.length === 1 ? '1 item is not ticked. Check it before the bill.' : ul.length + ' items are not ticked. Check them before the bill.'); }, true);
@@ -4340,7 +4598,7 @@ function reveal(sel, block) { requestAnimationFrame(() => { const sh = document.
    Each button is the same action the tracker panel already uses, so the customer's screen moves exactly as before. */
 function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') return ''; const m = tkModel(c, Date.now()); const ro = canWrite ? '' : ' disabled', id = esc(c.id);
   const L = ['Confirmed', 'Buying', 'Packing', 'On the way', 'Delivered']; const cur = m.stage === 0 && !m.ok ? -1 : m.stage;
-  const want = { confirm: -1, deposit: 0, buy: 0, pack: 2, bill: 2, deliver: 3, pay: 4, done: 4 }[orderGuideNow(c, compute(custState(c), 'sell'))]; const behind = cur < want;
+  const want = { confirm: -1, deposit: 0, buy: 0, pack: 2, prices: 2, bill: 2, deliver: 3, pay: 4, done: 4 }[orderGuideNow(c, compute(custState(c), 'sell'))]; const behind = cur < want;
   const go = [['gack', 'Tap when you have told them'], ['tkgather', 'Tap when buying starts'], ['tkpack', 'Tap when packing starts'], ['gtrk', 'Tap to send it out'], ['cstat', 'Tap when it arrives']];
   const pills = L.map((t, i) => { if (i < cur || (i === cur && i === 4)) return '<span class="tkp done"><i>✓</i>' + t + '</span>';
     if (i === cur) return '<span class="tkp now here" aria-current="step"><i></i>' + t + '</span>';
@@ -5081,7 +5339,7 @@ function renderCustomers() {
       const s = SUPS[g.sid]; const text = buildSupplierMsg(cb.state, g, ui.lang);
       ui.suppOpen = ui.suppOpen || {}; const so = !!ui.suppOpen[g.sid];
       return '<div class="card supcard kcard s-' + g.sid + '" id="sup-' + g.sid + '" style="--sc:var(--' + g.sid + ')">' + kband('<i style="background:var(--' + g.sid + ')"></i><span>' + s.name + '</span>', fmtRp(g.subtotal), dayStore('combsent')[g.sid] ? '<b>✓ Sent today</b>' : 'Not sent yet') +
-        '<div class="buylist">' + g.lines.map(ln => '<div class="buyrow">' + pickPhoto(ln.it) + '<span class="pkn">' + pickName(ln.it, ln.key) + '<span class="buywho">' + esc((cb.who[ln.key] || []).map(w => (w.name === 'Me' ? 'You' : firstName({ name: w.name })) + ' ' + fmtQty(w.q)).join(' · ')) + '</span>' + (ln.note ? '<em class="pknote">&ldquo;' + esc(ln.note) + '&rdquo;</em>' : '') + '</span><span class="pkq num">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</span></div>').join('') + '</div>' +
+        '<div class="buylist">' + g.lines.map(ln => '<div class="buyrow">' + pickPhoto(ln.it) + '<span class="pkn">' + pickName(ln.it, ln.key) + '<span class="buywho">' + esc((cb.who[ln.key] || []).map(w => (w.name === 'Me' ? 'You' : firstName({ name: w.name })) + ' ' + fmtQty(w.q)).join(' · ')) + '</span>' + (ln.note ? '<em class="pknote">&ldquo;' + esc(ln.note) + '&rdquo;</em>' : '') + '</span><span class="pkq num">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</span></div>').join('') + '</div>' + pcStatHtml(g.sid) +
         '<details class="buymsg"' + (so ? ' open' : '') + '><summary data-act="suptog" data-s="' + g.sid + '">Preview the message to ' + esc(s.short || s.name) + '</summary><textarea class="pre sm" id="cmsg-' + g.sid + '" readonly>' + esc(text) + '</textarea></details>' +
         '<div class="kfoot actions"><a class="omain" data-combsup="' + g.sid + '" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + s.wa + '&text=' + encodeURIComponent(text) + '">Send to ' + esc(s.short || s.name) + '</a><div class="osubs"><button type="button" class="osub ghost" data-act="copy" data-combsup="' + g.sid + '" data-id="cmsg-' + g.sid + '">Copy message</button></div></div></div>';
     }).join('');
@@ -5624,6 +5882,7 @@ function renderLedger() { bkLoad();
     '<div class="mkrow grid2"><div class="field"><label for="mk-pct">Markup (%)</label><input id="mk-pct" inputmode="decimal" value="' + cfgNow().pct + '"' + (canWrite ? '' : ' disabled') + '><p class="hint">Added on top of the supplier price.</p></div><div class="field"><label for="mk-round">Round prices up to</label><select id="mk-round"' + (canWrite ? '' : ' disabled') + '>' + [100, 500, 1000].map(r => '<option value="' + r + '"' + (cfgNow().round === r ? ' selected' : '') + '>Rp ' + r + '</option>').join('') + '</select><p class="hint">Customer prices end in a round number.</p></div></div>' +
     '<div class="mkapply"><button type="button" class="btn" id="mk-apply" data-act="applymk" disabled>Apply markup</button><p class="hint">Changes the sell price of all ' + CATALOG.filter(i => !i.hidden).length + ' products. Customers see it right away.</p></div>' +
     '<p class="hint lex">Example: supplier price Rp 100.000 becomes <b id="mk-ex">' + fmtRp(Math.ceil(100000 * (1 + cfgNow().pct / 100) / cfgNow().round) * cfgNow().round) + '</b> for the customer. Average markup across products: <b>+' + avgMargin() + '%</b>.</p></section>' : '') + lbClose('lb-price') +
+    (pcOn() ? lbOpen('lb-pchk', 'Price checks', (() => { const l = pcChecks(); if (!l.length) return 'None yet'; const ch = l.reduce((t, x) => t + (x.ch || []).length, 0); return l.length + ' check' + (l.length === 1 ? '' : 's') + ' · last ' + pcDayWord(l[0].at).replace(/^(Today|Yesterday)$/, m => m.toLowerCase()) + (ch ? ' · ' + ch + ' price change' + (ch === 1 ? '' : 's') : ''); })()) + (cardOpen('lb-pchk') ? pcLedgerHtml() : '') + lbClose('lb-pchk') : '') +
     lbOpen('lb-limit', 'Weight limit', ((ledger.cfg && +ledger.cfg.mx > 0 ? +ledger.cfg.mx : 10) + ' kg per item')) + (cardOpen('lb-limit') ? '<section class="lsec"><div class="field"><label for="mx-kg">Most kg per item</label><input id="mx-kg" inputmode="decimal" value="' + (+(ledger.cfg && ledger.cfg.mx) > 0 ? ledger.cfg.mx : 10) + '"' + (canWrite ? '' : ' disabled') + '><p class="hint">Items sold by weight. Above this, the customer is asked to message us on WhatsApp. Other items stop at 99.</p></div></section>' : '') + lbClose('lb-limit') +
     lbOpen('lb-bask', 'Baskets', basketsNow().length ? basketsNow().filter(b => !b.h).length + ' of ' + basketsNow().length + ' shown' : 'Offer a one-tap basket') + (cardOpen('lb-bask') ? '<section class="lsec"><p class="hint" style="margin:0 0 12px">A basket is a ready-made order customers add in one tap, such as a weekly box for a villa. They can view it first and change quantities afterwards.</p>' + bkPanelHtml() + '</section>' : '') + lbClose('lb-bask') +
     lbOpen('dlCard', 'Delivery', dlc.zones.length + ' area' + (dlc.zones.length === 1 ? '' : 's') + (dlc.cutoff ? ' · cutoff ' + cutLabel(dlc.cutoff) : '')) + (dlOpen ? dlCardOpen.slice(('<div class="card" id="dlCard">' + cardHead('dlCard', 'Delivery', true)).length, -6) : '') + lbClose('dlCard') +
@@ -6730,7 +6989,7 @@ function tkStaffHtml(c, noGather) {
   const soft = (act, label, extra) => btn(act, label, extra).replace('<button type="button"', '<button type="button" class="linkbtn"');
   const tell = kind => digitsOf(c.phone) ? btn('tktell', 'Message ' + first + ' the new time', ' data-k="' + kind + '"') : '';
   /* early on (confirmed, buying) staff only need the timer and the tracking link; lateness and the driver come in from packing */
-  const gNow = orderGuideNow(c, compute(custState(c), 'sell')); const packing = m.stage >= 2 || gNow === 'bill' || gNow === 'deliver';
+  const gNow = orderGuideNow(c, compute(custState(c), 'sell')); const packing = m.stage >= 2 || gNow === 'prices' || gNow === 'bill' || gNow === 'deliver';
   const canLate = packing && m.stage < 4;
   const tab = !canLate ? 'go' : ((ui.tkTab || {})[c.id] || (m.late || (m.isLate && m.ok) ? 'late' : 'go'));
   const tabs = canLate ? '<div class="tks-tabs">' + [['go', m.stage === 2 ? 'Driver leaving' : m.stage === 3 ? 'Arrival time' : 'Next step'], ['late', 'Running late']].map(x => btn('tktab', x[1], ' data-v="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '"')).join('') + '</div>' : '';
@@ -6857,7 +7116,7 @@ async function boot() {
   if (cmode) { canWrite = true; ui.loading = !!dbc && !HAS_INIT; setMode(); applyLedger(); renderFilters(); renderPick(); if (dbc) setTimeout(() => { if (ui.loading) { ui.loading = false; renderFilters(); renderPick(); renderAll(false); } }, 6000); }
   if (dbc) {
     try {
-      if (!cmode) { await loadPrivate(dbc); pubRef = dbc.doc('catalog/ledger'); }
+      if (!cmode) { await loadPrivate(dbc); pubRef = dbc.doc('catalog/ledger'); pcLoad(dbc); }
       const lr = dbc.doc(cmode ? 'catalog/ledger' : 'settings/ledger'); if (!cmode) ledgerRef = lr;
       lr.onSnapshot(sn => {
         ledgerExists = sn.exists; if (sn.metadata && sn.metadata.hasPendingWrites) return; ui.loading = false;
