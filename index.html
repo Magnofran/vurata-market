@@ -2445,6 +2445,16 @@ body { margin: 0; padding-inline: 8px; }
 .billcheck.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--surface)); }
 .billcheck > b { font-size: 15.5px; } .billcheck p { margin: 0; font-size: 13.5px; color: var(--ink); }
 .bcrow { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); } .bcrow > span { display: flex; justify-content: space-between; gap: 8px; } .bcrow small { color: var(--muted); }
+/* item states in plain words: In the box (green, no strike), To pick (neutral), Not available (red, struck through) */
+.pkrow.done .pkn b { text-decoration: none !important; color: var(--ink) !important; } .pkrow.done .pkq { color: var(--ink); } .pkrow.done .pkph { opacity: 1 !important; }
+.pkrow.done { background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.pkst { display: inline-block; justify-self: start; width: fit-content; max-width: 100%; margin-top: 4px; padding: 2px 8px; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .01em; line-height: 1.5; }
+.pkst.in { background: color-mix(in srgb, var(--ok) 16%, var(--surface)); color: var(--ok); }
+.pkst.todo { padding-left: 0; color: var(--muted); font-weight: 600; }
+.pkst.out { background: var(--danger); color: var(--on-sup); }
+.pkrow.gone .pkgone { display: block; margin-top: 2px; font-weight: 500; color: var(--muted); }
+.pknf { flex: none; display: grid; place-items: center; align-content: center; gap: 2px; width: 64px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--danger); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.pknf span { font-size: 15px; line-height: 1; } .pknf:hover { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); } .pknf[disabled] { opacity: .4; cursor: default; }
 </style>
 </head>
 <body>
@@ -4380,11 +4390,12 @@ function orderListHtml(c) {
   const unit = o => UNIT_EN[o.u] || o.u;
   const row = l => { const k = c.id + '~' + l.key; const menu = ui.olMenu === k; const on = has(l.key); const L2 = c.lines[l.key] || {};
     const extra = (l.note ? '<em class="pknote">&ldquo;' + esc(l.note) + '&rdquo;</em>' : '') + (L2.ns ? '<em class="pknote">Exact item only, no swap</em>' : '') + (L2.sw && BY_ID[L2.sw.split('|')[0]] ? '<em class="pkswapped">Swap for ' + esc(supName(BY_ID[L2.sw.split('|')[0]])) + '</em>' : '');
-    return '<div class="pkrow' + (on ? ' done' : '') + '"><button type="button" class="pkt" data-act="oltick" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-pressed="' + on + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(l.it) + '<span class="pkn">' + pickName(l.it, l.key) + extra + '</span><span class="pkq num">' + fmtQty(l.q) + ' ' + esc(unit(l.o)) + '</span></button>' +
-      '<button type="button" class="pkmore" data-act="olmore" data-k="' + esc(k) + '" aria-label="More for ' + esc(supName(l.it)) + '" aria-expanded="' + menu + '"' + ro + '>⋯</button></div>' +
+    return '<div class="pkrow' + (on ? ' done' : '') + '"><button type="button" class="pkt" data-act="oltick" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-pressed="' + on + '"' + ro + '><span class="pkbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(l.it) + '<span class="pkn">' + pickName(l.it, l.key) + extra + (on ? '<em class="pkst in">✓ In the box</em>' : '<em class="pkst todo">To pick</em>') + '</span><span class="pkq num">' + fmtQty(l.q) + ' ' + esc(unit(l.o)) + '</span></button>' +
+      (on ? '<button type="button" class="pkmore" data-act="olmore" data-k="' + esc(k) + '" aria-label="More for ' + esc(supName(l.it)) + '" aria-expanded="' + menu + '"' + ro + '>⋯</button></div>'
+        : '<button type="button" class="pknf" data-act="olna" data-id="' + id + '" data-key="' + esc(l.key) + '" aria-label="' + esc(supName(l.it)) + ' not available"' + ro + '><span aria-hidden="true">✕</span>Not found</button></div>') +
       (menu ? '<div class="pkmenu"><button type="button" class="pkna" data-act="olna" data-id="' + id + '" data-key="' + esc(l.key) + '">Not available</button></div>' : ''); };
   const goneRow = r => { const sw = pairs.find(x => x.from === r.key); const to = sw && BY_ID[sw.k.split('|')[0]]; const canSwap = !sw && rule !== 'refund' && !(c.lines[r.key] || {}).ns && canWrite;
-    return '<div class="pkrow gone ol"><span class="pkbox na" aria-hidden="true">✕</span>' + pickPhoto(r.it) + '<span class="pkn">' + pickName(r.it, r.key) + '<em class="pkgone">' + (to ? 'Swapped for ' + esc(supName(to)) : 'Not available · not charged') + ' · was ' + fmtQty(r.oq) + ' ' + esc(unit(r.o)) + '</em><span class="pkacts">' + (canSwap ? '<button type="button" data-act="olswap" data-id="' + id + '" data-key="' + esc(r.key) + '">⇄ Swap for…</button>' : '') + '<button type="button" data-act="cqback" data-id="' + id + '" data-key="' + esc(r.key) + '"' + ro + '>↺ Bring back</button></span></span></div>' +
+    return '<div class="pkrow gone ol"><span class="pkbox na" aria-hidden="true">✕</span>' + pickPhoto(r.it) + '<span class="pkn">' + pickName(r.it, r.key) + '<em class="pkst out">' + (to ? '⇄ Swapped for ' + esc(supName(to)) : '✕ Not available · left out, not charged') + '</em><em class="pkgone">Was ' + fmtQty(r.oq) + ' ' + esc(unit(r.o)) + '</em><span class="pkacts">' + (canSwap ? '<button type="button" data-act="olswap" data-id="' + id + '" data-key="' + esc(r.key) + '">⇄ Swap for…</button>' : '') + '<button type="button" data-act="cqback" data-id="' + id + '" data-key="' + esc(r.key) + '"' + ro + '>↺ Bring back</button></span></span></div>' +
       (ui.olSwap === c.id && ui.addFor === c.id && ui.swapFor === r.key && !ui.custOpen[c.id] ? '<div class="olswapbox">' + addItemHtml(c) + '</div>' : ''); };
   const sids = SUP_ORDER.filter(x => lines.some(l => l.sid === x) || gone.some(r => r.sid === x)); lines.concat(gone).forEach(x => { if (!sids.includes(x.sid)) sids.push(x.sid); });
   const groups = sids.map(sid => { const S1 = SUPS[sid] || { name: sid }; const ls = lines.filter(l => l.sid === sid).sort((a, b) => has(a.key) - has(b.key)); const n = ls.filter(l => has(l.key)).length;
