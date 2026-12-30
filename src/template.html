@@ -2689,6 +2689,50 @@ html.pc-lock, html.pc-lock body { overflow: hidden; }
 .adjhint { margin: 0; font-size: 12px; color: var(--muted); }
 .pseen { display: inline-block; margin-left: 6px; font-style: normal; color: var(--warn); font-weight: 600; }
 .pseenfix { margin-left: 6px; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Buy: suppliers header with the + */
+.suphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 10px; }
+.suphead > span { display: grid; gap: 1px; } .suphead b { font-size: 15px; } .suphead small { font-size: 12.5px; color: var(--muted); }
+.supplus { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 10px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+.supplus span { display: grid; place-items: center; width: 22px; height: 22px; background: var(--ink); color: var(--surface); font-size: 16px; line-height: 1; }
+.supplus:hover { background: var(--ink); color: var(--surface); } .supplus:hover span { background: var(--surface); color: var(--ink); }
+.buyrow { position: relative; }
+.buymv { flex: none; align-self: center; width: 30px; height: 30px; display: grid; place-items: center; margin-left: 2px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; opacity: .55; transition: opacity .15s, border-color .15s, color .15s; }
+.buymv svg { width: 16px; height: 16px; } .buyrow:hover .buymv, .buymv:focus-visible { opacity: 1; } .buymv:hover { border-color: var(--line); color: var(--ink); background: var(--surface); }
+@media (hover: none) { .buymv { opacity: .8; } }
+/* the supplier sheet */
+.smdlg { grid-template-rows: auto minmax(0, 1fr) auto; }
+.smbody { overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 8px; }
+.smsec { padding: 14px 0; border-bottom: 1px solid var(--line); } .smsec:last-child { border-bottom: 0; }
+.smsec h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 14.5px; }
+.smsec h3 b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50% !important; background: var(--ink); color: var(--surface); font-size: 12px; }
+.smchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.smchip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.smchip i { width: 9px; height: 9px; border-radius: 50% !important; }
+.smchip:hover { border-color: var(--line-dark, var(--muted)); }
+.smchip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.smchip.add { border-style: dashed; color: var(--ink); } .smchip.add[aria-pressed="true"] { border-style: solid; }
+.smnew { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; animation: pcfade .18s ease-out; }
+.smf { display: grid; gap: 4px; } .smf.wide { grid-column: 1 / -1; }
+.smf > span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); } .smf em { font-style: normal; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.smf input { height: 44px; padding: 0 12px; border: 1.5px solid var(--line-dark, var(--line)); background: var(--surface); font: inherit; font-size: 15px; color: var(--ink); } .smf input:focus { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); }
+.smnote { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--muted); }
+.smlist { display: grid; border: 1px solid var(--line); max-height: 340px; overflow-y: auto; }
+.smrow { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+.smrow:last-child { border-bottom: 0; } .smrow:hover { background: var(--surface-2); }
+.smrow input { position: absolute; opacity: 0; pointer-events: none; }
+.smbox { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--line-dark, var(--muted)); background: var(--surface); color: transparent; transition: background .15s, border-color .15s, color .15s; } .smbox svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .12s; } .smrow.on .smbox svg { opacity: 1; }
+.smrow.on { background: color-mix(in srgb, var(--gold) 9%, var(--surface)); } .smrow.on .smbox { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.smrow:has(input:focus-visible) .smbox { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent); }
+.smrow.here { cursor: default; opacity: .55; } .smrow.here:hover { background: none; }
+.smn { display: grid; gap: 1px; min-width: 0; } .smn b { font-size: 13.5px; } .smn .pken { font-size: 12px; color: var(--muted); }
+.smfrom { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .smfrom i { width: 7px; height: 7px; border-radius: 50% !important; flex: none; }
+.smq { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.smscope { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.smscope button { display: grid; gap: 4px; padding: 12px 14px; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.smscope button b { font-size: 13.5px; } .smscope button span { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.smscope button[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.pconce { display: inline-block; justify-self: start; padding: 2px 8px; font-size: 11.5px; font-weight: 600; color: var(--gold-text, var(--ink)); background: color-mix(in srgb, var(--gold) 16%, var(--surface)); }
+@media (max-width: 560px) { .smbody { padding: 4px 18px 8px; } .smnew, .smscope { grid-template-columns: 1fr; } .suphead { margin-top: 14px; } .supplus { padding: 0 10px 0 8px; } }
 </style>
 </head>
 <body>
@@ -3355,8 +3399,8 @@ function compute(state, mode) {
     const [id, ix] = key.split('|'); const it = BY_ID[id]; if (!it) continue;
     const o = it.o[+ix]; if (!o) continue;
     const L = state.lines[key]; const q0 = +L.q; const q = (mode === 'sell' && +L.aq > 0) ? +L.aq : q0; const st = ((L.s || '') === 'x' || (it.so && mode === 'sell')) ? 'x' : (L.s || ''); const skip = st === 'x';
-    const ov = +L.p > 0 ? +L.p : (mode === 'sell' && +L.ps > 0 ? +L.ps : 0); /* ps: the sell price the customer saw, kept when a supplier price changes later */ const base = mode === 'sell' ? o.sp : o.pr; const price = ov || base; const tot = price && !skip ? q * price : null;
-    const gk = gs(it); const g = groups[gk] || (groups[gk] = { sid: gk, lines: [], subtotal: 0, unpriced: 0, est: 0, w: 0, v: 0, noMeasure: 0, ordered: 0, out: 0 });
+    const ov = +L.p > 0 ? +L.p : (mode === 'sell' && +L.ps > 0 ? +L.ps : (mode === 'cost' && +L.pc > 0 ? +L.pc : 0)); /* ps: the sell price the customer saw, kept when a supplier price changes later */ const base = mode === 'sell' ? o.sp : o.pr; const price = ov || base; const tot = price && !skip ? q * price : null;
+    const gk = (!cmode && L.sup && SUPS[L.sup]) ? L.sup : gs(it); const g = groups[gk] || (groups[gk] = { sid: gk, lines: [], subtotal: 0, unpriced: 0, est: 0, w: 0, v: 0, noMeasure: 0, ordered: 0, out: 0 });
     const ln = { key, it, o, q, q0, note: L.n || '', price, listPrice: base, total: tot, st, w: o.w && !skip ? o.w * q : 0, v: o.v && !skip ? o.v * q : 0 };
     g.lines.push(ln); count++;
     if (st === 'o') g.ordered++;
@@ -4490,6 +4534,56 @@ document.addEventListener('input', e => { const t = e.target; if (!t.dataset || 
   else if (t.dataset.adjf === 't') f.t = t.value; });
 document.addEventListener('change', e => { const t = e.target; if (!t.dataset || t.dataset.adjf !== 'k') return; const f = (ui.adjF || {})[t.dataset.id]; if (f) f.k = t.value; });
 
+/* ===== Buy from another supplier, on the fly =====
+   One sheet: pick an existing supplier or add a new one (saved for next time), pick the items to move, and say whether it is
+   just this buying round (only the open orders move) or from now on (the product's supplier changes). Then the price check
+   for that supplier opens, which takes the new prices and the receipt. */
+const smOpenKeys = () => { const m = {}; pcOpenOrders().forEach(c => { const comp = compute(custState(c), 'cost'); comp.groups.forEach(g => g.lines.forEach(l => { if (l.st === 'x' || !(l.q > 0)) return; const e = m[l.key] || (m[l.key] = { key: l.key, it: l.it, o: l.o, q: 0, sid: g.sid, who: [] }); e.q += l.q; if (!e.who.includes(firstName(c))) e.who.push(firstName(c)); })); });
+  return Object.keys(m).map(k => m[k]).sort((a, b) => (SUP_ORDER.indexOf(a.sid) - SUP_ORDER.indexOf(b.sid)) || (ORDER_IX[a.it.id] - ORDER_IX[b.it.id])); };
+const smRound = (key, sid) => pcOpenOrders().some(c => c.lines && c.lines[key] && +c.lines[key].q > 0 && c.lines[key].sup === sid);
+function smOpen(key) { if (!canWrite) { toast('This copy is view-only.'); return; } const keys = new Set(key ? [key] : []);
+  ui.sm = { target: '', isNew: !key, name: '', phone: '', what: '', keys, scope: 'round' }; document.documentElement.classList.add('pc-lock'); smRender();
+  requestAnimationFrame(() => { const el = document.getElementById(ui.sm.isNew ? 'smName' : 'smDlg'); if (el) el.focus(); }); }
+function smClose() { ui.sm = null; document.documentElement.classList.remove('pc-lock'); const r = document.getElementById('pcRoot'); if (r) r.innerHTML = ''; }
+function smValid() { const m = ui.sm; if (!m) return 'x'; if (m.isNew) { if (!m.name.trim()) return 'Type the supplier\u2019s name.'; if (digitsOf(m.phone).length < 8) return 'Add their WhatsApp number.'; } else if (!m.target) return 'Pick who you are buying from.';
+  if (!m.keys.size) return 'Pick at least one item to move.'; return ''; }
+function smFootHtml() { const m = ui.sm; const why = smValid(); const to = m.isNew ? (m.name.trim() || 'the new supplier') : (SUPS[m.target] || {}).name || '';
+  return '<button type="button" class="pcgo' + (why ? '' : ' needin') + '" data-act="smsave"' + (why ? ' aria-disabled="true"' : '') + '>' + (m.keys.size ? 'Move ' + m.keys.size + ' item' + (m.keys.size === 1 ? '' : 's') + (to ? ' to ' + esc(to) : '') : 'Move items') + '</button>' +
+    '<p class="pcwhy">' + esc(why || 'Next, confirm their prices and add the receipt.') + '</p>'; }
+function smRender() { const m = ui.sm; const root = pcRoot(); if (!m) { root.innerHTML = ''; return; } const ro = canWrite ? '' : ' disabled';
+  const chips = SUP_ORDER.map(id => '<button type="button" class="smchip" data-act="smsup" data-s="' + esc(id) + '" aria-pressed="' + (!m.isNew && m.target === id) + '"><i style="background:var(--' + esc(id) + ')"></i>' + esc(SUPS[id].name) + '</button>').join('') + '<button type="button" class="smchip add" data-act="smsup" data-s="__new" aria-pressed="' + m.isNew + '">+ New supplier</button>';
+  const fields = m.isNew ? '<div class="smnew"><label class="smf"><span>Name</span><input id="smName" data-smf="name" value="' + esc(m.name) + '" placeholder="e.g. Pak Made fruit" autocomplete="off" maxlength="60"></label><label class="smf"><span>WhatsApp</span><input data-smf="phone" value="' + esc(m.phone) + '" inputmode="tel" placeholder="e.g. 0812 3456 7890" autocomplete="off" maxlength="24"></label><label class="smf wide"><span>What they sell <em>optional</em></span><input data-smf="what" value="' + esc(m.what) + '" placeholder="e.g. Fruit and vegetables, Ubud market" autocomplete="off" maxlength="80"></label><p class="smnote">Saved as a supplier, so you can pick them again next time.</p></div>' : '';
+  const tgt = m.isNew ? '__new' : m.target; const items = smOpenKeys();
+  const rows = items.map(x => { const S0 = SUPS[x.sid] || { name: x.sid }; const here = tgt && tgt !== '__new' && x.sid === tgt; const on = m.keys.has(x.key);
+    return '<label class="smrow' + (here ? ' here' : '') + (on ? ' on' : '') + '"><input type="checkbox" data-smk="' + esc(x.key) + '"' + (on ? ' checked' : '') + (here ? ' disabled' : '') + '><span class="smbox" aria-hidden="true">' + ICO.check + '</span>' + pickPhoto(x.it) + '<span class="smn">' + pickName(x.it, x.key) + '<span class="smfrom"><i style="background:var(--' + esc(x.sid) + ')"></i>' + (here ? 'Already with ' + esc(S0.name) : 'Now: ' + esc(S0.name) + (smRound(x.key, x.sid) ? ' · this round only' : '')) + ' · ' + esc(x.who.join(', ')) + '</span></span><span class="smq num">' + fmtQty(x.q) + ' ' + esc(UNIT_EN[x.o.u] || x.o.u) + '</span></label>'; }).join('');
+  root.innerHTML = '<div class="pcback" data-act="smbg"><div class="pcdlg smdlg" id="smDlg" role="dialog" aria-modal="true" aria-labelledby="smT" tabindex="-1">' +
+    '<header class="pch"><div><span class="pceye"><i style="background:var(--gold)"></i>Buy · suppliers</span><h2 id="smT">Buy from another supplier</h2></div><button type="button" class="pcx" data-act="smclose" aria-label="Close">&times;</button></header>' +
+    '<div class="smbody"><section class="smsec"><h3><b>1</b>Who are you buying from?</h3><div class="smchips">' + chips + '</div>' + fields + '</section>' +
+    '<section class="smsec"><h3><b>2</b>Which items move to them?</h3><div class="smlist">' + (rows || '<p class="hint">No open orders have items yet.</p>') + '</div></section>' +
+    '<section class="smsec"><h3><b>3</b>For how long?</h3><div class="smscope" role="radiogroup"><button type="button" role="radio" data-act="smscope" data-v="round" aria-checked="' + (m.scope === 'round') + '"><b>Just this round</b><span>Only the open orders move. Next time these come from the usual supplier.</span></button><button type="button" role="radio" data-act="smscope" data-v="always" aria-checked="' + (m.scope === 'always') + '"><b>From now on</b><span>These products are bought from them for every order.</span></button></div></section></div>' +
+    '<footer class="pcf" id="smFoot">' + smFootHtml() + '</footer></div></div>'; }
+function smPatchFoot() { const f = document.getElementById('smFoot'); if (f) f.innerHTML = smFootHtml(); }
+function smSave() { const m = ui.sm; if (!m || smValid()) { const w = document.querySelector('#smFoot .pcwhy'); if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); } return; }
+  let id = m.target; if (m.isNew) { id = 's' + Date.now().toString(36); saveLedger({ sups: { [id]: { name: m.name.trim(), what: (m.what || '').trim() || m.name.trim(), phone: m.phone.trim(), h: nextHue(), nw: Date.now() } } }); }
+  const name = (SUPS[id] || {}).name || m.name.trim(); const keys = [...m.keys];
+  keys.forEach(k => { const iid = k.split('|')[0]; const it = BY_ID[iid]; if (!it) return;
+    if (m.scope === 'always') { saveLedger({ ov: { [iid]: { s: id } } }); pcOpenOrders().forEach(c => { if (c.lines && c.lines[k] && c.lines[k].sup) updCust(c.id, { lines: { [k]: { sup: '', pc: 0 } } }); }); }
+    else { const back = it.s === id; pcOpenOrders().forEach(c => { if (c.lines && c.lines[k] && +c.lines[k].q > 0) updCust(c.id, { lines: { [k]: back ? { sup: '', pc: 0 } : { sup: id } } }); }); } });
+  smClose(); renderCustomers(); toast(keys.length + ' item' + (keys.length === 1 ? '' : 's') + ' moved to ' + name + (m.scope === 'always' ? ' for good.' : ' for this round.'));
+  setTimeout(() => { if (pcItems(id).length) pcOpen(id); }, 250); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act^="sm"]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'smopen') { e.preventDefault(); smOpen(b.dataset.k || ''); return; }
+  const m = ui.sm; if (!m) return;
+  if (a === 'smbg') { if (e.target === b && !m.keys.size && !m.name) smClose(); return; }
+  if (a === 'smclose') { smClose(); return; }
+  if (a === 'smsup') { if (b.dataset.s === '__new') { m.isNew = true; m.target = ''; } else { m.isNew = false; m.target = b.dataset.s; [...m.keys].forEach(k => { const x = smOpenKeys().find(y => y.key === k); if (x && x.sid === m.target) m.keys.delete(k); }); } smRender(); if (m.isNew) { const n = document.getElementById('smName'); if (n) n.focus(); } return; }
+  if (a === 'smscope') { m.scope = b.dataset.v; smRender(); return; }
+  if (a === 'smsave') { smSave(); return; }
+});
+document.addEventListener('input', e => { const m = ui.sm; if (!m) return; const t = e.target; if (t.dataset && t.dataset.smf) { m[t.dataset.smf] = t.value; smPatchFoot(); } });
+document.addEventListener('change', e => { const m = ui.sm; if (!m) return; const t = e.target; if (t.dataset && t.dataset.smk) { if (t.checked) m.keys.add(t.dataset.smk); else m.keys.delete(t.dataset.smk); const row = t.closest('.smrow'); if (row) row.classList.toggle('on', t.checked); smPatchFoot(); } });
+document.addEventListener('keydown', e => { if (ui.sm && e.key === 'Escape' && !ui.sm.keys.size && !ui.sm.name) smClose(); });
+
 /* ===== Supplier price checks =====
    Each time we buy, staff confirm what each supplier charged, once per product (not per order line). Most prices stay the same,
    so every product starts on "Same". A changed price updates the cost (the markup stays), and orders already placed keep the
@@ -4543,7 +4637,7 @@ function pcRowHtml(x) { const p = ui.pc, r = p.rows[x.key], cur = x.o.pr || 0, l
   const since = last ? ((last.ch || []).some(y => y.k === x.key) ? 'changed ' : 'confirmed ') + pcDayWord(last.at).replace(/^T/, 't').replace(/^Y/, 'y') : 'from the supplier list';
   return '<div class="pcrow' + (r.chg ? ' chg' : '') + '" data-pckey="' + esc(x.key) + '">' + pickPhoto(x.it) +
     '<div class="pcmain"><div class="pcname">' + pickName(x.it, x.key) + '<span class="pcfor">' + esc(fmtQty(x.q) + ' ' + unit + ' for ' + x.who.join(', ')) + '</span></div>' +
-    '<div class="pclast">Last paid <b class="num">' + (cur ? fmtRp(cur) : 'no price') + '</b> per ' + esc(unit) + ' <span>· ' + esc(since) + '</span></div>' +
+    (smRound(x.key, ui.pc.sid) ? '<span class="pconce">This round only · the usual price stays for next time</span>' : '') + '<div class="pclast">' + (smRound(x.key, ui.pc.sid) ? 'Usual price' : 'Last paid') + ' <b class="num">' + (cur ? fmtRp(cur) : 'no price') + '</b> per ' + esc(unit) + ' <span>· ' + esc(since) + '</span></div>' +
     (r.chg ? '<div class="pcnew"><label class="pcin"><span>Rp</span><input inputmode="numeric" autocomplete="off" enterkeyhint="next" data-pcv="' + esc(x.key) + '" value="' + esc(pcFmt(r.v)) + '" placeholder="New price per ' + esc(unit) + '" aria-label="New price for ' + esc(nmBoth(x.it)) + '"></label><div class="pcdelta" data-pcd="' + esc(x.key) + '">' + pcDeltaHtml(x.key) + '</div></div>' : '') + '</div>' +
     '<div class="pcseg" role="radiogroup" aria-label="Did the price change?"><button type="button" role="radio" data-act="pcsame" data-k="' + esc(x.key) + '" aria-checked="' + !r.chg + '">Same</button><button type="button" role="radio" data-act="pcchg" data-k="' + esc(x.key) + '" aria-checked="' + r.chg + '">Changed</button></div></div>'; }
 function pcDeltaHtml(key) { const r = ui.pc.rows[key], it = BY_ID[key.split('|')[0]], o = it && it.o[+key.split('|')[1]]; if (!o) return ''; const cur = o.pr || 0, v = +r.v;
@@ -4551,12 +4645,13 @@ function pcDeltaHtml(key) { const r = ui.pc.rows[key], it = BY_ID[key.split('|')
   if (cur && v === cur) return '<span class="pchint">Same as before. It will count as unchanged.</span>';
   const d = v - cur, pct = cur ? Math.round(d / cur * 100) : 0, ns = pcSell(o, v), os = o.sp || 0, cls = d > 0 ? 'up' : 'down';
   return '<span class="pcchip ' + cls + '">' + (d > 0 ? pcIco.up : pcIco.down) + (d > 0 ? '+' : '−') + fmtRp(Math.abs(d)).replace(' ', '\u00a0') + (cur ? ' <small>' + (d > 0 ? '+' : '−') + Math.abs(pct) + '%</small>' : '') + '</span><span class="pcsell">New orders pay <b class="num">' + fmtRp(ns) + '</b>' + (os && os !== ns ? ' <s class="num">' + fmtRp(os) + '</s>' : '') + ' <em>+' + Math.round((pcRatio(o) - 1) * 100) + '% markup kept</em></span>'; }
-function pcFootHtml() { const p = ui.pc, s = pcSummary(); const needPh = s.changed > 0; const nameOk = !!(p.name || '').trim();
-  const why = s.bad ? 'Type the new price for ' + (s.bad === 1 ? 'the changed product' : 'the ' + s.bad + ' changed products') + '.' : !nameOk ? 'Add your name to confirm.' : needPh && !p.ph ? 'Add a photo of the receipt, because a price changed.' : p.phBusy ? 'Saving the photo...' : '';
+const pcFirstNew = sid => !!(((ledger.sups || {})[sid] || {}).nw) && !pcLast(sid);
+function pcFootHtml() { const p = ui.pc, s = pcSummary(); const needPh = s.changed > 0 || pcFirstNew(p.sid); const nameOk = !!(p.name || '').trim();
+  const why = s.bad ? 'Type the new price for ' + (s.bad === 1 ? 'the changed product' : 'the ' + s.bad + ' changed products') + '.' : !nameOk ? 'Add your name to confirm.' : needPh && !p.ph ? (s.changed ? 'Add a photo of the receipt, because a price changed.' : 'Add a photo of the receipt for this new supplier.') : p.phBusy ? 'Saving the photo...' : '';
   const who = p.editName || !nameOk ? '<label class="pcwho edit">' + pcIco.user + '<input id="pcName" value="' + esc(p.name || '') + '" placeholder="Your name" autocomplete="name" aria-label="Your name" maxlength="40"></label>'
     : '<div class="pcwho">' + pcIco.user + '<span>Confirming as <b>' + esc(p.name) + '</b></span><button type="button" class="pclink" data-act="pcwho">Not you?</button></div>';
   const ph = needPh ? (p.ph ? '<div class="pcph ok"><img src="' + esc(SB.imgUrl(p.ph)) + '" alt="Receipt photo"><span><b>Receipt added</b><small>Saved with this check</small></span><label class="pclink">Retake<input type="file" accept="image/*" capture="environment" data-pcph hidden></label></div>'
-    : '<label class="pcph' + (p.phBusy ? ' busy' : '') + '">' + pcIco.cam + '<span><b>' + (p.phBusy ? 'Saving the photo...' : 'Photo of the receipt') + '</b><small>Needed because a price changed</small></span><input type="file" accept="image/*" capture="environment" data-pcph hidden></label>') : '';
+    : '<label class="pcph' + (p.phBusy ? ' busy' : '') + '">' + pcIco.cam + '<span><b>' + (p.phBusy ? 'Saving the photo...' : 'Photo of the receipt') + '</b><small>' + (s.changed ? 'Needed because a price changed' : 'Needed for a new supplier\u2019s first prices') + '</small></span><input type="file" accept="image/*" capture="environment" data-pcph hidden></label>') : '';
   const ok = !why;
   return '<div class="pcsum" aria-live="polite"><span><b class="num">' + s.same + '</b> same</span>' + (s.up ? '<span class="up"><b class="num">' + s.up + '</b> up</span>' : '') + (s.down ? '<span class="down"><b class="num">' + s.down + '</b> down</span>' : '') + '</div>' + who + ph +
     '<button type="button" class="pcgo' + (ok ? ' needin' : '') + '" data-act="pcsave"' + (ok ? '' : ' aria-disabled="true"') + '>Confirm ' + s.n + ' price' + (s.n === 1 ? '' : 's') + '</button>' + (why ? '<p class="pcwhy">' + esc(why) + '</p>' : ''); }
@@ -4591,18 +4686,20 @@ async function pcPhoto(file) { const p = ui.pc; if (!p || !file) return; if (!as
   catch (e) { toast(e && e.code === 'too_large' ? 'That picture is too large.' : 'Could not add the photo. Try again.'); }
   finally { if (ui.pc === p) { p.phBusy = false; pcPatch(p.keys[0]); } } }
 async function pcSave() { const p = ui.pc; if (!p || p.saving) return; const s = pcSummary(); const name = (p.name || '').trim();
-  if (s.bad || !name || (s.changed && !p.ph) || p.phBusy) { const w = document.querySelector('#pcRoot .pcwhy'); if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); } return; }
+  if (s.bad || !name || ((s.changed || pcFirstNew(p.sid)) && !p.ph) || p.phBusy) { const w = document.querySelector('#pcRoot .pcwhy'); if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); } return; }
   p.saving = true; const b = document.querySelector('#pcRoot [data-act="pcsave"]'); if (b) { b.textContent = 'Saving...'; b.setAttribute('aria-disabled', 'true'); }
   const now = Date.now(); const ch = []; const ov = {}, spv = {};
+  const once = k => pcOpenOrders().filter(c => c.lines && c.lines[k] && +c.lines[k].q > 0 && c.lines[k].sup === p.sid);
   p.keys.forEach(k => { const r = p.rows[k]; if (!r.chg) return; const v = +r.v; const [id, ix] = k.split('|'); const it = BY_ID[id]; const o = it && it.o[+ix]; if (!o || !(v > 0) || v === o.pr) return;
+    const one = once(k); if (one.length) { one.forEach(c => updCust(c.id, { lines: { [k]: { pc: v } } })); ch.push({ k, from: o.pr || 0, to: v, sp0: o.sp || 0, sp1: o.sp || 0, once: true }); return; }
     ch.push({ k, from: o.pr || 0, to: v, sp0: o.sp || 0, sp1: pcSell(o, v), fix: !!o.spx });
     const cur = ov[id] || (((ledger.ov || {})[id] || {}).pr || []).slice(); const arr = it.o.map((_, j) => (cur[j] === undefined ? null : cur[j])); arr[+ix] = v; ov[id] = arr;
     if (o.spx) { const cs = spv[id] || (((ledger.ov || {})[id] || {}).sp || []).slice(); const sa = it.o.map((_, j) => (cs[j] === undefined ? null : cs[j])); sa[+ix] = pcSell(o, v); spv[id] = sa; } });
   /* orders already placed keep the price their customer saw */
-  ch.forEach(x => { cust.filter(c => (c.status === 'new' || c.status === 'ordered') && c.lines && c.lines[x.k] && +c.lines[x.k].q > 0 && !(+c.lines[x.k].p > 0) && !(+c.lines[x.k].ps > 0) && x.sp0 > 0)
+  ch.filter(x => !x.once).forEach(x => { cust.filter(c => (c.status === 'new' || c.status === 'ordered') && c.lines && c.lines[x.k] && +c.lines[x.k].q > 0 && !(+c.lines[x.k].p > 0) && !(+c.lines[x.k].ps > 0) && x.sp0 > 0)
     .forEach(c => updCust(c.id, { lines: { [x.k]: { ps: x.sp0 } } })); });
   if (Object.keys(ov).length) { const patch = {}; Object.keys(ov).forEach(id => { patch[id] = { pr: ov[id] }; if (spv[id]) patch[id].sp = spv[id]; }); saveLedger({ ov: patch }); }
-  const cid = 'c' + now.toString(36) + Math.random().toString(36).slice(2, 6); const entry = { at: now, by: name, sup: p.sid, keys: p.keys.slice(), ch: ch.map(x => ({ k: x.k, from: x.from, to: x.to, s0: x.sp0, s1: x.sp1 })), ph: p.ph || '' };
+  const cid = 'c' + now.toString(36) + Math.random().toString(36).slice(2, 6); const entry = { at: now, by: name, sup: p.sid, keys: p.keys.slice(), ch: ch.map(x => Object.assign({ k: x.k, from: x.from, to: x.to, s0: x.sp0, s1: x.sp1 }, x.once ? { once: 1 } : {})), ph: p.ph || '' };
   try { const sn = await pcRef.get(); if (sn.exists) await pcRef.update({ checks: { [cid]: entry } }); else await pcRef.set({ checks: { [cid]: entry } });
     priceLog = priceLog || { checks: {} }; priceLog.checks = priceLog.checks || {}; priceLog.checks[cid] = entry; pcSeen = JSON.stringify(priceLog);
   } catch (e) { p.saving = false; toast('Could not save the price check. Check your connection and try again.'); pcPatch(p.keys[0]); return; }
@@ -4883,7 +4980,7 @@ function pickupHtml() {
   const allDone = P.total && P.done === P.total;
   return '<div class="card pickup kcard" id="pickCard" style="--sc:var(--fv)">' + kband('Pickup list · all orders', P.done + ' of ' + P.total, lab + ' · ' + P.orders.length + ' order' + (P.orders.length === 1 ? '' : 's') + ' · ' + P.list.length + ' supplier' + (P.list.length === 1 ? '' : 's'), pct, '', 'data-act="pktog" aria-expanded="' + open + '"') +
     (open ? P.list.map(supCard).join('') + (allDone ? '<div class="pkdone">' + ICO.check + '<span><b>Everything is picked.</b> Next, send the drivers their run.</span><button type="button" class="osub" data-act="goto" data-t="#driverCard">Drivers <span aria-hidden="true">&rarr;</span></button></div>' : '') +
-      (ui.pkAddSup ? '<div class="pknew solo"><input id="pkns-name2" placeholder="Supplier name, e.g. Pak Made fruit"><input id="pkns-wa2" inputmode="tel" placeholder="WhatsApp (optional)"><button type="button" class="btn sm" data-act="pknewsup">Add supplier</button></div>' : '<button type="button" class="linkbtn pkadd" data-act="pkaddsup">+ New supplier</button>') : '') + '</div>';
+      '' : '') + '</div>';
 }
 function pkOrders(k) { const i = k.indexOf('|'); const key = k.slice(i + 1); return { key, orders: cust.filter(c => c.need === boardDay() && c.status !== 'cancelled' && c.status !== 'delivered' && c.lines && c.lines[key] && c.lines[key].q > 0) }; }
 function overviewHtml() {
@@ -5260,9 +5357,9 @@ function billText(c, comp) {
 }
 function combinedData() {
   const lines = {}, who = {}, notes = {};
-  const add = (k, q, name, n) => { lines[k] = { q: ((lines[k] || {}).q || 0) + q }; (who[k] = who[k] || []).push({ name, q }); if (n) (notes[k] = notes[k] || []).push(name + ': ' + n); };
+  const add = (k, q, name, n, L0) => { lines[k] = Object.assign({ q: ((lines[k] || {}).q || 0) + q }, L0 && L0.sup ? { sup: L0.sup } : (lines[k] && lines[k].sup ? { sup: lines[k].sup } : {}), L0 && +L0.pc > 0 ? { pc: +L0.pc } : (lines[k] && lines[k].pc ? { pc: lines[k].pc } : {})); (who[k] = who[k] || []).push({ name, q }); if (n) (notes[k] = notes[k] || []).push(name + ': ' + n); };
   const incl = cust.filter(c => c.inc !== false && c.status !== 'delivered' && c.status !== 'cancelled');
-  incl.forEach(c => Object.keys(c.lines || {}).forEach(k => { const L = c.lines[k]; if (L && L.q > 0 && BY_ID[k.split('|')[0]]) add(k, +L.q, c.name || 'Customer', L.n); }));
+  incl.forEach(c => Object.keys(c.lines || {}).forEach(k => { const L = c.lines[k]; if (L && L.q > 0 && BY_ID[k.split('|')[0]]) add(k, +L.q, c.name || 'Customer', L.n, L); }));
   if (ui.combMine) Object.keys(S.lines).forEach(k => { const L = S.lines[k]; if (L && L.q > 0 && L.s !== 'x') add(k, +L.q, 'Me', L.n); });
   Object.keys(lines).forEach(k => { lines[k].n = (notes[k] || []).join('; '); });
   /* The supplier messages carry the earliest upcoming delivery day of the included orders. They used to borrow the staff's own
@@ -5405,7 +5502,7 @@ function renderCustomers() { if (pcPrivReady) lockOpenOrders();
       const s = SUPS[g.sid]; const text = buildSupplierMsg(cb.state, g, ui.lang);
       ui.suppOpen = ui.suppOpen || {}; const so = !!ui.suppOpen[g.sid];
       return '<div class="card supcard kcard s-' + g.sid + '" id="sup-' + g.sid + '" style="--sc:var(--' + g.sid + ')">' + kband('<i style="background:var(--' + g.sid + ')"></i><span>' + s.name + '</span>', fmtRp(g.subtotal), dayStore('combsent')[g.sid] ? '<b>✓ Sent today</b>' : 'Not sent yet') +
-        '<div class="buylist">' + g.lines.map(ln => '<div class="buyrow">' + pickPhoto(ln.it) + '<span class="pkn">' + pickName(ln.it, ln.key) + '<span class="buywho">' + esc((cb.who[ln.key] || []).map(w => (w.name === 'Me' ? 'You' : firstName({ name: w.name })) + ' ' + fmtQty(w.q)).join(' · ')) + '</span>' + (ln.note ? '<em class="pknote">&ldquo;' + esc(ln.note) + '&rdquo;</em>' : '') + '</span><span class="pkq num">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</span></div>').join('') + '</div>' + pcStatHtml(g.sid) +
+        '<div class="buylist">' + g.lines.map(ln => '<div class="buyrow">' + pickPhoto(ln.it) + '<span class="pkn">' + pickName(ln.it, ln.key) + '<span class="buywho">' + esc((cb.who[ln.key] || []).map(w => (w.name === 'Me' ? 'You' : firstName({ name: w.name })) + ' ' + fmtQty(w.q)).join(' · ')) + '</span>' + (ln.note ? '<em class="pknote">&ldquo;' + esc(ln.note) + '&rdquo;</em>' : '') + '</span><span class="pkq num">' + fmtQty(ln.q) + ' ' + esc(UNIT_EN[ln.o.u] || ln.o.u) + '</span><button type="button" class="buymv" data-act="smopen" data-k="' + esc(ln.key) + '" title="Buy from another supplier" aria-label="Buy ' + esc(nmBoth(ln.it)) + ' from another supplier"' + (canWrite ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button></div>').join('') + '</div>' + pcStatHtml(g.sid) +
         '<details class="buymsg"' + (so ? ' open' : '') + '><summary data-act="suptog" data-s="' + g.sid + '">Preview the message to ' + esc(s.short || s.name) + '</summary><textarea class="pre sm" id="cmsg-' + g.sid + '" readonly>' + esc(text) + '</textarea></details>' +
         '<div class="kfoot actions"><a class="omain" data-combsup="' + g.sid + '" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=' + s.wa + '&text=' + encodeURIComponent(text) + '">Send to ' + esc(s.short || s.name) + '</a><div class="osubs"><button type="button" class="osub ghost" data-act="copy" data-combsup="' + g.sid + '" data-id="cmsg-' + g.sid + '">Copy message</button></div></div></div>';
     }).join('');
@@ -5413,7 +5510,7 @@ function renderCustomers() { if (pcPrivReady) lockOpenOrders();
     comb = '<div class="card kcard" id="combCard" style="--sc:var(--fv)">' + kband('Combined order', fmtRp(cc.total), cb.incl.length + ' order' + (cb.incl.length === 1 ? '' : 's') + ' · ' + cc.groups.length + ' supplier' + (cc.groups.length === 1 ? '' : 's') + ' · one message each', null, '<span class="seg" role="group" aria-label="Message language"><button data-act="lang" data-l="id" aria-pressed="' + (ui.lang === 'id') + '">Bahasa</button><button data-act="lang" data-l="en" aria-pressed="' + (ui.lang === 'en') + '">English</button></span>') +
       '<label class="check"><input type="checkbox" id="combMine"' + (ui.combMine ? ' checked' : '') + '> Include my own order</label>' +
       (() => { let rev = 0, cost = 0; cb.incl.forEach(c => { const p = profitOf(custState(c)); rev += p.rev; cost += p.cost; }); return cb.incl.length ? '<div class="pbox"><div class="sumrow"><span>Customers pay you</span><span class="num">' + fmtRp(rev) + '</span></div><div class="sumrow"><span>You pay suppliers for their items</span><span class="num">' + fmtRp(cost) + '</span></div><div class="sumrow"><span><b>Your profit</b></span><span class="num ' + (rev - cost > 0 ? 'pos' : 'neg') + '"><b>' + fmtRp(rev - cost) + '</b></span></div></div>' : ''; })() +
-      (people.length ? '<div class="who">' + people.map(p => '<div class="sumrow"><span>' + esc(p.name) + '</span><span class="num">' + fmtRp(p.total) + '</span></div>').join('') + '<div class="grand"><span>Everyone</span><b class="num">' + fmtRp(cc.total) + '</b></div></div>' : '<p class="hint">Nothing selected yet.</p>') + (nNew ? '<div class="kfoot">' + kmain('Mark ' + nNew + ' new order' + (nNew > 1 ? 's' : '') + ' as ordered', 'data-act="markordered"' + (canWrite ? '' : ' disabled')) + '</div>' : '') + '</div>' + (sups ? '<div class="supgrid">' + sups + '</div>' : '');
+      (people.length ? '<div class="who">' + people.map(p => '<div class="sumrow"><span>' + esc(p.name) + '</span><span class="num">' + fmtRp(p.total) + '</span></div>').join('') + '<div class="grand"><span>Everyone</span><b class="num">' + fmtRp(cc.total) + '</b></div></div>' : '<p class="hint">Nothing selected yet.</p>') + (nNew ? '<div class="kfoot">' + kmain('Mark ' + nNew + ' new order' + (nNew > 1 ? 's' : '') + ' as ordered', 'data-act="markordered"' + (canWrite ? '' : ' disabled')) + '</div>' : '') + '</div>' + (sups ? '<div class="suphead"><span><b>Suppliers</b><small>' + cc.groups.length + ' this round · one message each</small></span><button type="button" class="supplus" data-act="smopen"' + (canWrite ? '' : ' disabled') + '><span aria-hidden="true">+</span>Another supplier</button></div><div class="supgrid">' + sups + '</div>' : '');
   }
   const invOpen = cardOpen('inviteCard'); const pIx = invite.indexOf('<div class="card"><h3>Payment details</h3>'); /* Sales, invites and payment details: one quiet card of rows, each opens in place */
   const sOpen = cardOpen('salesCard') ? salesHtml() : ''; const delv = cust.filter(c => c.status === 'delivered'); const delRev = delv.reduce((t, c) => t + profitOf(custState(c)).rev, 0);
@@ -6445,7 +6542,7 @@ document.addEventListener('change', e => {
   else if (t.matches('input[data-hren]')) { renameHist(t.dataset.hren, t.value); }
   else if (t.matches('input[data-chn]')) { updCust(t.dataset.chn, { hn: t.value.trim().slice(0, 200) }); }
   else if (t.matches('select[data-cpay]')) { updCust(t.dataset.cpay, { pay: t.value }); }
-  else if (t.matches('select[data-pkmove]')) { const key = t.dataset.pkmove, iid = key.split('|')[0]; if (t.value === '__new') { ui.pkNew = key; renderCustomers(); const f = document.getElementById('pkns-name'); if (f) f.focus(); return; } saveLedger({ ov: { [iid]: { s: t.value } } }); ui.pkMenu = ''; renderCustomers(); toast(supName(BY_ID[iid]) + ' is now bought from ' + SUPS[t.value].name + '. Update its price in Ledger if it differs.'); }
+  else if (t.matches('select[data-pkmove]')) { const key = t.dataset.pkmove, iid = key.split('|')[0]; if (t.value === '__new') { ui.pkMenu = ''; renderCustomers(); smOpen(key); return; } saveLedger({ ov: { [iid]: { s: t.value } } }); ui.pkMenu = ''; renderCustomers(); toast(supName(BY_ID[iid]) + ' is now bought from ' + SUPS[t.value].name + '. Update its price in Ledger if it differs.'); }
   else if (t.matches('input[data-dcost]')) { const raw = String(t.value).replace(/[^\d]/g, ''); const v = Math.max(0, Math.min(5e6, Math.round(+raw || 0))); if (ui.dcEdit) delete ui.dcEdit[t.dataset.dcost]; updCust(t.dataset.dcost, { dc: v, dc0: raw && !v ? 1 : 0, dcs: 0, dcn: 0 }); }
   else if (t.matches('input[data-runcost]')) { const day = t.dataset.runcost; const v = Math.round(+String(t.value).replace(/[^\d]/g, '') || 0); const all = cust.filter(c => c.need === day && c.status !== 'cancelled'); if (!all.length) return; const share = Math.round(v / all.length / 100) * 100; all.forEach(c => updCust(c.id, v > 0 ? { dc: share, dc0: 0, dcs: v, dcn: all.length } : { dc: 0, dc0: 0, dcs: 0, dcn: 0 })); toast(v > 0 ? fmtRp(v) + ' split: ' + fmtRp(share) + ' on each of ' + all.length + ' orders.' : 'Run cost cleared.'); }
   else if (t.matches('input[data-cpk]')) { const v = t.dataset.cpk, i = v.indexOf('|'); updCust(v.slice(0, i), { pk: { [v.slice(i + 1)]: t.checked } }); }
