@@ -2374,6 +2374,36 @@ body { margin: 0; padding-inline: 8px; }
 .runwins span { display: grid; gap: 1px; padding: 8px 10px; border: 1px dashed var(--line-dark); color: var(--muted); font-size: 12px; }
 .runwins span.on { border-style: solid; background: var(--surface-2); color: var(--ink); } .runwins b { font-size: 13px; } .runwins em { font-style: normal; font-weight: 700; margin-top: 2px; }
 .runwin { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 8px; font-size: 13px; } .runwin b { font-size: 14px; } .runwin span { color: var(--muted); }
+/* Order guide: where the order is, what to do now, one question, the next step */
+.oguide { margin: 12px 14px 4px; padding: 14px 16px 12px; border: 1.5px solid var(--ink); background: var(--surface); display: grid; gap: 6px; }
+.oguide.ok { border-color: var(--ok); }
+.og-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.og-k { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.og-bar { display: flex; gap: 4px; flex: 0 1 180px; } .og-bar i { flex: 1; height: 5px; background: var(--line); } .og-bar i.done { background: var(--ok); } .og-bar i.now { background: var(--gold); }
+.og-t { font-size: 18px; line-height: 1.25; } .og-what { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); } .og-what .neg { color: var(--danger); }
+.og-q { margin: 6px 0 2px; font-size: 14.5px; font-weight: 700; }
+.og-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 4px; }
+.og-main, .og-alt { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; border: 1.5px solid var(--ink); transition: transform .08s ease, background .15s ease; }
+.og-main { background: var(--ink); color: var(--bg); } .og-alt { background: var(--surface); color: var(--ink); } .og-alt:hover { background: var(--surface-2); }
+.og-main[disabled], .og-alt[disabled] { opacity: .45; cursor: default; }
+.og-next { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); } .og-next:empty { display: none; }
+/* every press answers at once */
+.osheet button:not([disabled]):active, .osheet a:active, .ccard button:not([disabled]):active, .ccard a:active, .cstepb:active { transform: scale(.97); }
+.flashin { animation: flashin 1.3s ease-out; } @keyframes flashin { 0% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .flashin { animation: none; outline: 2px solid var(--gold); } }
+/* the customer's tracker, pinned at the top of an open order */
+.tkstrip { position: sticky; top: 0; z-index: 3; display: grid; gap: 6px; padding: 8px 14px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.tkl { font-size: 12px; color: var(--muted); } .tkl b { color: var(--ink); } .tkl b.neg { color: var(--danger); }
+.tkpills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.tkp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 6px 2px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.2; }
+.tkp i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50% !important; border: 1.5px solid currentColor; font-style: normal; font-size: 11px; }
+.tkp.done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); } .tkp.done i { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.tkp.now { background: var(--ink); color: var(--bg); border-color: var(--ink); } .tkp.now i { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+.tkp.next { color: var(--ink); border: 1.5px dashed var(--gold); cursor: pointer; animation: tknext 2.4s ease-in-out infinite; } .tkp.next:hover { background: var(--surface-2); }
+.tkp.next em { font-style: normal; font-size: 10.5px; font-weight: 500; color: var(--muted); } .tkp.next[disabled] { animation: none; opacity: .5; }
+@keyframes tknext { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); } }
+@media (max-width: 440px) { .tkp.next em { display: none; } .tkp { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .tkp.next { animation: none; } }
 </style>
 </head>
 <body>
@@ -2537,7 +2567,7 @@ function fmtMeasure(w, v) {
 }
 const unitsTxt = n => (n === 1 ? '1 pack, piece or box' : fmtQty(n) + ' packs, pieces or boxes');
 const REQ_FIELDS = { who: 'your name', phone: 'your WhatsApp number', zone: 'your delivery area', addr: 'a delivery address', need: 'the day you need it', pay: 'how you will pay' };
-function reqOk(k, m) { const v = String(m[k] || '').trim(); if (k === 'zone' && v === '__other' && cmode) return false; return k === 'phone' ? v.replace(/\D/g, '').length >= 8 : k === 'need' ? (!!v && !(cmode && isClosed(v))) : !!v; }
+function reqOk(k, m) { const v = String(m[k] || '').trim(); if (k === 'zone' && v === '__other' && cmode) return false; return k === 'phone' ? v.replace(/\D/g, '').length >= 8 : k === 'need' ? (!!v && !(cmode && (isClosed(v) || v < minNeed()))) : !!v; }
 const missingReq = m => Object.keys(REQ_FIELDS).filter(k => (k !== 'zone' || (cmode && dlNow().zones.length)) && !reqOk(k, m)).map(k => REQ_FIELDS[k]);
 const baliNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Makassar' }));
 /* Order cutoff, in hours (16.5 = 4:30 pm). Orders after it go to suppliers the next day, so delivery moves one day later. */
@@ -3494,6 +3524,8 @@ function chrome(comp) {
 
 /* ================= order view ================= */
 function renderOrder(comp) {
+  /* A customer's saved form keeps their last order's day. If that day has passed, clear it so they pick a new one (the picker's min alone does not check a saved value). */
+  if (cmode && S.meta.need && S.meta.need < minNeed()) { patch({ meta: { need: '' } }); toast(LID() ? 'Tanggal pesanan sebelumnya sudah lewat. Pilih hari pengiriman yang baru.' : 'The day from your last order has passed. Please pick a new delivery day.'); }
   const host = document.getElementById('orderBody'); const m = S.meta; const ro = canWrite ? '' : ' disabled';
   const detOpen = !cmode || ui.detOpen === true;
   const meta = '<div class="card detcard' + (detOpen ? '' : ' shut') + '"><div class="dethead"><div class="msg-head"><h3>Order details' + (cmode ? ' <span class="reqnote"><i class="req">*</i> required</span>' : '') + '</h3>' + (cmode && detOpen ? '<button type="button" class="dethide" data-act="dettog" aria-expanded="true">Hide</button>' : '') + '</div>' + (cmode ? orderProgHtml() : '') + '</div>' + (detOpen ? '' : detSummary(m) + '<button type="button" class="dettogbig' + (orderProg().done < orderProg().total ? ' detnudge' : '') + '" data-act="dettog" aria-expanded="false"><span>Show order details</span>' + LB_CHEV + '</button>') + (detOpen ? '<div class="grid2">' +
@@ -4090,6 +4122,54 @@ const ICO_CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3
 function pinOpenRows(root) { root.querySelectorAll('.orows .orow[aria-expanded="true"]').forEach(b => { const ww = b.parentElement.classList.contains('orowwrap') ? b.parentElement : null; if (ww && ww.children.length > 1) return;
   const start = ww || b, w = document.createElement('div'); w.className = 'osecw'; start.before(w); let n = start.nextElementSibling; w.appendChild(b); if (ww) ww.remove();
   while (n && !n.matches('.orow, .orowwrap')) { const nx = n.nextElementSibling; w.appendChild(n); n = nx; } }); }
+/* ===== Order guide: every order walks staff through the same steps, one at a time, in plain English.
+   It says where the order is, what to do now, asks one yes-or-no question, and names the next step.
+   Every button here is an existing action (the same WhatsApp messages, status and payment changes), so nothing new is stored. ===== */
+function orderGuideSteps(c, comp) { const st = c.status || 'new'; const dep = st === 'new' && (depAsk(c, comp.grand) > 0 || +c.dep > 0);
+  return [['confirm', 'Confirm the order']].concat(dep ? [['deposit', 'Get the deposit']] : []).concat([['buy', 'Buy from suppliers'], ['pack', 'Pack the items'], ['bill', 'Send the final bill'], ['deliver', 'Deliver'], ['pay', 'Get paid']]); }
+function orderGuideNow(c, comp) { const st = c.status || 'new'; const ps = packState(c, comp); const due = dueOf(c);
+  if (st === 'new') return !acked(c) ? 'confirm' : depAsk(c, comp.grand) > 0 ? 'deposit' : 'buy';
+  if (st === 'ordered') return c.cf ? 'deliver' : ps.n && ps.done < ps.n ? 'pack' : 'bill';
+  return due > 0 ? 'pay' : 'done'; }
+function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'cancelled') return '';
+  const id = esc(c.id), ro = canWrite ? '' : ' disabled', f = esc(firstName(c)), ph = digitsOf(c.phone); const steps = orderGuideSteps(c, comp); const now = orderGuideNow(c, comp);
+  const ix = now === 'done' ? steps.length : steps.findIndex(x => x[0] === now); const next = steps[ix + 1];
+  const wa = (k, label, cls) => ph ? '<a class="' + cls + '" target="_blank" rel="noopener"' + sentAttr(k, c) + ' href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, k)) + '">' + label + '</a>' : '<button type="button" class="' + cls + '" data-act="cedit" data-id="' + id + '"' + ro + '>Add ' + f + '&rsquo;s WhatsApp number first</button>';
+  const btn = (attrs, label, cls) => '<button type="button" class="' + cls + '" ' + attrs + ro + '>' + label + '</button>';
+  const P = 'og-main', S = 'og-alt'; const ps = packState(c, comp); const due = dueOf(c); let t = '', what = '', q = '', acts = '';
+  if (now === 'confirm') { const ag = ackAge(c); t = 'Tell ' + f + ' you got the order'; what = 'Send one short WhatsApp message to say the order arrived. Do not send prices yet.' + (ag >= ACK_WARN ? ' <b class="neg">They have waited ' + esc(ageTxt(ag).replace(' ago', '')) + '.</b>' : ' Reply within 1 hour.');
+    if (pastNeed(c)) what += ' <b class="neg">The day they picked (' + esc(shortDate(c.need)) + ') had already passed. Agree a new day with them in the same message, then change it in Details.</b>';
+    q = 'Have you told ' + f + ' that you got the order?'; acts = wa('ack', 'Send the message on WhatsApp', P) + btn('data-act="gack" data-id="' + id + '"', 'Yes, I already told them', S); }
+  else if (now === 'deposit') { const dp = depAsk(c, comp.grand); t = 'Get the deposit before you buy'; what = 'This order is big, so ' + f + ' pays half first: <b>' + fmtRp(dp) + '</b>. Wait for the money before you buy anything.';
+    q = 'Has ' + f + ' paid the deposit of ' + fmtRp(dp) + '?'; acts = btn('data-act="osec" data-id="' + id + '" data-k="pay"', 'Yes, write down the deposit', P); }
+  else if (now === 'buy') { t = 'Buy ' + f + '&rsquo;s items'; what = 'Go to <b>Buy</b>. It joins all orders into one message for each supplier. Send those messages, then come back here.';
+    q = 'Have you ordered ' + f + '&rsquo;s items from the suppliers?'; acts = btn('data-act="goto" data-t="#combCard"', 'Go to Buy', P) + btn('data-act="cstat" data-id="' + id + '" data-v="ordered"', 'Yes, mark as ordered', S); }
+  else if (now === 'pack') { t = 'Pack the items'; what = 'Tick each item when it goes in the box: <b>' + ps.done + ' of ' + ps.n + '</b> done. For fresh food, type the real weight.';
+    q = 'Is everything in the box?'; acts = btn('data-act="gitems" data-id="' + id + '"', 'Show the item list', P) + btn('data-act="packall" data-id="' + id + '"', 'Yes, everything is packed', S); }
+  else if (now === 'bill') { t = 'Send the final bill'; what = 'Everything is packed. Now send ' + f + ' the exact total (<b>' + fmtRp(comp.grand) + '</b>) and how to pay.';
+    q = 'Have you sent ' + f + ' the final bill?'; acts = wa('bill', 'Send the bill on WhatsApp', P) + btn('data-act="gcf" data-id="' + id + '"', 'Yes, I already sent it', S); }
+  else if (now === 'deliver') { t = 'Deliver the order'; what = 'Give it to a driver in <b>Pack &amp; deliver</b>. When ' + f + ' has the order, mark it delivered.';
+    q = 'Has ' + f + ' received the order?'; acts = btn('data-act="cstat" data-id="' + id + '" data-v="delivered"', 'Yes, it is delivered', P) + btn('data-act="goto" data-t="#driverCard"', 'Go to the drivers', S); }
+  else if (now === 'pay') { t = 'Get paid'; what = f + ' still owes <b>' + fmtRp(due) + '</b>' + (c.pay ? ' (' + esc(String(c.pay).split(' ')[0]) + ')' : '') + '. Check your bank or cash.';
+    q = 'Has ' + f + ' paid ' + fmtRp(due) + '?'; acts = btn('data-act="cpaidtog" data-id="' + id + '"', 'Yes, mark as paid', P) + (ph ? wa('pay', 'Send a friendly reminder', S) : ''); }
+  else { t = 'All done'; what = 'Delivered and paid. Nothing more to do.'; acts = ph ? wa('done', 'Send a thank you', S) : ''; }
+  const bar = steps.map((x, i) => '<i class="' + (i < ix ? 'done' : i === ix ? 'now' : '') + '" title="' + esc(x[1]) + '"></i>').join('');
+  return '<section class="oguide' + (now === 'done' ? ' ok' : '') + '" aria-label="What to do now"><div class="og-top"><span class="og-k">' + (now === 'done' ? 'Finished' : 'Step ' + (ix + 1) + ' of ' + steps.length) + '</span><span class="og-bar" aria-hidden="true">' + bar + '</span></div>' +
+    '<b class="og-t">' + t + '</b><p class="og-what">' + what + '</p>' + (q ? '<p class="og-q">' + q + '</p>' : '') + (acts ? '<div class="og-acts">' + acts + '</div>' : '') +
+    '<p class="og-next">' + (now === 'done' ? '' : next ? 'Next: ' + esc(next[1]) : 'This is the last step') + '</p></section>'; }
+/* show what a press opened: scroll it into view and flash it, so a press never looks like nothing happened */
+function reveal(sel, block) { requestAnimationFrame(() => { const sh = document.getElementById('ordSheet'); const root = sh && !sh.hidden ? sh.querySelector('.osh-body') : document; const el = root && root.querySelector(sel); if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: block || 'start' }); el.classList.remove('flashin'); void el.offsetWidth; el.classList.add('flashin'); setTimeout(() => el.classList.remove('flashin'), 1400); }); }
+/* The customer's live tracker, pinned under the order's name: five stages, the current one filled, the next one a button.
+   Each button is the same action the tracker panel already uses, so the customer's screen moves exactly as before. */
+function tkStripHtml(c) { const st = c.status || 'new'; if (st === 'cancelled') return ''; const m = tkModel(c, Date.now()); const ro = canWrite ? '' : ' disabled', id = esc(c.id);
+  const L = ['Confirmed', 'Buying', 'Packing', 'On the way', 'Delivered']; const cur = m.stage === 0 && !m.ok ? -1 : m.stage;
+  const go = [['gack', 'Tap when you have told them'], ['tkgather', 'Tap when buying starts'], ['tkpack', 'Tap when packing starts'], ['gtrk', 'Tap to send it out'], ['cstat', 'Tap when it arrives']];
+  const pills = L.map((t, i) => { if (i < cur || (i === cur && i === 4)) return '<span class="tkp done"><i>✓</i>' + t + '</span>';
+    if (i === cur) return '<span class="tkp now" aria-current="step"><i>' + (i + 1) + '</i>' + t + '</span>';
+    if (i === cur + 1) return '<button type="button" class="tkp next" data-act="' + go[i][0] + '" data-id="' + id + '"' + (i === 4 ? ' data-v="delivered"' : '') + ' title="' + go[i][1] + '"' + ro + '><i>' + (i + 1) + '</i>' + t + '<em>' + go[i][1] + '</em></button>';
+    return '<span class="tkp"><i>' + (i + 1) + '</i>' + t + '</span>'; }).join('');
+  return '<div class="tkstrip" role="group" aria-label="Customer’s tracker"><span class="tkl">' + (cur < 0 ? 'Customer’s tracker: <b class="neg">not confirmed yet</b>' : 'Customer’s tracker shows: <b>' + L[cur] + '</b>') + '</span><div class="tkpills">' + pills + '</div></div>'; }
 function fullCard(c, comp, date, open, det) {
   const id = esc(c.id), ro = canWrite ? '' : ' disabled', st = c.status || 'new', order = ['new', 'ordered', 'delivered'], cur = Math.max(0, order.indexOf(st)), due = dueOf(c), ph = digitsOf(c.phone);
   const sec = (ui.osec || {})[c.id] || ''; const row = (k, label, val, cls) => '<button type="button" class="orow' + (cls ? ' ' + cls : '') + '" data-act="osec" data-id="' + id + '" data-k="' + k + '" aria-expanded="' + (sec === k) + '"><span>' + label + '</span><span class="ov">' + val + '</span><i class="chev" aria-hidden="true"></i></button>';
@@ -4127,7 +4207,7 @@ function fullCard(c, comp, date, open, det) {
     (sec === 'cust' ? '<div class="obody cdx">' + custDetails(c, date) + repeatInfo(c) + '</div>' : '') +
     '</div>';
   const ol = orderListHtml(c); const olTop = !!(ol && ol.first); const keepNow = !olTop || (st === 'new' && depAsk(c, comp.grand));
-  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + icons + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (keepNow ? nowHtml : '') + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
+  return '<div class="ccard cfull r2' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + id + '">' + band + tkStripHtml(c) + icons + orderGuideHtml(c, comp) + steps + (olTop ? ol.html : '') + tkStaffHtml(c, !!(ol && ol.goBtn)) + (ol && !olTop ? ol.html : '') + rows + '<button type="button" class="cmore less" data-act="cexp" data-id="' + id + '" aria-expanded="true">Show less</button></div>';
 }
 function payRow(c) {
   const due = dueOf(c); const ro = canWrite ? '' : ' disabled';
@@ -4721,11 +4801,13 @@ function repeatTag(c) { const ph = digitsOf(c.phone); if (!ph) return ''; const 
   const nth = all.filter(x => (x.at || 0) <= (c.at || 0)).length; const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const dd = {}; all.forEach(x => { if (x.need) { const d = new Date(x.need + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' }); dd[d] = (dd[d] || 0) + 1; } }); const top = Object.keys(dd).sort((a, b) => dd[b] - dd[a])[0];
   return '<span class="rep">' + ord(nth) + ' order' + (top && dd[top] >= 2 ? ' · usually ' + top : '') + '</span>'; }
+/* an order whose delivery day was already in the past when it arrived: staff agree a new day with the customer */
+const pastNeed = c => !!(c.need && c.at && c.status !== 'delivered' && c.status !== 'cancelled' && c.need < isoOf(new Date(c.at)));
 function compactCard(c, comp, date) { if (c.status === 'cancelled') return '<div class="ccard compact cxd" data-st="cancelled" data-cid="' + esc(c.id) + '"><div class="chead"><span class="ono">' + orderNo(c) + '</span><b class="cname">' + esc(c.name || 'Customer') + '</b><i class="leader" aria-hidden="true"></i><s class="num ctot">' + fmtRp(comp.grand) + '</s></div>' + cancelledBanner(c) + '</div>';
   const st = c.status || 'new'; const order = ['new', 'ordered', 'delivered']; const cur = Math.max(0, order.indexOf(st)); const L = ['① New', '② Ordered', '③ Delivered'];
   const due = dueOf(c); const ps = packState(c, comp); const ready = st !== 'delivered' && ps.n > 0 && ps.done === ps.n;
   const ph = digitsOf(c.phone); const keys = (st === 'ordered' && c.cf ? ['eta'] : STEP_MSGS[st]).filter(k => k !== 'pay' || (!c.paid && due > 0)); const k = st === 'new' && acked(c) ? '' : keys[0]; const x = k && msgDef(k);
-  const meta = [tkChip(c), repeatTag(c), c.zone ? zoneLabel(c.zone) : '', c.need ? shortDate(c.need) : '', c.paid || due <= 0 ? '<span class="pos">Paid</span>' : '<span class="' + (st === 'delivered' ? 'neg' : 'due') + '">' + fmtRp(due).replace(' ', '\u00a0') + ' to collect</span>', ready ? '<span class="rdy">Ready for driver</span>' : '', acked(c) && st === 'new' ? '<span class="pos">Confirmed ✓</span>' : st === 'new' && ackAge(c) >= ACK_WARN ? '<span class="neg">Reply waiting ' + ageTxt(ackAge(c)) + '</span>' : ''].filter(Boolean).join(' · ');
+  const meta = [tkChip(c), repeatTag(c), c.zone ? zoneLabel(c.zone) : '', c.need ? shortDate(c.need) : '', pastNeed(c) ? '<span class="neg">Day had already passed when sent</span>' : '', c.paid || due <= 0 ? '<span class="pos">Paid</span>' : '<span class="' + (st === 'delivered' ? 'neg' : 'due') + '">' + fmtRp(due).replace(' ', '\u00a0') + ' to collect</span>', ready ? '<span class="rdy">Ready for driver</span>' : '', acked(c) && st === 'new' ? '<span class="pos">Confirmed ✓</span>' : st === 'new' && ackAge(c) >= ACK_WARN ? '<span class="neg">Reply waiting ' + ageTxt(ackAge(c)) + '</span>' : ''].filter(Boolean).join(' · ');
   return '<div class="ccard compact' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + esc(c.id) + '"><div class="chead"><span class="ono">' + orderNo(c) + '</span><b class="cname">' + esc(c.name || 'Customer') + '</b>' + (c.lang === 'id' ? '<em class="langtag">ID</em>' : '') + '<i class="leader" aria-hidden="true"></i><span class="ctotw"><span class="num ctot">' + fmtRp(comp.grand) + '</span>' + profitTag(c) + '</span></div>' +
     '<div class="cmeta">' + flagsHtml(c, comp) + meta + '</div><div class="crow3"><span class="stpill st-' + st + '">' + L[cur] + '</span>' +
     (x && ph ? '<a class="stepmsg main sm" target="_blank" rel="noopener"' + sentAttr(k, c) + ' href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, k)) + '"><span class="ce">' + x[1] + '</span><span class="ct"><b>' + x[2] + '</b></span></a>' : '') +
@@ -5740,7 +5822,7 @@ document.addEventListener('click', e => {
   else if (act === 'pktog') { ui.pkOpen = !(ui.pkOpen === undefined ? true : ui.pkOpen); renderCustomers(); }
   else if (act === 'pksup') { ui.pkSup = ui.pkSup || {}; ui.pkSup[b.dataset.id] = b.getAttribute('aria-expanded') !== 'true'; renderCustomers(); }
   else if (act === 'pkmore') { ui.pkMenu = ui.pkMenu === b.dataset.k ? '' : b.dataset.k; ui.pkNew = ''; renderCustomers(); }
-  else if (act === 'oltog') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = b.getAttribute('aria-expanded') !== 'true'; renderCustomers(); }
+  else if (act === 'oltog') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = b.getAttribute('aria-expanded') !== 'true'; renderCustomers(); if (ui.olOpen[b.dataset.id]) reveal('.olist'); }
   else if (act === 'oltick') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = true; ui.olMenu = ''; updCust(b.dataset.id, { pk: { [b.dataset.key]: b.getAttribute('aria-pressed') !== 'true' } }); }
   else if (act === 'olmore') { ui.olMenu = ui.olMenu === b.dataset.k ? '' : b.dataset.k; renderCustomers(); }
   else if (act === 'olall') { const c = cust.find(x => x.id === b.dataset.id); if (!c) return; const keys = compute(custState(c), 'sell').groups.reduce((a, g) => a.concat(g.lines.filter(l => l.st !== 'x' && !(c.pk && c.pk[l.key])).map(l => l.key)), []); const set = v => keys.reduce((o, k) => (o[k] = v, o), {});
@@ -5757,7 +5839,11 @@ document.addEventListener('click', e => {
     const id = 's' + Date.now().toString(36); saveLedger({ sups: { [id]: { name: nmv, what: nmv, phone: ((document.getElementById(two ? 'pkns-wa2' : 'pkns-wa') || {}).value || '').trim(), h: nextHue() } } });
     if (!two) { const iid = b.dataset.key.split('|')[0]; saveLedger({ ov: { [iid]: { s: id } } }); toast(supName(BY_ID[iid]) + ' is now bought from ' + nmv + '. Update its price in Ledger if it differs.'); } else toast('Added ' + nmv + '.');
     ui.pkAddSup = false; ui.pkNew = ''; ui.pkMenu = ''; renderCustomers(); }
-  else if (act === 'osec') { ui.osec = ui.osec || {}; const k = b.dataset.k; if (k === 'more') { const c = cust.find(x => x.id === b.dataset.id); ui.msgSeen = ui.msgSeen || {}; ui.msgSeen[b.dataset.id] = (c && c.status) || 'new'; } ui.osec[b.dataset.id] = ui.osec[b.dataset.id] === k ? '' : k; renderCustomers(); }
+  else if (act === 'osec') { ui.osec = ui.osec || {}; const k = b.dataset.k; if (k === 'more') { const c = cust.find(x => x.id === b.dataset.id); ui.msgSeen = ui.msgSeen || {}; ui.msgSeen[b.dataset.id] = (c && c.status) || 'new'; } ui.osec[b.dataset.id] = ui.osec[b.dataset.id] === k ? '' : k; renderCustomers(); if (ui.osec[b.dataset.id] === k) reveal('.orow[data-k="' + k + '"][aria-expanded="true"]'); }
+  else if (act === 'gtrk') { const sh = document.querySelector('#ordSheet .tks'); if (sh) reveal('.tks', 'center'); }
+  else if (act === 'gack') { if (!canWrite) return; updCust(b.dataset.id, { ak: Date.now() }); toast('Marked as told. Next: buy the items.'); }
+  else if (act === 'gcf') { if (!canWrite) return; updCust(b.dataset.id, { cf: Date.now() }); toast('Marked the bill as sent. Next: deliver.'); }
+  else if (act === 'gitems') { ui.olOpen = ui.olOpen || {}; ui.olOpen[b.dataset.id] = true; renderCustomers(); reveal('.olist'); }
   else if (act === 'dcopen') { ui.dcOpen = ui.dcOpen || {}; ui.dcOpen[b.dataset.id] = !ui.dcOpen[b.dataset.id]; renderCustomers(); }
   else if (act === 'dcedit') { ui.dcEdit = ui.dcEdit || {}; ui.dcEdit[b.dataset.id] = !ui.dcEdit[b.dataset.id]; renderCustomers(); if (ui.dcEdit[b.dataset.id]) { const f = document.querySelector('input[data-dcost="' + b.dataset.id + '"]'); if (f) { f.focus(); f.select(); } } }
   else if (act === 'dcset') { if (ui.dcEdit) delete ui.dcEdit[b.dataset.id]; updCust(b.dataset.id, { dc: +b.dataset.v, dc0: 0, dcs: 0, dcn: 0 }); }

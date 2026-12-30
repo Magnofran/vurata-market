@@ -2567,7 +2567,7 @@ function fmtMeasure(w, v) {
 }
 const unitsTxt = n => (n === 1 ? '1 pack, piece or box' : fmtQty(n) + ' packs, pieces or boxes');
 const REQ_FIELDS = { who: 'your name', phone: 'your WhatsApp number', zone: 'your delivery area', addr: 'a delivery address', need: 'the day you need it', pay: 'how you will pay' };
-function reqOk(k, m) { const v = String(m[k] || '').trim(); if (k === 'zone' && v === '__other' && cmode) return false; return k === 'phone' ? v.replace(/\D/g, '').length >= 8 : k === 'need' ? (!!v && !(cmode && isClosed(v))) : !!v; }
+function reqOk(k, m) { const v = String(m[k] || '').trim(); if (k === 'zone' && v === '__other' && cmode) return false; return k === 'phone' ? v.replace(/\D/g, '').length >= 8 : k === 'need' ? (!!v && !(cmode && (isClosed(v) || v < minNeed()))) : !!v; }
 const missingReq = m => Object.keys(REQ_FIELDS).filter(k => (k !== 'zone' || (cmode && dlNow().zones.length)) && !reqOk(k, m)).map(k => REQ_FIELDS[k]);
 const baliNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Makassar' }));
 /* Order cutoff, in hours (16.5 = 4:30 pm). Orders after it go to suppliers the next day, so delivery moves one day later. */
@@ -3524,6 +3524,8 @@ function chrome(comp) {
 
 /* ================= order view ================= */
 function renderOrder(comp) {
+  /* A customer's saved form keeps their last order's day. If that day has passed, clear it so they pick a new one (the picker's min alone does not check a saved value). */
+  if (cmode && S.meta.need && S.meta.need < minNeed()) { patch({ meta: { need: '' } }); toast(LID() ? 'Tanggal pesanan sebelumnya sudah lewat. Pilih hari pengiriman yang baru.' : 'The day from your last order has passed. Please pick a new delivery day.'); }
   const host = document.getElementById('orderBody'); const m = S.meta; const ro = canWrite ? '' : ' disabled';
   const detOpen = !cmode || ui.detOpen === true;
   const meta = '<div class="card detcard' + (detOpen ? '' : ' shut') + '"><div class="dethead"><div class="msg-head"><h3>Order details' + (cmode ? ' <span class="reqnote"><i class="req">*</i> required</span>' : '') + '</h3>' + (cmode && detOpen ? '<button type="button" class="dethide" data-act="dettog" aria-expanded="true">Hide</button>' : '') + '</div>' + (cmode ? orderProgHtml() : '') + '</div>' + (detOpen ? '' : detSummary(m) + '<button type="button" class="dettogbig' + (orderProg().done < orderProg().total ? ' detnudge' : '') + '" data-act="dettog" aria-expanded="false"><span>Show order details</span>' + LB_CHEV + '</button>') + (detOpen ? '<div class="grid2">' +
@@ -4136,6 +4138,7 @@ function orderGuideHtml(c, comp) { const st = c.status || 'new'; if (st === 'can
   const btn = (attrs, label, cls) => '<button type="button" class="' + cls + '" ' + attrs + ro + '>' + label + '</button>';
   const P = 'og-main', S = 'og-alt'; const ps = packState(c, comp); const due = dueOf(c); let t = '', what = '', q = '', acts = '';
   if (now === 'confirm') { const ag = ackAge(c); t = 'Tell ' + f + ' you got the order'; what = 'Send one short WhatsApp message to say the order arrived. Do not send prices yet.' + (ag >= ACK_WARN ? ' <b class="neg">They have waited ' + esc(ageTxt(ag).replace(' ago', '')) + '.</b>' : ' Reply within 1 hour.');
+    if (pastNeed(c)) what += ' <b class="neg">The day they picked (' + esc(shortDate(c.need)) + ') had already passed. Agree a new day with them in the same message, then change it in Details.</b>';
     q = 'Have you told ' + f + ' that you got the order?'; acts = wa('ack', 'Send the message on WhatsApp', P) + btn('data-act="gack" data-id="' + id + '"', 'Yes, I already told them', S); }
   else if (now === 'deposit') { const dp = depAsk(c, comp.grand); t = 'Get the deposit before you buy'; what = 'This order is big, so ' + f + ' pays half first: <b>' + fmtRp(dp) + '</b>. Wait for the money before you buy anything.';
     q = 'Has ' + f + ' paid the deposit of ' + fmtRp(dp) + '?'; acts = btn('data-act="osec" data-id="' + id + '" data-k="pay"', 'Yes, write down the deposit', P); }
@@ -4798,11 +4801,13 @@ function repeatTag(c) { const ph = digitsOf(c.phone); if (!ph) return ''; const 
   const nth = all.filter(x => (x.at || 0) <= (c.at || 0)).length; const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const dd = {}; all.forEach(x => { if (x.need) { const d = new Date(x.need + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' }); dd[d] = (dd[d] || 0) + 1; } }); const top = Object.keys(dd).sort((a, b) => dd[b] - dd[a])[0];
   return '<span class="rep">' + ord(nth) + ' order' + (top && dd[top] >= 2 ? ' · usually ' + top : '') + '</span>'; }
+/* an order whose delivery day was already in the past when it arrived: staff agree a new day with the customer */
+const pastNeed = c => !!(c.need && c.at && c.status !== 'delivered' && c.status !== 'cancelled' && c.need < isoOf(new Date(c.at)));
 function compactCard(c, comp, date) { if (c.status === 'cancelled') return '<div class="ccard compact cxd" data-st="cancelled" data-cid="' + esc(c.id) + '"><div class="chead"><span class="ono">' + orderNo(c) + '</span><b class="cname">' + esc(c.name || 'Customer') + '</b><i class="leader" aria-hidden="true"></i><s class="num ctot">' + fmtRp(comp.grand) + '</s></div>' + cancelledBanner(c) + '</div>';
   const st = c.status || 'new'; const order = ['new', 'ordered', 'delivered']; const cur = Math.max(0, order.indexOf(st)); const L = ['① New', '② Ordered', '③ Delivered'];
   const due = dueOf(c); const ps = packState(c, comp); const ready = st !== 'delivered' && ps.n > 0 && ps.done === ps.n;
   const ph = digitsOf(c.phone); const keys = (st === 'ordered' && c.cf ? ['eta'] : STEP_MSGS[st]).filter(k => k !== 'pay' || (!c.paid && due > 0)); const k = st === 'new' && acked(c) ? '' : keys[0]; const x = k && msgDef(k);
-  const meta = [tkChip(c), repeatTag(c), c.zone ? zoneLabel(c.zone) : '', c.need ? shortDate(c.need) : '', c.paid || due <= 0 ? '<span class="pos">Paid</span>' : '<span class="' + (st === 'delivered' ? 'neg' : 'due') + '">' + fmtRp(due).replace(' ', '\u00a0') + ' to collect</span>', ready ? '<span class="rdy">Ready for driver</span>' : '', acked(c) && st === 'new' ? '<span class="pos">Confirmed ✓</span>' : st === 'new' && ackAge(c) >= ACK_WARN ? '<span class="neg">Reply waiting ' + ageTxt(ackAge(c)) + '</span>' : ''].filter(Boolean).join(' · ');
+  const meta = [tkChip(c), repeatTag(c), c.zone ? zoneLabel(c.zone) : '', c.need ? shortDate(c.need) : '', pastNeed(c) ? '<span class="neg">Day had already passed when sent</span>' : '', c.paid || due <= 0 ? '<span class="pos">Paid</span>' : '<span class="' + (st === 'delivered' ? 'neg' : 'due') + '">' + fmtRp(due).replace(' ', '\u00a0') + ' to collect</span>', ready ? '<span class="rdy">Ready for driver</span>' : '', acked(c) && st === 'new' ? '<span class="pos">Confirmed ✓</span>' : st === 'new' && ackAge(c) >= ACK_WARN ? '<span class="neg">Reply waiting ' + ageTxt(ackAge(c)) + '</span>' : ''].filter(Boolean).join(' · ');
   return '<div class="ccard compact' + (ui.flash === c.id ? ' flash' : '') + '" data-st="' + esc(st) + '" data-cid="' + esc(c.id) + '"><div class="chead"><span class="ono">' + orderNo(c) + '</span><b class="cname">' + esc(c.name || 'Customer') + '</b>' + (c.lang === 'id' ? '<em class="langtag">ID</em>' : '') + '<i class="leader" aria-hidden="true"></i><span class="ctotw"><span class="num ctot">' + fmtRp(comp.grand) + '</span>' + profitTag(c) + '</span></div>' +
     '<div class="cmeta">' + flagsHtml(c, comp) + meta + '</div><div class="crow3"><span class="stpill st-' + st + '">' + L[cur] + '</span>' +
     (x && ph ? '<a class="stepmsg main sm" target="_blank" rel="noopener"' + sentAttr(k, c) + ' href="https://api.whatsapp.com/send?phone=' + ph + '&text=' + encodeURIComponent(custMsgTxt(c, k)) + '"><span class="ce">' + x[1] + '</span><span class="ct"><b>' + x[2] + '</b></span></a>' : '') +
